@@ -740,6 +740,7 @@
     setTimeout(markDirty, 0);
     queueCloud();
     if (imgDB) syncImgs();
+    autoSend();
     try { localStorage.setItem(KEY, slimState()); return true; }
     catch (e) { if (cloud) return true; toast("Storage is full. Remove an image or clear the week, then try again."); return false; }
   }
@@ -1466,7 +1467,7 @@
   /* ---------- She Posts Assistant (Chrome extension) ---------- */
   window.addEventListener("message", function (e) {
     if (!e.data || e.data.source !== "sp-assistant") return;
-    if (e.data.type === "hello") { $("toAssistant").hidden = false; if (!hasAssistant) { hasAssistant = true; if (!$("vStats").hidden) renderStats(); } return; }
+    if (e.data.type === "hello") { $("toAssistant").hidden = false; if (!hasAssistant) { hasAssistant = true; autoSend(); if (!$("vStats").hidden) renderStats(); } return; }
     if (e.data.type === "consent") {
       if (e.data.error) { toast("Your Assistant didn\u2019t answer. Refresh this page and try again."); if (!$("vStats").hidden) renderStats(); return; }
       var was = CONSENT;
@@ -1495,7 +1496,7 @@
       return;
     }
     if (e.data.type === "refreshed") { UPDATING = 0; clearTimeout(window.__spUpd); toast(e.data.ok ? "Your numbers are up to date ✦" : (e.data.why || "That didn’t work. Try again in a bit.")); if (!$("vStats").hidden) renderStats(); return; }
-    if (e.data.type === "got") { toast("Sent to your Assistant \u2726 " + e.data.count + (e.data.count === 1 ? " post" : " posts")); return; }
+    if (e.data.type === "got") { if (Date.now() - QUIET_AT < 8000) return; toast("Sent to your Assistant \u2726 " + e.data.count + (e.data.count === 1 ? " post" : " posts")); return; }
     if (e.data.type === "marks" && Array.isArray(e.data.marks)) {
       var changed = 0;
       e.data.marks.forEach(function (x) {
@@ -1506,6 +1507,16 @@
       if (changed) { save(); renderWeek(); toast("Your Assistant checked off " + changed + (changed === 1 ? " group" : " groups") + " \u2726"); }
     }
   });
+  // Keep the Assistant in step on its own: any change here shows up there a moment later
+  var AUTO_T = 0, QUIET_AT = 0;
+  function autoSend() {
+    if (!hasAssistant) return;
+    clearTimeout(AUTO_T);
+    AUTO_T = setTimeout(function () {
+      QUIET_AT = Date.now();
+      window.postMessage({ source: "she-posts", type: "week", data: { posts: S.posts, groups: S.groups } }, location.origin);
+    }, 2500);
+  }
   $("toAssistant").addEventListener("click", function () {
     window.postMessage({ source: "she-posts", type: "week", data: { posts: S.posts, groups: S.groups } }, location.origin);
   });
