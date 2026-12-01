@@ -311,6 +311,7 @@
   .spin { width: 16px; height: 16px; border-radius: 50%; border: 2.5px solid rgba(242,210,143,.3); border-top-color: var(--gold-bright); animation: spspin .8s linear infinite; flex: none; }
   @keyframes spspin { to { transform: rotate(360deg); } }
   @media (prefers-reduced-motion: reduce) { .spin { animation-duration: 2.4s; } }
+  .vipcard p { margin: 0 0 12px; }
   /* analytics cards */
   .cgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
   @media (max-width: 1000px) { .cgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -1153,8 +1154,20 @@
   function prof(p) { return p.handle ? '<a href="https://www.skool.com/@' + encodeURIComponent(p.handle) + '" target="_blank" rel="noopener" style="color:inherit">' + esc(p.name) + "</a>" : esc(p.name); }
   var openWhere = {};
   function score(g) { return (g.likes || 0) + 2 * (g.comments || 0); }
+  var VIPOK, ACCESS_STATE = "";
+  var VIP_LINK = "https://www.skool.com/she-promotes/plans";
+  function vipCard(premium) {
+    return '<div class="panel vipcard"><h2 style="margin-top:0">&#128202; See what\u2019s working, with VIP</h2>' +
+      '<p>Your analytics come from She Posts Assistant, and the Assistant is part of VIP.</p>' +
+      '<p>With VIP, this page shows your best posts, the people warming up to you, your new members, and what your referrals bring in each month. Plus one-click posting to all your groups and scheduling.</p>' +
+      (premium ? '<p>You already have She Posts\u2122 with Premium, so you\u2019re one step away.</p>' : "") +
+      '<div class="row"><a class="btn primary" href="' + VIP_LINK + '" target="_blank" rel="noopener">See VIP</a></div>' +
+      (premium ? "" : '<p class="hint" style="margin:12px 0 0">Already VIP? Install She Posts Assistant in Chrome, open it next to Skool, and your numbers show up here.</p>') + "</div>";
+  }
   function renderStats() {
     var A = loadA(), box = $("statsBody");
+    if (hasAssistant && VIPOK === false) { box.innerHTML = vipCard(ACCESS_STATE === "premium"); return; }
+    if (!hasAssistant && !A) { box.innerHTML = vipCard(false); return; }
     if (hasAssistant && CONSENT && !CONSENT.analytics) { box.innerHTML = consentCard(); return; }
     if (A && A.off) A = null;
     if (!A) {
@@ -1467,6 +1480,7 @@
   /* ---------- She Posts Assistant (Chrome extension) ---------- */
   window.addEventListener("message", function (e) {
     if (!e.data || e.data.source !== "sp-assistant") return;
+    if (e.data.type === "access") { VIPOK = !!e.data.ok; ACCESS_STATE = e.data.state || ""; if (!$("vStats").hidden) renderStats(); return; }
     if (e.data.type === "hello") { $("toAssistant").hidden = false; if (!hasAssistant) { hasAssistant = true; autoSend(); if (!$("vStats").hidden) renderStats(); } return; }
     if (e.data.type === "consent") {
       if (e.data.error) { toast("Your Assistant didn\u2019t answer. Refresh this page and try again."); if (!$("vStats").hidden) renderStats(); return; }

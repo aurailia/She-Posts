@@ -1,0 +1,33 @@
+{
+  "note": "Testers who can use the She Posts Assistant without VIP, for as long as they're members of She Promotes. Each id is the code at the end of their Skool profile link (skool.com/@code). Add an 'until' date only if someone's access should end.",
+  "testers": [
+    {
+      "name": "Dee MamaswithMissions",
+      "id": "158480f5e89f40ea94d62c922088bc8a"
+    },
+    {
+      "name": "Kathryn Graham",
+      "id": "b5776e05277f486987dfa22b50d112ee"
+    },
+    {
+      "name": "Carrie Crews",
+      "id": "69a5237ab19440fcab7070da3e3ddbba"
+    },
+    {
+      "name": "Jennifer Weiner",
+      "id": "d2dac62ca2f446759f25960990bef9b1"
+    },
+    {
+      "name": "Karly Mason",
+      "id": "51ceca13363a49be87b52051211443dc"
+    },
+    {
+      "name": "Rachael S",
+      "id": "9bf726b4bf804673a56642bfc0c37b4f"
+    },
+    {
+      "name": "Kelly V",
+      "id": "e44f2957d4ba48899840372d90ead93b"
+    }
+  ]
+}
