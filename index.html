@@ -312,6 +312,10 @@
   @keyframes spspin { to { transform: rotate(360deg); } }
   @media (prefers-reduced-motion: reduce) { .spin { animation-duration: 2.4s; } }
   .vipcard p { margin: 0 0 12px; }
+  .gcatedit { background: none; border: 0; padding: 6px 0; color: var(--gold, #c9a24e); font: inherit; font-size: 14px; text-decoration: underline; cursor: pointer; }
+  .gcatbox { flex-basis: 100%; display: grid; gap: 6px; }
+  .gcatbox textarea { width: 100%; min-height: 110px; font: inherit; font-size: 16px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface, #2a1226); color: inherit; box-sizing: border-box; }
+  .gcat select { flex: 1; min-width: 0; font: inherit; font-size: 16px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface, #2a1226); color: inherit; }
   /* analytics cards */
   .cgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
   @media (max-width: 1000px) { .cgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -716,8 +720,10 @@
     { k: "thesellerscircle", name: "The Seller's Circle", slug: "the-sellers-circle-1954", cat: "Skool Promos" },
     { k: "thevisibilityvault", name: "The Visibility Vault", slug: "the-visibility-vault-1934", cat: "\ud83c\udf93 Skool Community Showcase" }
   ];
+  // Each starter group's categories, read from Skool (Nov 30, 2026)
+  var STARTER_CATS = {"she-promotes": ["\ud83d\udca1 Share Your Knowledge", "\u26a1\ufe0f Need Feedback?", "\ud83d\udc4b Welcome & Introductions", "\ud83d\udce3 Promote", "\ud83c\udf38 Get Seen & Grow Lessons", "\u2728 Spotlights & Collab Corner", "\ud83d\udce3 Announcements", "\ud83e\udeb7 Weekly threads"], "promotewithconfidence": ["\ud83c\udf93 Show What You Know\u2122", "\ud83d\udecd\ufe0f Affiliates & Digital Mall", "\ud83d\udc4b Welcome New Members", "\ud83d\udce2 Announcements & Community", "\ud83d\ude80 Premium & VIP Promo", "\u2b50\ufe0fFree Members Monday Promote", "\u2b50\ufe0f Free Members Wed Promote", "\ud83c\udf89 Saturday Promotion Party", "\ud83e\udde0 Psychology of Promotion", "\ud83c\udfc6 Spotlights & Challenges"], "thepromolounge": ["\ud83d\udce3 Announcements", "\ud83c\udf89 FREE Promo | TUE & SAT", "\ud83d\udc8e Premium/VIP Promo", "\ud83d\udca1 Share & Learn", "\ud83e\udd1d Connect", "\ud83c\udfc6 Wins & Celebrations", "\ud83d\udcac Questions & Ideas"], "promo-collective-6905": ["\ud83d\udcacGeneral Chat & Questions", "\ud83c\udfd8\ufe0f Skool Communities", "\ud83c\udf81 \ud835\udc05\ud835\udc11\ud835\udc04\ud835\udc04\ud835\udc01\ud835\udc08\ud835\udc04\ud835\udc12", "\ud83d\udce3 Amazing Products", "\ud83d\udce2 Limited Time Offers (SALES)", "\ud83d\udcb8 \ud835\udc14\ud835\udc0d\ud835\udc03\ud835\udc04\ud835\udc11 $\ud835\udfd3 \ud835\udc03\ud835\udc04\ud835\udc00\ud835\udc0b\ud835\udc12", "\ud83d\udcbc Affiliate Offers", "\ud83c\udfc6 \ud835\udc16\ud835\udc08\ud835\udc0d\ud835\udc12 & Milestones", "\ud83e\udde9 Skool \ud835\udc02\ud835\udc11\ud835\udc0e\ud835\udc12\ud835\udc12-\ud835\udc0f\ud835\udc0e\ud835\udc12\ud835\udc13", "\u2705 Welcome & Introductions"], "become-seen-hub-8620": ["\ud83d\udc4b\ud83c\udffc Introductions", "\ud83d\udce3 Promote", "\ud83d\udcac Knowledge & Conversations", "\ud83e\udef1\ud83c\udffd\u200d\ud83e\udef2\ud83c\udffe Collaborations", "\u2753Questions & Support", "\ud83c\udf89 Wins & Milestones", "\ud83d\udcda Start Here/Lessons", "\ud83d\udce2 Announcements"], "the-quiet-ceo-club-8351": ["Introduction", "Free Tuesday and Friday Promo", "Promo & flash sales", "Share your wins\ud83c\udf89", "Quiet CEO Conversations", "Daily AI Avatar Prompts", "Premium business showcase", "VIP Business Showcase", "Announcement"], "classifieds": ["\ud83d\uddde\ufe0fFrom the Editor", "Communities", "Freebies", "Collaborations Wanted", "Entertainment", "Feedback Wanted", "Games", "General Discussion", "VIP Showcase"], "promote-today-1278": ["\ud83c\udf89 Promo Party", "\ud83e\ude77 My Products & Services", "\ud83d\udd17 Affiliate Offers", "\ud83c\udf81 Freebies", "\ud83d\ude80 Launches & Special Offers", "\ud83d\udc65 Communities & Groups", "\ud83d\udcf1 Social Saturday", "\ud83d\udcc5 Events", "\ud83d\udc4b Welcomes & Introductions", "\ud83d\udde3\ufe0f General discussion"], "communityhub": ["\ud83d\udc4b\ud83c\udffd Introduce Yourself", "\ud83d\udd25 Share Your Community \ud83d\udd25", "\ud83c\udd93 Share Your Freebies \ud83c\udd93", "\u2753Ask Your Questions \u2753", "\ud83d\udd11 Teach Us Something/Value \ud83d\udd11", "\ud83c\udfc6 Share Your Wins \ud83c\udfc6", "\u2728Premium - VIP Member Offers\u2728", "Trainings & Spotlight Speakers", "\ud83d\udce3 Admin Announcements \ud83d\udce3", "\u269c\ufe0f Communities I Recommend \u269c\ufe0f"], "the-sellers-circle-1954": ["Introduce: Meet Your Neighbor", "Town Square Chat", "Coffee in the Square", "Promote Here", "Skool Promos", "WINS: Town Crier", "Shout Outs", "Park Bench: Questions"], "the-visibility-vault-1934": ["\ud83d\udcac General Discussion Lounge", "\ud83c\udf93 Skool Community Showcase", "\ud83d\udcf1 Social Media Spotlight", "\ud83c\udfa5 YouTube & Podcasts", "\ud83d\udecd\ufe0f Shops, Products & Services", "\ud83c\udf10 Websites, Blogs & Projects", "\ud83e\udd1d Collaboration Corner", "\ud83c\udf89 Wins & Milestones", "\ud83d\udce2 Vault Announcements"]};
   function starterGroup(x) {
-    return { id: "st-" + x.k, name: x.name, link: "https://www.skool.com/" + x.slug, category: x.cat, days: [], starter: true,
+    return { id: "st-" + x.k, name: x.name, link: "https://www.skool.com/" + x.slug, category: x.cat, catList: STARTER_CATS[x.slug] || [], days: [], starter: true,
       join: "https://www.skool.com/" + x.slug + "/about" + (x.own || x.noRef ? "" : REF) };
   }
   function gKey(g) { return String(g.name || "").toLowerCase().replace(/[^a-z0-9]/g, ""); }
@@ -735,6 +741,12 @@
     if (!S || !S.posts) S = JSON.parse(JSON.stringify(SEED));
     S.build = Object.assign({}, SEED.build, S.build || {});
     S.groups = S.groups || []; S.offers = S.offers || []; S.favs = S.favs || [];
+    // Give starter groups their category dropdowns, even for weeks saved before we had them
+    S.groups.forEach(function (g) {
+      if (g.catList && g.catList.length) return;
+      var slug = ""; try { slug = new URL(g.link).pathname.split("/")[1]; } catch (e) {}
+      if (slug && STARTER_CATS[slug]) g.catList = STARTER_CATS[slug];
+    });
   }
   function save(quiet) {
     if (!quiet) S.updatedAt = Date.now();
@@ -1511,6 +1523,16 @@
     }
     if (e.data.type === "refreshed") { UPDATING = 0; clearTimeout(window.__spUpd); toast(e.data.ok ? "Your numbers are up to date ✦" : (e.data.why || "That didn’t work. Try again in a bit.")); if (!$("vStats").hidden) renderStats(); return; }
     if (e.data.type === "got") { if (Date.now() - QUIET_AT < 8000) return; toast("Sent to your Assistant \u2726 " + e.data.count + (e.data.count === 1 ? " post" : " posts")); return; }
+    if (e.data.type === "cats" && e.data.map) {
+      var cch = 0;
+      S.groups.forEach(function (g) {
+        var m = e.data.map[g.id]; if (!m) return;
+        if (m.l && m.l.length && JSON.stringify(m.l) !== JSON.stringify(g.catList || [])) { g.catList = m.l; cch++; }
+        if (!g.category && m.c) { g.category = m.c; cch++; }
+      });
+      if (cch) { save(); if (!$("vGroups").hidden) renderGroups(); }
+      return;
+    }
     if (e.data.type === "marks" && Array.isArray(e.data.marks)) {
       var changed = 0;
       e.data.marks.forEach(function (x) {
@@ -2038,6 +2060,23 @@
   });
 
   /* ---------- groups ---------- */
+  // A dropdown of the group's own categories once the Assistant has read them from Skool
+  var catOpen = {};
+  function catField(g) {
+    return catPick(g) +
+      '<button type="button" class="gcatedit" data-gcatedit>' + ((g.catList || []).length ? "Edit category list" : "+ Add more categories") + "</button>" +
+      (catOpen[g.id] ? '<div class="gcatbox"><textarea aria-label="Categories in this group" data-gcl placeholder="One category per line, like:\n\ud83d\udce3 Promote\n\ud83c\udfd8\ufe0f Skool Communities">' +
+        esc(((g.catList || []).length ? g.catList : (g.category ? [g.category] : [])).join("\n")) + '</textarea>' +
+        '<p class="hint" style="margin:0">Type each category on its own line, just like it shows in the group. Then pick one from the dropdown.</p>' +
+        '<button class="btn small primary" type="button" data-gcatdone>Done</button></div>' : "");
+  }
+  function catPick(g) {
+    var list = (g.catList || []).slice(), cur = g.category || "";
+    if (!list.length) return '<input type="text" aria-label="Category to post in" data-f="category" value="' + esc(cur) + '" placeholder="Where you post here, like \ud83d\udce3 Promote">';
+    if (cur && list.indexOf(cur) === -1) list.unshift(cur);
+    return '<select aria-label="Category to post in" data-f="category">' + (cur ? "" : '<option value="">Pick a category</option>') +
+      list.map(function (c) { return "<option" + (c === cur ? " selected" : "") + ">" + esc(c) + "</option>"; }).join("") + "</select>";
+  }
   function renderGroups() {
     renderOffers();
     function card(g) {
@@ -2058,7 +2097,7 @@
         "</div>") +
         (g.join ? '<div class="gjoin"><a href="' + esc(g.join) + '" target="_blank" rel="noopener">Not a member yet? Join here &#8599;</a></div>' : "") +
         (g.starter && !g.mine && !gDays(g).length ? '<p class="hint gnote">Set your level, promo days and posts a day for this group. Check the group\u2019s rules if you\u2019re not sure. It won\u2019t show on your days until you do.</p>' : "") +
-        '<div class="gdays gcat"><span class="gdl">Category</span><input type="text" aria-label="Category to post in" data-f="category" value="' + esc(g.category || "") + '" placeholder="Where you post here, like \ud83d\udce3 Promote"></div>' +
+        '<div class="gdays gcat"><span class="gdl">Category</span>' + catField(g) + '</div>' +
         "</div>";
     }
     var pg = promoGroups(), mg = mineGroups();
@@ -2073,9 +2112,23 @@
   $("grpWrap").addEventListener("input", function (e) {
     var row = e.target.closest("[data-g]"); if (!row) return;
     var g = S.groups.find(function (x) { return x.id === row.getAttribute("data-g"); });
+    if (e.target.hasAttribute("data-gcl")) {
+      var cl = e.target.value.split("\n").map(function (x) { return x.replace(/\s+/g, " ").trim(); }).filter(Boolean);
+      g.catList = cl.filter(function (x, i) { return cl.indexOf(x) === i; });
+      if (g.catList.length && g.catList.indexOf(g.category || "") === -1) g.category = g.catList[0];
+      save(); return;
+    }
+    if (!e.target.hasAttribute("data-f")) return;
     g[e.target.getAttribute("data-f")] = e.target.value.trim(); save();
   });
   $("grpWrap").addEventListener("click", function (e) {
+    var ce = e.target.closest("[data-gcatedit],[data-gcatdone]");
+    if (ce) {
+      var cid = ce.closest("[data-g]").getAttribute("data-g");
+      catOpen[cid] = ce.hasAttribute("data-gcatedit") ? !catOpen[cid] : false; renderGroups();
+      if (catOpen[cid]) { var ta = document.querySelector('[data-g="' + cid + '"] [data-gcl]'); if (ta) ta.focus(); }
+      return;
+    }
     var mc = e.target.closest("[data-gmine]");
     if (mc) {
       var gm = S.groups.find(function (x) { return x.id === mc.closest("[data-g]").getAttribute("data-g"); });
