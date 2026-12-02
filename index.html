@@ -1348,7 +1348,7 @@
       NM.forEach(function (n) { if (tc[n.tier] !== undefined) tc[n.tier]++; if (n.upgradedAt && n.upgradedAt >= n.joinedAt - 86400000) upN++; });
       var shown = hasTier && NMF !== "all" ? NM.filter(function (n) { return n.tier === NMF; }) : NM;
       function fmtD(t) { return new Date(t).toLocaleDateString([], { month: "short", day: "numeric" }); }
-      html += '<div class="sblock"><h2>&#127793; New members</h2><p class="hint">' + NM.length + " new, " + R.lbl2 + (hasTier && upN ? " \u00b7 " + upN + " upgraded" : "") + ".</p>" +
+      html += '<div class="sblock"><h2>&#127793; New members</h2><p class="hint">' + NM.length + " new, " + R.lbl2 + (hasTier && upN ? " \u00b7 " + upN + " upgraded" : "") + ". Only people who joined recently, so you can welcome them. It\u2019s not your full member list.</p>" +
         (hasTier ? '<div class="ptabs" role="group" aria-label="Filter members" style="margin:0 0 12px">' + ["all", "free", "premium", "vip"].map(function (k) {
           return '<button type="button" class="ptab' + (k === NMF ? " on" : "") + '" data-snm="' + k + '">' + (k === "all" ? "All " + NM.length : TL[k] + " " + tc[k]) + "</button>"; }).join("") + "</div>" : "") +
         (shown.length ? '<div class="cgrid">' + shown.slice(0, 24).map(function (n) {
