@@ -1381,7 +1381,7 @@
       var withRefs = (RF.groups || []).filter(function (g) { return (g.refs || []).length; }).sort(function (a, b) { return b.total - a.total || b.refs.length - a.refs.length; });
       var noRefs = (RF.groups || []).filter(function (g) { return !(g.refs || []).length; });
       var hostTotal = (RF.hosting || []).reduce(function (a, h) { return a + h.total; }, 0);
-      rh += '<div class="sblock"><h2>&#128176; Your referral earnings</h2><p class="hint">From your Skool Affiliates page. Updated ' + ago(RF.at) + "." + (RF.partial ? " Skool asked us to slow down, so a few groups will fill in on the next update." : "") + "</p>" +
+      rh += '<div class="sblock"><h2>&#128176; Your referral earnings</h2><p class="hint">From your Skool Affiliates page. Updated ' + ago(RF.at) + "." + (RF.partial ? " A few groups will fill in on the next update." : "") + (RF.err ? ' <span style="opacity:.7">(Note for Aurailia: ' + esc(RF.err) + ")</span>" : "") + "</p>" +
         '<div class="stat-row">' +
         '<div class="stat"><b>' + money(RF.payout.lifetime) + '</b><span>earned all time</span></div>' +
         '<div class="stat"><b>' + money(RF.payout.last30) + '</b><span>earned, last 30 days</span></div>' +
