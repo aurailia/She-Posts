@@ -447,7 +447,7 @@
       <h2>Phone &amp; computer</h2>
       <p class="hint" style="margin:0">Keep both devices up to date.</p>
       <div class="choice col">
-        <div class="choice-txt"><b>&#128279; Quick update</b><span>Just the groups you marked posted. No posts or images.</span></div>
+        <div class="choice-txt"><b>&#128279; Quick update</b><span>Your posts' words, your groups, and what you marked posted. No images.</span></div>
         <ol class="steps"><li>On the device you posted from, tap <b>Copy my updates</b>.</li><li>Send it to yourself (text, email or Notes).</li><li>On your other device, paste it in the box and tap <b>Update</b>.</li></ol>
         <div class="row"><button class="btn primary" type="button" id="marksCopy">Copy my updates</button></div>
         <div class="row" style="width:100%"><label for="marksPaste" class="sr">Paste your updates</label><input id="marksPaste" type="text" placeholder="Paste your updates here" style="flex:1 1 220px;min-width:0"><button class="btn primary" type="button" id="marksGo">Update</button></div>
@@ -836,7 +836,12 @@
     return p.then(function (b) { return JSON.parse(new TextDecoder().decode(b)); });
   }
   function packMarks() {
-    var data = { m: S.posts.map(function (p) { return [p.id, Object.keys(p.posted || {}).filter(function (k) { return p.posted[k]; })]; }) };
+    var data = {
+      m: S.posts.map(function (p) { return [p.id, Object.keys(p.posted || {}).filter(function (k) { return p.posted[k]; })]; }),
+      // The words of each post (never images), so posts made on the other device come over too
+      p: S.posts.map(function (p) { var c = Object.assign({}, p); delete c.img; delete c.imgId; delete c.posted; return c; }),
+      g: S.groups
+    };
     var bytes = new TextEncoder().encode(JSON.stringify(data));
     if (typeof CompressionStream === "function") return streamBytes(bytes, new CompressionStream("deflate-raw")).then(function (z) { return "SPZ" + b64u(z); });
     return Promise.resolve("SPP" + b64u(bytes));
@@ -846,7 +851,7 @@
     if (!m) return Promise.reject(new Error("bad"));
     var bytes = unb64u(m[2]);
     var p = m[1] === "Z" ? streamBytes(bytes, new DecompressionStream("deflate-raw")) : Promise.resolve(bytes);
-    return p.then(function (b) { return JSON.parse(new TextDecoder().decode(b)).m || []; });
+    return p.then(function (b) { var d = JSON.parse(new TextDecoder().decode(b)); var list = d.m || []; list.posts = d.p || []; list.groups = d.g || []; return list; });
   }
   function weekLink(code) { return location.href.split("#")[0] + "#" + code; }
   function applyWeek(data) {
@@ -1169,12 +1174,11 @@
   var VIPOK, ACCESS_STATE = "";
   var VIP_LINK = "https://www.skool.com/she-promotes/plans";
   function vipCard(premium) {
-    return '<div class="panel vipcard"><h2 style="margin-top:0">&#128202; See what\u2019s working, with VIP</h2>' +
-      '<p>Your analytics come from She Posts Assistant, and the Assistant is part of VIP.</p>' +
-      '<p>With VIP, this page shows your best posts, the people warming up to you, your new members, and what your referrals bring in each month. Plus one-click posting to all your groups and scheduling.</p>' +
-      (premium ? '<p>You already have She Posts\u2122 with Premium, so you\u2019re one step away.</p>' : "") +
-      '<div class="row"><a class="btn primary" href="' + VIP_LINK + '" target="_blank" rel="noopener">See VIP</a></div>' +
-      (premium ? "" : '<p class="hint" style="margin:12px 0 0">Already VIP? Install She Posts Assistant in Chrome, open it next to Skool, and your numbers show up here.</p>') + "</div>";
+    return '<div class="panel vipcard"><h2 style="margin-top:0">&#128202; See what\u2019s working, with Premium</h2>' +
+      '<p>Your analytics come from She Posts Assistant, and the Assistant is part of Premium and VIP.</p>' +
+      '<p>With Premium, this page shows your best posts, the people warming up to you, your new members, and what your referrals bring in each month. Plus one-click posting to all your groups and scheduling.</p>' +
+      '<div class="row"><a class="btn primary" href="' + VIP_LINK + '" target="_blank" rel="noopener">See Premium</a></div>' +
+      '<p class="hint" style="margin:12px 0 0">Already Premium or VIP? Install She Posts Assistant in Chrome, open it next to Skool, and your numbers show up here.</p></div>';
   }
   function renderStats() {
     var A = loadA(), box = $("statsBody");
@@ -1563,14 +1567,20 @@
     var v = $("marksPaste").value.trim();
     if (!v) { toast("Paste your updates in the box first"); return; }
     unpackMarks(v).then(function (list) {
-      var matched = 0;
+      var matched = 0, added = 0, addedG = 0;
+      // Groups made on the other device come over first
+      (list.groups || []).forEach(function (g) { if (g && g.id && !S.groups.some(function (x) { return x.id === g.id; })) { S.groups.push(g); addedG++; } });
       list.forEach(function (x) {
-        var lp = S.posts.find(function (p) { return p.id === x[0]; }); if (!lp) return;
+        var lp = S.posts.find(function (p) { return p.id === x[0]; });
+        if (!lp) {
+          var src = (list.posts || []).find(function (p) { return p.id === x[0]; }); if (!src) return;
+          lp = Object.assign({ img: "", imgId: "" }, src); S.posts.push(lp); added++;
+        }
         var o = {}; (x[1] || []).forEach(function (g) { o[g] = true; }); lp.posted = o; matched++;
       });
-      if (!matched) { toast("None of those posts are on this device. Use Everything, in a file instead."); return; }
+      if (!matched && !addedG) { toast("Nothing to update. Copy your updates again on your other device and paste the whole thing."); return; }
       $("marksPaste").value = ""; save(); renderWeek();
-      toast("Updated what you posted on " + matched + (matched === 1 ? " post" : " posts"));
+      toast("Updated ✦ " + (added ? added + (added === 1 ? " new post" : " new posts") + " came over. " : "") + (addedG ? addedG + (addedG === 1 ? " new group. " : " new groups. ") : "") + (added ? "Add images on this device if you need them." : ""));
     }, function () { toast("That didn't work. Copy your updates again and paste the whole thing."); });
   });
   $("saveClose").addEventListener("click", function () { $("savePanel").hidden = true; });
