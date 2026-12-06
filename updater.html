@@ -1,0 +1,2900 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Directory Updater</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --plum-deep: #2a1028; --plum: #3d1a3a; --plum-soft: #52264e;
+    --card: rgba(255,255,255,0.06); --card-border: rgba(232,196,122,0.25);
+    --gold: #e8c47a; --gold-bright: #f3d89b; --blush: #f4b6c8; --blush-soft: #f9d7e1;
+    --text: #fbeff3; --muted: #d8bfd0; --ok: #9fe0b5; --warn: #ffc98a;
+    --input-bg: rgba(255,255,255,0.08); --input-border: rgba(244,182,200,0.35);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background-color: var(--plum-deep);
+    color: var(--text); min-height: 100vh; line-height: 1.55;
+  }
+  body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(ellipse at top, var(--plum-soft) 0%, var(--plum) 40%, var(--plum-deep) 100%); transform: translateZ(0); }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 0 16px 80px; }
+  .hero { padding: 36px 0 20px; }
+  .eyebrow { font-size: 12px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--gold); font-weight: 600; margin-bottom: 6px; }
+  h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 42px; font-weight: 600; line-height: 1.1; }
+  .lede { color: var(--muted); margin-top: 8px; }
+  .panel { background: var(--card); border: 1px solid var(--card-border); border-radius: 20px; padding: 20px 18px; margin-bottom: 18px; }
+  .panel h2 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 27px; font-weight: 600; color: var(--gold-bright); line-height: 1.2; margin-bottom: 6px; }
+  .step { font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--blush); font-weight: 600; }
+  p.help { color: var(--muted); font-size: 14px; margin-bottom: 12px; }
+  .note { font-size: 14px; padding: 10px 12px; border-radius: 12px; background: rgba(0,0,0,0.22); margin: 10px 0; }
+  .note.ok { border-left: 3px solid var(--ok); }
+  .note.warn { border-left: 3px solid var(--warn); }
+  .grid2 { display: grid; gap: 12px; grid-template-columns: 1fr 1fr; }
+  input[type="date"], input[type="time"] { width: 100%; font-family: inherit; font-size: 16px; color: var(--text); background: var(--input-bg); border: 1px solid var(--input-border); border-radius: 12px; padding: 10px 12px; color-scheme: dark; }
+  .cats { display: flex; flex-wrap: wrap; gap: 6px; }
+  .cats label { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; background: rgba(255,255,255,0.06); border-radius: 999px; padding: 6px 10px; cursor: pointer; }
+  .cats input { accent-color: var(--gold); }
+  .item.past { opacity: 0.6; }
+  .quickvip { margin-top: 16px; padding: 16px; border-radius: 16px; background: rgba(0,0,0,0.18); border: 1px dashed rgba(232,196,122,0.4); }
+  .quickvip .sub-h { font-size: 16px; margin: 0 0 6px; color: var(--gold); }
+  .quickvip select { flex: 1 1 220px; width: auto; }
+  .tagline { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--plum-deep); background: var(--gold); border-radius: 999px; padding: 2px 8px; margin-left: 6px; vertical-align: middle; }
+  .ev-img { width: 120px; height: 68px; border-radius: 8px; object-fit: cover; background: rgba(255,255,255,0.06); }
+  .err { color: #ffb4b4; font-size: 13px; font-weight: 600; }
+  @media (max-width: 600px) { .grid2 { grid-template-columns: 1fr; } }
+  label.f { display: block; font-weight: 600; font-size: 13px; margin-bottom: 5px; color: var(--blush-soft); }
+  input[type="text"], input[type="url"], textarea, select {
+    width: 100%; font-family: inherit; font-size: 16px; color: var(--text);
+    background: var(--input-bg); border: 1px solid var(--input-border); border-radius: 12px; padding: 10px 12px; outline: none;
+  }
+  select option { color: #2a1028; background: #fff; }
+  textarea { resize: vertical; min-height: 64px; }
+  input:focus, textarea:focus, select:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(232,196,122,0.18); }
+  .full { grid-column: 1 / -1; }
+  .checkrow { display: flex; gap: 10px; align-items: center; font-size: 14px; }
+  .checkrow input { width: 18px; height: 18px; accent-color: var(--gold); }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
+  .btn {
+    font-family: inherit; font-size: 14px; font-weight: 600; border-radius: 999px; padding: 10px 16px;
+    cursor: pointer; border: none; display: inline-flex; align-items: center; justify-content: center; text-decoration: none;
+  }
+  .btn-primary { background: linear-gradient(135deg, var(--gold), var(--blush)); color: var(--plum-deep); }
+  .btn-ghost { background: transparent; color: var(--text); border: 1px solid rgba(216,191,208,0.4); }
+  .btn-danger { background: var(--blush); color: var(--plum-deep); }
+  .btn-sm { padding: 6px 12px; font-size: 13px; }
+  .file { display: inline-flex; }
+  .file input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  .file span { cursor: pointer; }
+  .file input:focus-visible + span { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .list { display: grid; gap: 10px; margin-top: 12px; }
+  .item { background: rgba(0,0,0,0.2); border-radius: 14px; padding: 12px; display: grid; gap: 8px; }
+  .item-top { display: flex; gap: 10px; align-items: center; }
+  .thumb { flex: 0 0 44px; width: 44px; height: 44px; border-radius: 50%; overflow: hidden; background: linear-gradient(135deg, var(--gold), var(--blush)); color: var(--plum-deep); display: flex; align-items: center; justify-content: center; font-weight: 600; }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .cimg { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; background: rgba(0,0,0,0.18); border-radius: 12px; padding: 10px 12px; }
+  .cimg .pv { flex: 0 0 96px; width: 96px; height: 64px; border-radius: 8px; overflow: hidden; background: rgba(255,255,255,0.06); display: flex; align-items: center; justify-content: center; font-size: 11px; color: var(--muted); text-align: center; }
+  .cimg .pv img { width: 100%; height: 100%; object-fit: cover; }
+  .cimg .lbl { font-size: 13px; font-weight: 600; color: var(--blush-soft); }
+  .cimg .sub2 { font-size: 12px; color: var(--muted); }
+  .nm { font-weight: 600; }
+  .sub { color: var(--muted); font-size: 13px; }
+  .grow { flex: 1; min-width: 0; }
+  .item p { font-size: 14px; }
+  .flags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .flag { font-size: 12px; padding: 2px 9px; border-radius: 999px; background: rgba(255,255,255,0.08); }
+  .flag.ok { color: var(--ok); } .flag.warn { color: var(--warn); }
+  .flag.new { background: rgba(232,196,122,0.18); color: var(--gold-bright); }
+  .flag.upd { background: rgba(94,214,200,0.16); color: #8fe8dc; }
+  details.changes { background: rgba(0,0,0,0.22); border-radius: 12px; padding: 8px 12px; font-size: 13px; }
+  details.changes summary { cursor: pointer; color: #8fe8dc; font-weight: 600; }
+  .chg { display: grid; gap: 2px; padding: 8px 0; border-top: 1px solid rgba(255,255,255,0.07); }
+  .chg:first-of-type { border-top: none; }
+  .chg strong { color: var(--blush-soft); font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; }
+  .flag.lock { background: rgba(196,155,255,0.16); color: #d9c2ff; }
+  .chg .keep { justify-self: start; margin-top: 4px; font-family: inherit; font-size: 12px; font-weight: 600; color: var(--gold-bright); background: rgba(232,196,122,0.12); border: 1px solid rgba(232,196,122,0.4); border-radius: 999px; padding: 4px 10px; cursor: pointer; }
+  .chg .keep:hover { background: rgba(232,196,122,0.22); }
+  details.changes.kept summary { color: #d9c2ff; }
+  details.place-box summary { color: var(--gold-bright); }
+  .place-row { padding: 10px 0; border-top: 1px solid rgba(255,255,255,0.08); display: grid; gap: 6px; }
+  .place-row:first-of-type { border-top: none; }
+  .place-row .lbl { font-weight: 600; }
+  .place-row .sub2 { font-size: 12px; color: var(--muted); }
+  .place-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .pchip { font-family: inherit; font-size: 13px; font-weight: 600; border: 1px solid rgba(232,196,122,0.4); background: transparent; color: var(--muted); padding: 6px 12px; border-radius: 999px; cursor: pointer; min-height: 34px; }
+  .pchip[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); color: var(--plum-deep); }
+  .linkbtn { font: inherit; background: none; border: none; padding: 0; color: var(--gold-bright); text-decoration: underline; cursor: pointer; }
+  .chg .was { color: var(--muted); text-decoration: line-through; }
+  .chg .was::before { content: "Was: "; text-decoration: none; display: inline-block; margin-right: 2px; }
+  .chg .now::before { content: "Now: "; color: var(--muted); }
+  .seg { display: inline-flex; background: rgba(0,0,0,0.3); border-radius: 999px; padding: 3px; }
+  .seg button { font-family: inherit; font-size: 13px; font-weight: 600; border: none; background: transparent; color: var(--muted); padding: 6px 12px; border-radius: 999px; cursor: pointer; }
+  .seg button[aria-pressed="true"].live { background: var(--ok); color: #123; }
+  .seg button[aria-pressed="true"].pending { background: var(--warn); color: #321; }
+  .seg button[aria-pressed="true"].hidden { background: var(--blush); color: var(--plum-deep); }
+  .tier-seg { margin-left: 6px; }
+  #qvMember { flex: 1 1 200px; min-width: 0; max-width: 100%; }
+  .rv-tools { display: grid; gap: 10px; margin-top: 4px; }
+  input[type="search"] { width: 100%; font-family: inherit; font-size: 16px; color: var(--text); background: var(--input-bg); border: 1px solid var(--input-border); border-radius: 999px; padding: 11px 16px 11px 40px; outline: none; -webkit-appearance: none; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23e8c47a' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: 14px center; }
+  input[type="search"]:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(232,196,122,0.18); }
+  .rv-tier { justify-self: start; }
+  .rv-tier button[aria-pressed="true"] { background: var(--gold); color: var(--plum-deep); }
+  #reviewFilter .seg { flex-wrap: wrap; border-radius: 18px; }
+  .rv-count { margin: 10px 0 8px; }
+  .rv-head { display: flex; gap: 10px; align-items: center; width: 100%; background: none; border: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; padding: 0; }
+  .rv-head .chev { flex: 0 0 auto; color: var(--gold); font-size: 14px; transition: transform .2s; }
+  .rv-head[aria-expanded="true"] .chev { transform: rotate(90deg); }
+  .rv-pills { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; flex: 0 1 auto; }
+  .pill { font-size: 11px; font-weight: 700; letter-spacing: 0.04em; padding: 3px 9px; border-radius: 999px; white-space: nowrap; background: rgba(255,255,255,0.08); color: var(--muted); }
+  .pill.live { background: rgba(159,224,181,0.18); color: var(--ok); }
+  .pill.pending { background: rgba(255,201,138,0.18); color: var(--warn); }
+  .pill.hidden { background: rgba(244,182,200,0.18); color: var(--blush); }
+  .pill.vip { background: var(--gold); color: var(--plum-deep); }
+  .pill.new { background: rgba(232,196,122,0.18); color: var(--gold-bright); }
+  .pill.upd { background: rgba(94,214,200,0.16); color: #8fe8dc; }
+  .rv-body { display: grid; gap: 8px; padding-top: 4px; }
+  .rv-body[hidden] { display: none; }
+  @media (max-width: 520px) { .rv-head { flex-wrap: wrap; } .rv-pills { width: 100%; justify-content: flex-start; padding-left: 54px; } }
+  .ev-wait { margin-top: 14px; }
+  .ev-wait h3 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 24px; color: var(--gold-bright); margin-bottom: 4px; }
+  .ev-wait .item { margin-top: 12px; }
+  .ev-wait-top { display: flex; gap: 14px; align-items: flex-start; }
+  .ev-wait-img { width: 140px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 10px; flex: none; }
+  .ev-wait-desc { margin: 10px 0; font-size: 14px; white-space: pre-line; }
+  @media (max-width: 560px) { .ev-wait-top { flex-direction: column; } .ev-wait-img { width: 100%; } }
+  .seg button[aria-pressed="true"].prem { background: rgba(255,255,255,0.85); color: var(--plum-deep); }
+  .seg button[aria-pressed="true"].vip { background: var(--gold); color: var(--plum-deep); }
+  a.link { color: var(--gold-bright); }
+  .stats { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+  .stat { background: rgba(0,0,0,0.22); border-radius: 12px; padding: 10px 14px; min-width: 110px; }
+  .stat b { display: block; font-size: 22px; color: var(--gold-bright); font-weight: 600; }
+  .stat span { font-size: 12px; color: var(--muted); }
+  .status { font-size: 13px; color: var(--gold-bright); min-height: 18px; margin-top: 8px; }
+  ol.how { padding-left: 20px; font-size: 14px; color: var(--muted); display: grid; gap: 4px; margin-top: 12px; }
+  ol.how b { color: var(--text); }
+  button:focus-visible, a:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .daybox { display: flex; flex-wrap: wrap; gap: 8px; }
+  .daybox label { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; background: rgba(255,255,255,0.06); border-radius: 999px; padding: 6px 12px; cursor: pointer; }
+  .daybox input { accent-color: var(--gold); width: 16px; height: 16px; }
+  .imgrow { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .imgprev { width: 168px; max-width: 100%; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; background: rgba(0,0,0,0.25); display: flex; align-items: center; justify-content: center; font-size: 12px; color: var(--muted); border: 1px dashed rgba(216,191,208,0.35); }
+  .imgprev img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .imgbtns { display: flex; gap: 8px; flex-wrap: wrap; }
+  .shell { display: block; }
+  .snav { position: sticky; top: 0; z-index: 20; display: flex; gap: 8px; overflow-x: auto; -webkit-overflow-scrolling: touch; padding: 10px 16px; background: rgba(42, 16, 40, 0.92); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom: 1px solid var(--card-border); scrollbar-width: none; }
+  .snav::-webkit-scrollbar { display: none; }
+  .snav-h, .snav-brand { display: none; }
+  .snav-item { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; font: inherit; font-size: 14px; color: var(--muted); background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 999px; padding: 8px 14px; cursor: pointer; white-space: nowrap; }
+  .snav-item .n { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font-size: 12px; font-weight: 700; background: rgba(232, 196, 122, 0.16); color: var(--gold-bright); }
+  .snav-item .badge { font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--gold); color: var(--plum-deep); white-space: nowrap; }
+  .snav .snav-item[aria-current="true"] { color: var(--plum-deep); background: var(--gold); border-color: var(--gold); font-weight: 600; }
+  .snav .snav-item[aria-current="true"] .n { background: rgba(42, 16, 40, 0.18); color: var(--plum-deep); }
+  .snav-item[aria-current="true"] .badge { background: var(--plum-deep); color: var(--gold-bright); }
+  .step-nav { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--card-border); }
+  .step-nav .next { margin-left: auto; }
+  @media (min-width: 980px) {
+    .shell { display: grid; grid-template-columns: 270px minmax(0, 1fr); align-items: start; }
+    .snav { position: sticky; top: 0; height: 100vh; flex-direction: column; gap: 4px; overflow-y: auto; padding: 26px 16px; border-bottom: none; border-right: 1px solid var(--card-border); background: rgba(42, 16, 40, 0.55); }
+    .snav-brand { display: block; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 25px; font-weight: 600; color: var(--gold-bright); margin: 0 8px 10px; }
+    .snav-h { display: block; font-size: 11.5px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold); margin: 18px 8px 6px; }
+    .snav-item { width: 100%; border-radius: 12px; padding: 10px 12px; background: transparent; border-color: transparent; white-space: normal; text-align: left; }
+    .snav-item .lbl { flex: 1; }
+    .snav-item:hover { background: rgba(255, 255, 255, 0.05); color: var(--text); }
+    .wrap { margin: 0; max-width: 920px; padding: 26px 32px 80px; }
+    .wrap .hero { padding-top: 10px; }
+  }
+  [hidden] { display: none !important; }
+  section.panel.off { display: none !important; }
+  .st-wrap { overflow-x: auto; margin-top: 14px; }
+  .st-table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  .st-table th, .st-table td { padding: 8px 10px; border-bottom: 1px solid rgba(255,255,255,0.08); text-align: right; white-space: nowrap; }
+  .st-table th { font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--gold, #e8c47a); }
+  .st-table th:first-child, .st-table td.nm { text-align: left; }
+  .st-table td.zero { opacity: 0.4; }
+  .sub.sent { color: #f3d89b; font-size: 13px; margin-top: 2px; }
+</style>
+</head>
+<body>
+<div class="shell">
+<nav class="snav" id="snav" aria-label="Updater sections"></nav>
+<div class="wrap">
+
+  <header class="hero" id="heroTop">
+    <div class="eyebrow">She Promotes&trade; &middot; Private</div>
+    <h1>Directory Updater</h1>
+    <p class="lede">Everything here happens on your computer. Emails from your form export never leave your browser and never go into the Directory.</p>
+  </header>
+
+  <section class="panel" data-sec="import">
+    <div class="step">Step 1</div>
+    <h2>Bring in your form submissions</h2>
+    <p class="help">With your private key saved, the Updater checks your Sheet for you every time you open it. Tap <b>Bring them in</b> and go to Review. No CSV needed. The CSV buttons still work as a backup: open your <b>She Promotes Directory Form Responses</b> Sheet, choose File, Download, Comma Separated Values (.csv), and choose that file here. Download all of it every time. Duplicates are handled for you. Got new events or collabs? Download the <b>Events</b> or <b>Collabs</b> tab the same way and choose it with either button. I&rsquo;ll send it to the right place. You&rsquo;ll see each one here and can approve it with one tap.</p>
+    <div id="sheetNew"></div>
+    <div class="row">
+      <label class="file"><input type="file" id="csvFile" accept=".csv,text/csv"><span class="btn btn-ghost">Choose form CSV</span></label>
+      <label class="file"><input type="file" id="evCsvTop" accept=".csv,text/csv"><span class="btn btn-ghost">Choose Events CSV</span></label>
+    </div>
+    <div id="csvReport"></div>
+  </section>
+
+  <!-- 4. REVIEW -->
+  <section class="panel" data-sec="review" id="reviewEmpty">
+    <div class="step">Step 2</div>
+    <h2>Review and approve</h2>
+    <p class="help">Your listings show up here once your current Directory loads or you bring in your form CSV in Step 1.</p>
+  </section>
+  <section class="panel" data-sec="review" id="reviewPanel" hidden>
+    <div class="step">Step 2</div>
+    <h2>Review and approve</h2>
+    <p class="help">Open her Skool profile to check she&rsquo;s premium, then set her to Live. Pending and Hidden listings stay out of the Directory.</p>
+    <div class="rv-tools">
+      <input type="search" id="reviewSearch" placeholder="Search a name, business or community" aria-label="Search members" autocomplete="off">
+      <div class="seg rv-tier" id="reviewTier" role="group" aria-label="Show"></div>
+    </div>
+    <div class="row" id="reviewFilter"></div>
+    <div class="rv-count sub" id="reviewCount"></div>
+    <div class="list" id="reviewList"></div>
+  </section>
+
+  <!-- 5. DOWNLOAD -->
+  <section class="panel" data-sec="download">
+    <div class="step">Step 5</div>
+    <h2>Download and upload</h2>
+    <div class="stats" id="stats"></div>
+    <div class="row">
+      <button class="btn btn-primary" type="button" id="downloadBtn">Download directory.json</button>
+      <button class="btn btn-ghost" type="button" id="copyBtn">Copy instead</button>
+    </div>
+    <div class="status" id="dlStatus" aria-live="polite"></div>
+    <ol class="how">
+      <li>Go to your <b>she-promotes-directory</b> repo on GitHub.</li>
+      <li>Click <b>Add file</b>, then <b>Upload files</b>, and drop in the new <b>directory.json</b>.</li>
+      <li>Click <b>Commit changes</b>. The Directory updates in a minute or two.</li>
+    </ol>
+  </section>
+
+  <!-- 1. CURRENT DIRECTORY -->
+  <section class="panel" data-sec="stats">
+    <div class="step">Anytime</div>
+    <h2>&#128202; Directory stats</h2>
+    <p class="help">Clicks on each woman&rsquo;s listing, and visits that came through her shared Directory link. Each member sees her own numbers on her edit page. Your own clicks don&rsquo;t count while you use this browser.</p>
+    <div class="grid2">
+      <div><label class="f" for="stKey">Your stats key <span class="sub">(saved in this browser)</span></label><input type="password" id="stKey" placeholder="From your Google Script" autocomplete="off"></div>
+      <div><label class="f" for="stRange">Show</label><select id="stRange"><option value="recent">Last 30 days</option><option value="all">All time</option></select></div>
+    </div>
+    <div class="row"><button class="btn btn-primary" type="button" id="stLoad">Load stats</button></div>
+    <div class="status" id="stStatus" aria-live="polite"></div>
+    <div id="stTable" class="st-wrap"></div>
+    <p class="help" style="margin-top:14px;">Referral numbers come from the Referrals tab in your Google Sheet. Paste in the weekly snapshot and they show here and on each member&rsquo;s stats page.</p>
+  </section>
+
+  <section class="panel" data-sec="current">
+    <div class="step">Your current Directory</div>
+    <h2>Where you&rsquo;re starting from</h2>
+    <p class="help">This loads on its own when you open the Updater, so everyone who&rsquo;s already live stays. You only need these buttons if something looks off.</p>
+    <div id="loadStatus" class="note">Looking for your current Directory&hellip;</div>
+    <div class="row">
+      <label class="file"><input type="file" id="jsonFile" accept=".json,application/json"><span class="btn btn-ghost">Choose directory.json</span></label>
+      <button class="btn btn-ghost" type="button" id="freshBtn">Start fresh</button>
+    </div>
+    <div class="row" id="freshConfirm" hidden>
+      <span class="sub">This clears your current listings and featured communities here. Your live Directory doesn&rsquo;t change until you upload a new file.</span>
+      <button class="btn btn-danger btn-sm" type="button" id="freshYes">Yes, start fresh</button>
+      <button class="btn btn-ghost btn-sm" type="button" id="freshNo">Keep everything</button>
+    </div>
+  </section>
+
+  <!-- 2. FEATURED -->
+  <section class="panel" data-sec="picks">
+    <div class="step">Your picks</div>
+    <h2>&#11088; Promo communities, tools and recommendations</h2>
+    <p class="help">Promo communities show under Promo Communities and Grow Your Skool Community. Tools show in the Tools section of Grow Your Skool Community or Grow Your Business. They show in this order. Use your affiliate link where you have one.</p>
+    <div class="list" id="featList"></div>
+
+    <div id="featForm" class="item" style="margin-top:14px;">
+      <div class="nm" id="featFormTitle">Add a community or tool</div>
+      <div class="grid2">
+        <div><label class="f" for="ff-type">What is it?</label>
+          <select id="ff-type"><option value="">Promo community</option><option value="tool">Tool or app</option><option value="rec">A community someone recommends</option><option value="refprog">Referral program (a community or offer)</option></select></div>
+        <div class="ref-only"><label class="f" for="ff-refkind">Is it a community or an offer?</label><select id="ff-refkind"><option value="community">Community</option><option value="offer">Offer, course or tool</option></select></div>
+        <div class="ref-only"><label class="f" for="ff-refrate">What it pays</label><input type="text" id="ff-refrate" maxlength="80" placeholder="50% every month they stay"></div>
+        <div class="full ref-only"><label class="f" for="ff-refhow">How people join the referral program</label><input type="text" id="ff-refhow" maxlength="240" placeholder="Join, then grab your link in Settings, Invite."></div>
+        <div class="rec-only"><label class="f" for="ff-category">Category</label><select id="ff-category"></select></div>
+        <div class="tool-only"><label class="f" for="ff-helps">Where it shows</label>
+          <select id="ff-helps"><option value="skool">Grow Your Skool Community</option><option value="business">Grow Your Business</option><option value="both">Both</option></select></div>
+        <div><label class="f" for="ff-name">Name</label><input type="text" id="ff-name" placeholder="Promote Today"></div>
+        <div><label class="f" for="ff-by">Recommended by <span class="sub">(leave blank if it's your own pick)</span></label><input type="text" id="ff-by" placeholder="Monica"></div>
+        <div><label class="f" for="ff-link">Link (affiliate link if there is one)</label><input type="url" id="ff-link" placeholder="https://www.skool.com/..."></div>
+        <div><label class="f" for="ff-platform">Platform</label>
+          <select id="ff-platform"><option>Skool</option><option>Facebook Group</option><option>Other</option></select></div>
+        <div><label class="f" for="ff-access">Free or paid</label>
+          <select id="ff-access"><option value="">Not shown</option><option>Free</option><option>Paid</option><option>Free and paid options</option></select></div>
+        <div class="full tool-only"><label class="f" for="ff-video">Demo video link <span class="sub">(optional, YouTube, Loom or Vimeo)</span></label><input type="url" id="ff-video" placeholder="https://www.loom.com/share/..."></div>
+        <div class="full"><label class="f" for="ff-about">What it is, in one sentence</label><input type="text" id="ff-about" maxlength="180" placeholder="A promo community where women share their offers every day."></div>
+        <div class="full"><label class="f" for="ff-why">Why I love it</label><textarea id="ff-why" placeholder="The women in here show up for each other. I always leave with a new connection."></textarea></div>
+        <div class="full imgpick"><span class="f" style="display:block;font-weight:600;font-size:13px;margin-bottom:5px;color:var(--blush-soft);">Thumbnail <span class="sub">(optional, a wide banner works best)</span></span><div class="imgrow"><div class="imgprev" id="ff-prev">No image</div><div class="imgbtns"><label class="file"><input type="file" id="ff-file" accept="image/*"><span class="btn btn-ghost btn-sm">Upload image</span></label><button type="button" class="btn btn-ghost btn-sm" id="ff-clear" hidden>Remove</button></div></div><input type="url" id="ff-imglink" placeholder="or paste an image link" style="margin-top:8px;"><input type="hidden" id="ff-image"></div>
+        <div class="full"><span class="f" style="display:block;font-weight:600;font-size:13px;margin-bottom:5px;color:var(--blush-soft);">Promo days</span>
+          <div class="daybox" id="ff-days"></div></div>
+        <div class="full"><label class="f" for="ff-schedule">Schedule note <span class="sub">(optional)</span></label><input type="text" id="ff-schedule" maxlength="120" placeholder="Free members Mon and Wed, paid members daily. Thread opens 6am Eastern."></div>
+        <label class="checkrow full"><input type="checkbox" id="ff-aff" checked> This is an affiliate link</label>
+      </div>
+      <div class="row">
+        <button class="btn btn-primary" type="button" id="featSave">Add to featured</button>
+        <button class="btn btn-ghost" type="button" id="featCancel" hidden>Cancel</button>
+      </div>
+      <div class="status" id="featStatus" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- VIP SPOTLIGHT -->
+  <section class="panel" data-sec="vip">
+    <div class="step">Step 4</div>
+    <h2>&#11088; VIP Spotlight</h2>
+    <p class="help">Your VIPs fill out the VIP Spotlight form. Download its responses as a CSV and load it here, or add a VIP by hand. Everyone stays saved, so each week you just tap who&rsquo;s showing at the top of the Directory.</p>
+    <div class="row">
+      <label class="file"><input type="file" id="vipCsv" accept=".csv,text/csv"><span class="btn btn-primary">Load VIP form CSV</span></label>
+      <button class="btn btn-ghost" type="button" id="vipAdd">Add a VIP by hand</button>
+      <button class="btn btn-ghost" type="button" id="vipNone">No spotlight this week</button>
+    </div>
+    <div class="status" id="vipStatus" aria-live="polite"></div>
+
+    <div class="quickvip">
+      <h3 class="sub-h">Quick add a VIP</h3>
+      <p class="help"><b>Already listed?</b> Pick her and tap Make VIP. Her page uses her listing: photo, story, community, offers and the communities she recommends.</p>
+      <div class="row">
+        <select id="qvMember" aria-label="Pick a listed member"></select>
+        <button class="btn btn-primary" type="button" id="qvMake">Make VIP</button>
+      </div>
+      <p class="help" style="margin-top:16px;"><b>Not listed, or want more on her page?</b> Copy the prompt, paste it into Claude with what you already have from her (your welcome post, her Skool profile, her community&rsquo;s about page), then paste Claude&rsquo;s answer here.</p>
+      <div class="row">
+        <button class="btn btn-ghost" type="button" id="qvCopy">Copy the VIP prompt</button>
+      </div>
+      <textarea id="qvPaste" placeholder="Paste Claude&rsquo;s answer here" style="margin-top:10px; min-height:110px;"></textarea>
+      <div class="row">
+        <button class="btn btn-primary" type="button" id="qvAdd">Add VIP from Claude&rsquo;s answer</button>
+      </div>
+      <textarea id="qvPrompt" readonly hidden style="margin-top:10px; min-height:110px;"></textarea>
+    </div>
+    <div class="list" id="vipList"></div>
+    <div class="full" id="spNoteWrap" hidden style="margin-top:12px;"><label class="f" for="sp-note" id="spNoteLabel">What I love about her work</label><textarea id="sp-note" placeholder="The way she helps women feel safe in their bodies again. You leave her sessions lighter and clearer."></textarea></div>
+    <div class="item" id="vipEditor" hidden style="margin-top:14px;"></div>
+  </section>
+
+  <!-- EVENTS -->
+  <section class="panel" data-sec="events" id="eventsPanel">
+    <div class="step">Step 3</div>
+    <h2>&#127915; Upcoming Events</h2>
+    <p class="help">Members share events through the Directory form, and new ones show up here on their own. Tap <b>Approve</b> and it&rsquo;s live on the Directory right away. No upload needed. You can also add an event by hand. Past events drop off the Directory on their own.</p>
+    <div class="row">
+      <label class="file"><input type="file" id="evCsv" accept=".csv,text/csv"><span class="btn btn-ghost">Choose Events CSV</span></label>
+      <button class="btn btn-ghost" type="button" id="evAdd">Add an event by hand</button>
+    </div>
+    <div class="status" id="evStatus" aria-live="polite"></div>
+    <div id="evWaitHost"></div>
+    <div class="item" id="evEditor" hidden style="margin-top:14px;"></div>
+    <div class="list" id="evList"></div>
+  </section>
+
+  <!-- WHAT'S INSIDE -->
+  <section class="panel" data-sec="insides" id="insidePanel">
+    <h2>&#10022; What&rsquo;s inside, levels and referrals</h2>
+    <p class="help">For each community: what people get inside (one thing per line) and its membership levels (one per line, like <b>Premium | $11/month or $111/year</b>). If a member fills hers in on the form, hers shows instead. Download your directory.json when you&rsquo;re done.</p>
+    <p class="help">Referral program: if a community pays members for bringing people in, add what they earn and how to get the link. It shows as &ldquo;&#128176; Referral program&rdquo; on the card and on the Want to make extra money? page. This works for your promo communities too.</p>
+    <div class="row"><input type="search" id="inFind" placeholder="Find a community" style="flex:1;min-width:200px"></div>
+    <div class="status" id="inStatus" aria-live="polite"></div>
+    <div class="list" id="inList"></div>
+  </section>
+
+  <!-- COLLAB BOARD -->
+  <section class="panel" data-sec="collabs" id="collabPanel">
+    <h2>&#129309; Collab Board</h2>
+    <p class="help">Members post collabs through the Directory form, and new ones show up here on their own. Tap <b>Approve</b> and it&rsquo;s live on the Collab Board right away. Collabs with an &ldquo;open until&rdquo; date drop off the Directory on their own. Found her person? Tap Remove and it comes down right away.</p>
+    <div class="row">
+      <label class="file"><input type="file" id="koCsv" accept=".csv,text/csv"><span class="btn btn-ghost">Choose Collabs CSV</span></label>
+    </div>
+    <div class="status" id="koStatus" aria-live="polite"></div>
+    <div id="koWaitHost"></div>
+    <div class="list" id="koList"></div>
+  </section>
+
+  <!-- MEMBERS -->
+  <section class="panel" data-sec="members" id="membersPanel">
+    <h2>&#128101; Members</h2>
+    <p class="help">Pause someone who isn&rsquo;t Premium or VIP anymore. Her listing and Featured page come off the Directory right away, her private edit link stops working, and everything stays saved. Tap <b>Bring back</b> when she rejoins. <b>Remove for good</b> also takes her out of your Directory file next time you download it.</p>
+    <div class="grid2" id="mbKeyRow" hidden>
+      <div><label class="f" for="mbKey">Your private key <span class="sub">(the ADMIN_KEY in your Google Script, saved in this browser)</span></label><input type="password" id="mbKey" autocomplete="off"></div>
+      <div style="align-self:end"><button class="btn btn-primary" type="button" id="mbKeySave">Save my key</button></div>
+    </div>
+    <div class="row"><input type="search" id="mbFind" placeholder="Find a member by name" style="flex:1;min-width:200px"></div>
+    <div class="status" id="mbStatus" aria-live="polite"></div>
+    <div class="list" id="mbList"></div>
+  </section>
+
+  <!-- 3. CSV -->
+
+</div>
+</div>
+
+<script>
+(function () {
+  var STORE = 'spDirectoryUpdater';
+  var CATEGORIES = [
+    'Energy Healing', 'Hypnosis & Subconscious Work', 'Quantum Journeys Hypnosis', 'Faith & Spiritual Growth', 'Money Mindset & Wealth', 'Manifestation', 'Life & Purpose Coaching',
+    'Relationship & Family Coaching', 'Business Coaching & Strategy', 'Human Design & Astrology',
+    'Intuitive Readings', 'Nutrition & Fitness', 'Perimenopause & Menopause', 'Beauty & Skincare',
+    'Social Media & Content', 'Websites, Funnels & Tech', 'AI & Automation Support',
+    'Virtual Assistants & Admin', 'Branding, Design & Photography', 'Handmade & Gifts',
+    'Skool Community Growth', 'Skool Tools & Apps'
+  ];
+  var DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  var ALL_CATS = CATEGORIES.concat(['Promo & Networking']);
+  var parseDays = function (v) {
+    var txt = String(v || '');
+    return DAYS.filter(function (d) { return new RegExp('\\b' + d, 'i').test(txt); });
+  };
+  var pickOne = function (v) { var r = pickKnown(v, ALL_CATS); return r[0] || ''; };
+  var pickRec = function (v) {
+    v = String(v || '');
+    if (/promo/i.test(v)) return 'Promo Group';
+    if (/business/i.test(v)) return 'Business';
+    if (/heal|spirit/i.test(v)) return 'Healing & Spiritual';
+    return v.trim() ? 'Other' : '';
+  };
+  var FORMATS = ['1:1 Sessions', 'Group Program', 'Course', 'Membership or Skool Community', 'Physical Product', 'Digital Product', 'Live Event or Workshop', 'Training or Certification', 'Tool or App'];
+  /* Where each offer and community shows. Your ticks in the Updater win. With no ticks, her categories and formats decide. */
+  var PLACE_ORDER = ['skool', 'business', 'yourself', 'training', 'shop'];
+  var PLACE_NAMES = { skool: 'Grow Your Skool Community', business: 'Grow Your Business', yourself: 'Mind, Body & Soul', training: 'Trainings & Certifications', shop: 'Women-Owned Shops' };
+  var PLACE_SHORT = { skool: 'Skool', business: 'Business', yourself: 'Mind, Body & Soul', training: 'Trainings', shop: 'Shops' };
+  var PLACE_CATS = {
+    skool: ['Skool Tools & Apps', 'Skool Community Growth', 'Promo & Networking'],
+    business: ['Business Coaching & Strategy', 'Social Media & Content', 'Websites, Funnels & Tech', 'AI & Automation Support', 'Virtual Assistants & Admin', 'Branding, Design & Photography', 'Money Mindset & Wealth'],
+    yourself: ['Life & Purpose Coaching', 'Money Mindset & Wealth', 'Manifestation', 'Hypnosis & Subconscious Work', 'Quantum Journeys Hypnosis', 'Energy Healing', 'Human Design & Astrology', 'Intuitive Readings', 'Relationship & Family Coaching', 'Faith & Spiritual Growth', 'Nutrition & Fitness', 'Perimenopause & Menopause'],
+    shop: ['Handmade & Gifts', 'Beauty & Skincare']
+  };
+  var TRAIN_FMT = 'Training or Certification';
+  var PRODUCT_FMTS = ['Physical Product', 'Digital Product'];
+  var placeKey = function (id, kind, link, name) {
+    var l = String(link || '').trim().toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').split(/[?#]/)[0].replace(/\/+$/, '').replace(/\/about$/, '');
+    return String(id || '') + '|' + kind + '|' + (l || String(name || '').toLowerCase().replace(/\s+/g, ' ').trim());
+  };
+  var autoPlaces = function (cats, formats, isComm) {
+    cats = cats || []; formats = formats || [];
+    var has = function (k) { return cats.some(function (c) { return PLACE_CATS[k].indexOf(c) !== -1; }); };
+    var training = formats.indexOf(TRAIN_FMT) !== -1;
+    var productOnly = formats.length > 0 && formats.every(function (f) { return PRODUCT_FMTS.indexOf(f) !== -1; });
+    var out = [];
+    if (has('skool')) out.push('skool');
+    if (has('business')) out.push('business');
+    if (!training && has('yourself')) out.push('yourself');
+    if (training) out.push('training');
+    if (!training && (isComm ? has('shop') : (productOnly || (!formats.length && has('shop'))))) out.push('shop');
+    if (!out.length && has('shop')) out.push('shop');
+    return out;
+  };
+  var chosenPlaces = function (map, key) {
+    var v = map && map[key];
+    return Array.isArray(v) ? v.filter(function (p) { return PLACE_ORDER.indexOf(p) !== -1; }) : [];
+  };
+
+
+  var $ = function (id) { return document.getElementById(id); };
+  var el = function (tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null && text !== '') n.textContent = text;
+    return n;
+  };
+
+  /* Saved state: statuses by id, plus unsaved featured edits */
+  var saved = { status: {}, featuredDraft: null, spotlightDraft: null, lockEdits: {}, cImg: {}, rImg: {}, pImg: {}, oImg: {}, place: {} };
+  try {
+    var raw = localStorage.getItem(STORE);
+    if (raw) { var p = JSON.parse(raw); if (p && typeof p === 'object') { saved.status = p.status || {}; saved.featuredDraft = p.featuredDraft || null; saved.spotlightDraft = p.spotlightDraft || null; saved.lockEdits = p.lockEdits || {}; saved.cImg = p.cImg || {}; saved.rImg = p.rImg || {}; saved.pImg = p.pImg || {}; saved.oImg = p.oImg || {}; saved.vipDraft = p.vipDraft || null; saved.eventsDraft = p.eventsDraft || null; saved.tierSet = p.tierSet || {}; saved.evApproved = p.evApproved || {}; saved.koApproved = p.koApproved || {}; saved.collabsDraft = p.collabsDraft || null; saved.insidesDraft = p.insidesDraft || null; saved.place = p.place || {}; saved.dropExtra = p.dropExtra || {}; } }
+  } catch (e) { /* storage unavailable */ }
+  if (!saved.tierSet) saved.tierSet = {};
+  if (!saved.evApproved) saved.evApproved = {};
+  if (!saved.koApproved) saved.koApproved = {};
+  var persist = function () { try { localStorage.setItem(STORE, JSON.stringify(saved)); } catch (e) { /* ignore */ } };
+
+  var current = { featured: [], members: [], placements: {}, sections: {} };   /* from directory.json */
+  /* Someone added by hand (or with an older form) has a different id than her form row.
+     If the name matches someone already in the Directory, treat them as the same woman. */
+  var nameKey = function (n) { return String(n || '').toLowerCase().replace(/[^a-z0-9]/g, ''); };
+  /* "Sent Dec 3 (2 days ago)" */
+  var sentText = function (t) {
+    if (typeof t === 'string') t = Date.parse(t);
+    if (!t || !isFinite(t)) return '';
+    var d = new Date(t), days = Math.floor((Date.now() - t) / 86400000);
+    var ago = days <= 0 ? 'today' : days === 1 ? 'yesterday' : days + ' days ago';
+    return 'Sent ' + d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: d.getFullYear() === new Date().getFullYear() ? undefined : 'numeric' }) + ' (' + ago + ')';
+  };
+  var linkByName = function () {
+    var ids = {}, byName = {}, used = {};
+    current.members.forEach(function (c) { ids[c.id] = true; if (nameKey(c.name)) byName[nameKey(c.name)] = c.id; });
+    csvMembers.forEach(function (m) { if (ids[m.id]) used[m.id] = true; });
+    csvMembers.forEach(function (m) {
+      if (ids[m.id]) return;
+      var match = byName[nameKey(m.name)];
+      if (match && !used[match]) {
+        if (saved.status[m.id] && !saved.status[match]) saved.status[match] = saved.status[m.id];
+        m.id = match; used[match] = true;
+      }
+    });
+  };
+  var featured = [];
+  var csvMembers = [];                              /* from the form CSV */
+  var reviewFilter = 'all';
+  var reviewTier = 'all';
+  var reviewQuery = '';
+  var reviewOpen = {};
+
+  /* ---------- Helpers ---------- */
+  var hashId = function (str) {
+    var h = 2166136261;
+    for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return 'm' + (h >>> 0).toString(36);
+  };
+  var normUrl = function (u) {
+    return String(u || '').trim().toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').split(/[?#]/)[0].replace(/\/+$/, '');
+  };
+  var cleanUrl = function (u) {
+    u = String(u || '').trim();
+    if (!u) return '';
+    if (/^@[\w.]+$/.test(u)) return 'https://instagram.com/' + u.slice(1);
+    if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
+    return /^https?:\/\/[^\s"'<>]+\.[^\s"'<>]+/i.test(u) ? u : '';
+  };
+  /* Google Forms photo uploads arrive as Drive links; turn the first one into a viewable image link */
+  var photoUrl = function (v, w) {
+    var first = String(v || '').split(/[\s,]+/)[0];
+    if (/^images\/[\w\/.-]+$/.test(first)) return first;   /* images already in your Directory folder */
+    var m = /drive\.google\.com/.test(first) ? (first.match(/[?&]id=([\w-]{10,})/) || first.match(/\/d\/([\w-]{10,})/)) : null;
+    if (m) return 'https://lh3.googleusercontent.com/d/' + m[1] + '=w' + (w || 600);
+    return cleanUrl(first);
+  };
+  var truthy = function (v) {
+    v = String(v || '').trim().toLowerCase();
+    return !!v && ['false', 'no', 'unchecked', '0', 'n'].indexOf(v) === -1;
+  };
+  var pickKnown = function (cell, known) {
+    var c = String(cell || '').toLowerCase();
+    return known
+      .filter(function (k) { return c.indexOf(k.toLowerCase()) !== -1; })
+      .sort(function (a, b) { return c.indexOf(a.toLowerCase()) - c.indexOf(b.toLowerCase()); });
+  };
+  var initials = function (name) {
+    var parts = String(name || '?').trim().split(/\s+/);
+    return ((parts[0] || '?').charAt(0) + (parts.length > 1 ? parts[parts.length - 1].charAt(0) : '')).toUpperCase();
+  };
+  var thumb = function (src, name) {
+    var t = el('div', 'thumb', initials(name));
+    var url = /^(images\/|data:image\/)/.test(src || '') ? src : cleanUrl(src);
+    if (url) {
+      var img = new Image();
+      img.alt = '';
+      img.onload = function () { t.textContent = ''; t.appendChild(img); };
+      img.src = url;
+    }
+    return t;
+  };
+
+  /* ---------- CSV ---------- */
+  var parseCSV = function (text) {
+    text = text.replace(/^﻿/, '');
+    var firstLine = text.split(/\r?\n/)[0] || '';
+    var delim = ',';
+    [';', '\t'].forEach(function (d) { if (firstLine.split(d).length > firstLine.split(delim).length) delim = d; });
+    var rows = [], row = [], field = '', q = false;
+    for (var i = 0; i < text.length; i++) {
+      var ch = text.charAt(i);
+      if (q) {
+        if (ch === '"') { if (text.charAt(i + 1) === '"') { field += '"'; i++; } else q = false; }
+        else field += ch;
+      } else if (ch === '"') q = true;
+      else if (ch === delim) { row.push(field); field = ''; }
+      else if (ch === '\n' || ch === '\r') {
+        if (ch === '\r' && text.charAt(i + 1) === '\n') i++;
+        row.push(field); field = '';
+        if (row.some(function (c) { return c.trim() !== ''; })) rows.push(row);
+        row = [];
+      } else field += ch;
+    }
+    row.push(field);
+    if (row.some(function (c) { return c.trim() !== ''; })) rows.push(row);
+    return rows;
+  };
+
+  var key = function (h) { return String(h || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(); };
+
+  var mapColumns = function (headers) {
+    var map = { recs: {}, offers: {} }, emailCols = 0;
+    var section = 'profile', curRec = '1';
+    headers.forEach(function (raw, i) {
+      var h = key(raw);
+      if (!h) return;
+      /* columns from the She Promotes form that only the form uses */
+      if (/^form state/.test(h)) { map.formState = i; return; }
+      if (/^(edit token|okay to show)/.test(h)) return;
+      /* what's inside her community and what's included in each offer */
+      var inM = h.match(/^offer ([1-9]) what is included$/);
+      if (inM) { map.inside = map.inside || {}; map.inside['o' + inM[1]] = i; return; }
+      if (/^community what is inside$/.test(h)) { map.inside = map.inside || {}; map.inside.c = i; return; }
+      /* referral programs on her own offers and communities */
+      if (/referral/.test(h)) {
+        var rfx = h.match(/^offer ([1-9])/), rfc = h.match(/^own community ([2-9])/), rk = rfx ? 'o' + rfx[1] : rfc ? 'c' + rfc[1] : /^community/.test(h) ? 'c' : '';
+        if (rk) { map.ref = map.ref || {}; var rr = map.ref[rk] = map.ref[rk] || {}; if (/how to join/.test(h)) rr.how = i; else if (/pays/.test(h)) rr.rate = i; else rr.on = i; }
+        return;
+      }
+      /* her main spot on the Grow Your Business and Grow Your Skool Community pages */
+      var msM = h.match(/main spot in grow your (business|skool)/);
+      if (msM) {
+        var ar = msM[1] === 'skool' ? 'skool' : 'business', wh;
+        map.main = map.main || {};
+        if ((wh = h.match(/^offer ([1-9])/))) map.main['o' + wh[1]] = Object.assign(map.main['o' + wh[1]] || {}, (function () { var x = {}; x[ar] = i; return x; })());
+        else if ((wh = h.match(/^own community ([2-9])/))) map.main['c' + wh[1]] = Object.assign(map.main['c' + wh[1]] || {}, (function () { var x = {}; x[ar] = i; return x; })());
+        else if (/^community/.test(h)) map.main.c = Object.assign(map.main.c || {}, (function () { var x = {}; x[ar] = i; return x; })());
+        return;
+      }
+      /* her other communities (2 to 4) and membership levels, from the She Promotes form */
+      var owM = h.match(/^own community ([2-9]) (.+)$/);
+      if (owM) {
+        map.own = map.own || {};
+        var oc = map.own[owM[1]] = map.own[owM[1]] || {}, ot = owM[2];
+        if (/inside/.test(ot)) oc.inside = i;
+        else if (/banner|image/.test(ot)) oc.image = i;
+        else if (/levels/.test(ot)) oc.levels = i;
+        else if (/categor/.test(ot)) oc.cat = i;
+        else if (/free or paid|access/.test(ot)) oc.access = i;
+        else if (/what it is|about/.test(ot)) oc.about = i;
+        else if (/link/.test(ot)) oc.link = i;
+        else if (/name/.test(ot)) oc.name = i;
+        return;
+      }
+      if (/^community membership levels/.test(h)) { map.cLevels = i; return; }
+      /* Featured Business page answers from the She Promotes form */
+      if (/^vip /.test(h)) {
+        map.vip = map.vip || {};
+        var vk = h.indexOf('video') !== -1 ? 'video' : h.indexOf('headline') !== -1 ? 'headline' : h.indexOf('story') !== -1 ? 'story' : h.indexOf('who you help') !== -1 ? 'who' : h.indexOf('website') !== -1 ? 'website' : h.indexOf('inside') !== -1 ? 'inside' : h.indexOf('who can join') !== -1 ? 'access' : h.indexOf('thumbnail') !== -1 ? 'thumb' : /cover|banner|image/.test(h) ? 'cover' : '';
+        if (vk) map.vip[vk] = i;
+        return;
+      }
+      if (h === 'offer image') { map.offerImage = i; return; }
+      if (h === 'website' || h === 'your website') { map.website = i; return; }
+      var socM = h.match(/^(facebook|tiktok|youtube|linkedin|pinterest)$/);
+      if (socM) { map.socials = map.socials || {}; map.socials[socM[1]] = i; return; }
+      var isDays = h.indexOf('promo day') !== -1 || /\bdays\b/.test(h);
+      /* questions that only steer the form */
+      if (/would you like to recommend|add another/.test(h)) return;
+      /* recommended community questions (also "Community 2 name" style labels) */
+      var numM = h.match(/community (\d)\b/) || (h.indexOf('recommend') !== -1 ? h.match(/\b([1-9])\b/) : null);
+      var isOwnQ = /your (own )?community|is this yours|own community|i run|i host/.test(h);
+      if (h.indexOf('recommend') !== -1 || /^community \d\b/.test(h) || (section === 'rec' && (isDays || isOwnQ))) {
+        if (numM) curRec = numM[1];
+        section = 'rec';
+        var r = map.recs[curRec] = map.recs[curRec] || {};
+        if (/image|banner|photo/.test(h)) r.image = i;
+        else if (h.indexOf('why') !== -1) r.why = i;
+        else if (isOwnQ) r.own = i;
+        else if (h.indexOf('affiliate') !== -1) r.affiliate = i;
+        else if (isDays) r.days = i;
+        else if (h.indexOf('categor') !== -1) r.category = i;
+        else if (h.indexOf('free or paid') !== -1) r.access = i;
+        else if (h.indexOf('what it is') !== -1 || h.indexOf('about') !== -1) r.about = i;
+        else if (h.indexOf('link') !== -1 || h.indexOf('url') !== -1) r.link = i;
+        else if (h.indexOf('name') !== -1) r.name = i;
+        return;
+      }
+      if (h.indexOf('email') !== -1) { emailCols++; return; }   /* never read */
+      if (h.indexOf('premium') !== -1) { map.premium = i; if (h.indexOf('vip') !== -1) map.tier = i; return; }
+      /* extra offers: "Offer 2 name", "Offer 2 in one sentence", "Offer 2 link", "Offer 2 starting price", "Offer 2 category" */
+      var xo = h.match(/^(?:signature )?offer ([2-9])\b/) || h.match(/\boffer ([2-9])\b/);
+      if (xo) {
+        var ofr = map.offers[xo[1]] = map.offers[xo[1]] || {};
+        if (/image|photo/.test(h)) ofr.image = i;
+        else if (h.indexOf('price') !== -1) ofr.price = i;
+        else if (/link|url/.test(h)) ofr.link = i;
+        else if (h.indexOf('categor') !== -1) ofr.cat = i;
+        else if (h.indexOf('format') !== -1) ofr.format = i;
+        else if (h.indexOf('keyword') !== -1) ofr.keys = i;
+        else if (/who it|who its for|best for/.test(h)) ofr.who = i;
+        else if (/name|title/.test(h)) ofr.title = i;
+        else ofr.desc = i;
+        return;
+      }
+      if (h.indexOf('keyword') !== -1) { if (h.indexOf('community') !== -1 || section === 'community') map.cKeys = i; else map.keys = i; return; }
+      if (h.indexOf('skool') !== -1 && h.indexOf('profile') !== -1) { map.skool = i; return; }
+      if (h.indexOf('business name') !== -1) { map.business = i; return; }
+      if (h.indexOf('community name') !== -1) { map.cName = i; section = 'community'; return; }
+      if (h.indexOf('banner') !== -1 || (h.indexOf('community') !== -1 && /(image|photo|cover)/.test(h))) { map.cImage = i; return; }
+      if (h.indexOf('categor') !== -1 && (h.indexOf('community') !== -1 || section === 'community')) { map.cCat = i; return; }
+      if (isDays) { map.cDays = i; return; }
+      if (h.indexOf('community link') !== -1 || h.indexOf('link to your community') !== -1) { map.cLink = i; section = 'community'; return; }
+      if (h.indexOf('community is about') !== -1 || (h.indexOf('community') !== -1 && h.indexOf('about') !== -1)) { map.cAbout = i; return; }
+      if (h.indexOf('about you') !== -1 || h.indexOf('about her') !== -1 || h === 'about' || h.indexOf('short bio') !== -1) { map.about = i; return; }
+      if (h.indexOf('platform') !== -1) { map.cPlatform = i; return; }
+      if (h.indexOf('free or paid') !== -1) { map.cAccess = i; return; }
+      if ((h.indexOf('offer') !== -1 && (h.indexOf('name') !== -1 || h.indexOf('title') !== -1)) && h.indexOf('link') === -1) { map.offerName = i; return; }
+      if (h.indexOf('signature offer') !== -1 && (h.indexOf('link') !== -1 || h.indexOf('url') !== -1)) { map.offerLink = i; return; }
+      if (h.indexOf('signature offer') !== -1) { map.offer = i; return; }
+      if (h.indexOf('who it') !== -1 || h.indexOf('who its for') !== -1) { map.who = i; return; }
+      if (h.indexOf('price') !== -1) { map.price = i; return; }
+      if (h.indexOf('photo') !== -1 || h.indexOf('logo') !== -1) { map.photo = i; return; }
+      if (h.indexOf('instagram') !== -1 || h.indexOf('social') !== -1) { map.social = i; return; }
+      if (h.indexOf('categor') !== -1) { if (map.cat == null) map.cat = i; return; }
+      if (h.indexOf('format') !== -1) { map.format = i; return; }
+      if (/(submission|submitted|created|date|time)/.test(h)) { if (map.date == null) map.date = i; return; }
+      if (/^(full )?name$/.test(h) || h === 'your name') { map.name = i; return; }
+      if (h === 'first name') { map.first = i; return; }
+      if (h === 'last name') { map.last = i; return; }
+    });
+    map.emailCols = emailCols;
+    return map;
+  };
+
+  /* Up to 10 keywords, separated by commas */
+  /* "Free | $0; Premium | $5/month" into [{ name, price }] */
+  var parseLevels = function (t) {
+    return String(t || '').split(/\s*[;\n]+\s*/).map(function (x) {
+      var p = x.split('|'); return { name: String(p[0] || '').trim().slice(0, 40), price: String(p.slice(1).join('|') || '').trim().slice(0, 40) };
+    }).filter(function (l) { return l.name || l.price; }).slice(0, 4);
+  };
+  var keyList = function (t) {
+    var seen = {}, out = [];
+    String(t || '').split(/[,;\n]+/).forEach(function (k) {
+      k = k.replace(/^[#\s]+|\s+$/g, '').slice(0, 40);
+      if (k && !seen[k.toLowerCase()] && out.length < 10) { seen[k.toLowerCase()] = true; out.push(k); }
+    });
+    return out;
+  };
+  var rowToMember = function (row, map) {
+    var g = function (i) { return i == null ? '' : String(row[i] || '').replace(/[\u200B-\u200F\u2060-\u2064\uFEFF\u00AD\uFFFC]/g, '').trim(); };
+    /* her main spot per page, like { business: 'Money Mindset & Wealth' } */
+    var spots = function (key) { var x = (map.main || {})[key]; if (!x) return null; var o = {}; ['business', 'skool'].forEach(function (k) { var v = pickKnown(g(x[k]), ALL_CATS)[0]; if (v) o[k] = v; }); return Object.keys(o).length ? o : null; };
+    var name = g(map.name) || (g(map.first) + ' ' + g(map.last)).trim();
+    var skool = g(map.skool);
+    /* her referral program, like { rate: '50% recurring', how: 'Grab your link in Settings' } */
+    var lines = function (v) { return String(v || '').split(/\n+/).map(function (x) { return x.replace(/^[\s\-*\u2022\u2726]+/, '').trim(); }).filter(Boolean).slice(0, 12); };
+    var insideOf = function (k) { var ix = (map.inside || {})[k]; return ix === undefined ? [] : lines(g(ix)); };
+    var refOf = function (k) { var x = (map.ref || {})[k]; if (!x || !truthy(g(x.on))) return null; var r = { rate: g(x.rate).slice(0, 80), how: g(x.how).slice(0, 240) }; return r.rate || r.how ? r : null; };
+    var m = {
+      id: hashId(normUrl(skool) || (name + '|' + g(map.business)).toLowerCase()),
+      name: name,
+      business: g(map.business),
+      about: g(map.about),
+      photo: photoUrl(g(map.photo)),
+      social: cleanUrl(g(map.social)),
+      website: cleanUrl(g(map.website)),
+      socials: (function () { var o = {}; Object.keys(map.socials || {}).forEach(function (k) { var u = cleanUrl(g(map.socials[k])); if (u) o[k] = u; }); return o; })(),
+      categories: pickKnown(g(map.cat), CATEGORIES).slice(0, 4),
+      formats: pickKnown(g(map.format), FORMATS),
+      offerName: g(map.offerName),
+      offer: g(map.offer),
+      who: g(map.who),
+      price: g(map.price),
+      offerLink: cleanUrl(g(map.offerLink)),
+      keywords: keyList(g(map.keys)),
+      offerImage: photoUrl(g(map.offerImage), 1200),
+      offers: Object.keys(map.offers || {}).sort().map(function (n) {
+        var o = map.offers[n];
+        var xo = { title: g(o.title), desc: g(o.desc), link: cleanUrl(g(o.link)), price: g(o.price), who: g(o.who), categories: pickKnown(g(o.cat), CATEGORIES).slice(0, 3), formats: pickKnown(g(o.format), FORMATS), keywords: keyList(g(o.keys)), image: photoUrl(g(o.image), 1200) };
+        var xs = spots('o' + n); if (xs) xo.mainSpots = xs;
+        var xr = refOf('o' + n); if (xr) xo.referral = xr;
+        var xi = insideOf('o' + n); if (xi.length) xo.inside = xi;
+        return xo;
+      }).filter(function (o) { return o.title || o.desc; }).slice(0, 2),
+      community: null,
+      recommends: []
+    };
+    if (g(map.cName) && cleanUrl(g(map.cLink))) {
+      var ccats = pickKnown(g(map.cCat), ALL_CATS).slice(0, 4);
+      m.community = { name: g(map.cName), link: cleanUrl(g(map.cLink)), category: ccats[0] || '', categories: ccats, platform: g(map.cPlatform), about: g(map.cAbout), access: g(map.cAccess), promoDays: parseDays(g(map.cDays)), image: photoUrl(g(map.cImage), 1200), keywords: keyList(g(map.cKeys)) };
+      var clv = parseLevels(g(map.cLevels)); if (clv.length) m.community.levels = clv;
+      var cms = spots('c'); if (cms) m.community.mainSpots = cms;
+      var crf = refOf('c'); if (crf) m.community.referral = crf;
+      var cin = insideOf('c'); if (cin.length) m.community.inside = cin;
+    }
+    Object.keys(map.recs).sort().forEach(function (n) {
+      var r = map.recs[n];
+      var rn = g(r.name), rl = cleanUrl(g(r.link));
+      var ownC = truthy(g(r.own)) ? pickKnown(g(r.category), ALL_CATS).slice(0, 4) : [];
+      if (rn && rl && m.recommends.filter(function (x) { return !x.own; }).length < 3 && !m.recommends.some(function (x) { return normUrl(x.link) === normUrl(rl) || x.name.toLowerCase() === rn.toLowerCase(); })) m.recommends.push({ name: rn, link: rl, categories: ownC.length ? ownC : undefined, category: ownC.length ? (ownC.indexOf('Promo & Networking') !== -1 ? 'Promo Group' : pickRec(ownC[0])) : pickRec(g(r.category)), about: g(r.about), access: g(r.access), why: g(r.why), affiliate: truthy(g(r.affiliate)), own: truthy(g(r.own)), promoDays: parseDays(g(r.days)), image: photoUrl(g(r.image), 1200) });
+    });
+    /* her own communities 2 to 4 go after the ones she recommends, marked as hers */
+    Object.keys(map.own || {}).sort().forEach(function (n) {
+      var o = map.own[n], on = g(o.name), ol = cleanUrl(g(o.link));
+      if (!on || !ol) return;
+      if ((m.community && normUrl(m.community.link) === normUrl(ol)) || m.recommends.some(function (x) { return normUrl(x.link) === normUrl(ol) || x.name.toLowerCase() === on.toLowerCase(); })) return;
+      var ocats = pickKnown(g(o.cat), ALL_CATS).slice(0, 4);
+      var own = { name: on, link: ol, categories: ocats.length ? ocats : undefined, category: ocats.length ? (ocats.indexOf('Promo & Networking') !== -1 ? 'Promo Group' : pickRec(ocats[0])) : 'Other', about: g(o.about), access: g(o.access), why: '', affiliate: false, own: true, promoDays: [], image: photoUrl(g(o.image), 1200) };
+      var olv = parseLevels(g(o.levels)); if (olv.length) own.levels = olv;
+      var oms = spots('c' + n); if (oms) own.mainSpots = oms;
+      var orf = refOf('c' + n); if (orf) own.referral = orf;
+      var oin = g(o.inside).split(/\n+/).map(function (x) { return x.replace(/^[\s\-*\u2022\u2726]+/, '').trim(); }).filter(Boolean);
+      if (oin.length) own.inside = oin.slice(0, 12);
+      m.recommends.push(own);
+    });
+    /* recommendations she marked as hers go last, so they never push out the ones she loves */
+    m.recommends = m.recommends.filter(function (x) { return !x.own; }).concat(m.recommends.filter(function (x) { return x.own; }));
+    var oms1 = spots('o1'); if (oms1) m.mainSpots = oms1;
+    var orf1 = refOf('o1'); if (orf1) m.offerReferral = orf1;
+    var oin1 = insideOf('o1'); if (oin1.length) m.offerInside = oin1;
+    /* review-only info, never saved to the Directory */
+    m._skool = cleanUrl(/^@[\w.-]+$/.test(skool) ? 'https://www.skool.com/' + skool : skool);
+    m._premium = map.premium == null ? null : truthy(g(map.premium));
+    m._date = map.date == null ? NaN : Date.parse(g(map.date));
+    m._tier = map.tier == null ? '' : g(map.tier);
+    if (map.vip && /vip/i.test(m._tier)) {
+      var vg = function (k) { return g(map.vip[k]); };
+      m._vip = { headline: vg('headline'), story: vg('story'), who: vg('who'), website: cleanUrl(vg('website')), inside: vg('inside').split(/\n+/).map(function (x) { return x.replace(/^[\s\-*\u2022\u2726]+/, '').trim(); }).filter(Boolean), access: vg('access'), cover: photoUrl(vg('cover'), 1600), thumb: photoUrl(vg('thumb'), 1600), video: cleanUrl(vg('video')) };
+    }
+    return m;
+  };
+
+  /* VIPs who filled out the She Promotes form get their Featured Business page from it.
+     If you edited her page by hand, the form only fills in what's still empty. */
+  var formVips = function (list) {
+    var count = 0;
+    list.forEach(function (m) {
+      var x = m._vip; if (!x) return;
+      if (saved.tierSet[nameKey(m.name)] === 'Premium') return;   /* you set her back to Premium */
+      var nk = nameKey(m.name), v = null;
+      vips.forEach(function (q) { if (nameKey(q.name) === nk) v = q; });
+      if (!v) { v = blankVip(); v.id = vipId(m.name); v.name = m.name; v.fromListing = true; vips.push(v); }
+      /* Newest wins: if she sent the form after your last hand edit, her answers win.
+         Older form answers only fill in what's still empty. */
+      if (v.edited && !v.editedAt) v.editedAt = Date.now();
+      var hand = !!v.edited && !(m._date > (v.editedAt || 0));
+      var set = function (k, val) { if (val && (!hand || !v[k])) v[k] = val; };
+      set('headline', x.headline); set('about', x.story); set('video', x.video); set('who', x.who); set('website', x.website || m.website); set('banner', x.cover); set('thumb', x.thumb);
+      if (m.community && (x.inside.length || x.access)) {
+        var cs = v.communities || (v.communities = []), c = null;
+        cs.forEach(function (q) { if (!c && ((normUrl(q.link) && normUrl(q.link) === normUrl(m.community.link)) || nameKey(q.name) === nameKey(m.community.name))) c = q; });
+        if (!c) { c = { name: m.community.name, link: m.community.link, about: '', inside: [], access: '' }; cs.unshift(c); }
+        if (x.inside.length && (!hand || !(c.inside && c.inside.length))) c.inside = x.inside.slice(0, 12);
+        if (x.access && (!hand || !c.access)) c.access = x.access;
+      }
+      count++;
+    });
+    if (count) { saveSpot(); renderSpotPicker(); }
+    return count;
+  };
+  var handleCSV = function (text) { handleRows(parseCSV(text)); };
+  var handleRows = function (rows) {
+    var report = $('csvReport');
+    report.innerHTML = '';
+    if (rows.length && rows[0].some(function (h) { return /^\s*event title\s*$/i.test(h); })) {
+      report.appendChild(el('div', 'note', 'That\u2019s your Events tab, so I sent it to Upcoming Events.'));
+      handleEventsCSV(rows); return;
+    }
+    if (rows.length && rows[0].some(function (h) { return /^\s*collab headline\s*$/i.test(h); })) {
+      report.appendChild(el('div', 'note', 'That\u2019s your Collabs tab, so I sent it to the Collab Board.'));
+      handleCollabsCSV(rows); return;
+    }
+    if (rows.length < 2) { report.appendChild(el('div', 'note warn', 'That file looks empty. Try downloading the CSV again from your responses sheet.')); return; }
+    var map = mapColumns(rows[0]);
+    var missing = [];
+    if (map.name == null && map.first == null) missing.push('Name');
+    if (map.skool == null) missing.push('Skool profile link');
+    if (map.offer == null) missing.push('Signature offer in one sentence');
+    if (map.offerLink == null) missing.push('Link to your signature offer');
+    var byId = {}, order = [], total = 0;
+    rows.slice(1).forEach(function (r, idx) {
+      /* a starter row from a VIP email: she hasn't filled out the form yet */
+      if (map.formState != null && /"placeholder":\s*true/.test(String(r[map.formState] || ''))) return;
+      var m = rowToMember(r, map);
+      if (!m.name) return;
+      total++;
+      m._row = idx;
+      var prev = byId[m.id];
+      if (!prev) { byId[m.id] = m; order.push(m.id); return; }
+      var newer = (!isNaN(m._date) && !isNaN(prev._date)) ? m._date >= prev._date : true;
+      if (newer) byId[m.id] = m;
+    });
+    csvMembers = order.map(function (id) { return byId[id]; });
+    linkByName();
+    var vipCount = formVips(csvMembers);
+    var dupes = total - csvMembers.length;
+    report.appendChild(el('div', 'note ok',
+      total + ' submission' + (total === 1 ? '' : 's') + ' found, ' + csvMembers.length + ' unique ' + (csvMembers.length === 1 ? 'woman' : 'women') +
+      (dupes ? '. ' + dupes + ' older duplicate' + (dupes === 1 ? '' : 's') + ' replaced by the newest version.' : '.')));
+    if (vipCount) report.appendChild(el('div', 'note ok', vipCount + ' VIP page' + (vipCount === 1 ? '' : 's') + ' added or updated from the form. Check them in Featured Businesses.'));
+    if (map.emailCols) report.appendChild(el('div', 'note ok', 'Emails removed. They stay out of the Directory file.'));
+    var nNew = 0, nUp = 0, nSame = 0;
+    csvMembers.forEach(function (m) { var c = changesFor(eff(m)); if (c === 'new') nNew++; else if (c && c.length) nUp++; else nSame++; });
+    report.appendChild(el('div', 'note ok', nNew + ' new, ' + nUp + ' updated, ' + nSame + ' with no changes.'));
+    if (missing.length) report.appendChild(el('div', 'note warn', 'I couldn’t find these columns: ' + missing.join(', ') + '. Check the form questions match the field list.'));
+    renderReview();
+    renderStats();
+    renderSpotPicker();
+    $('reviewPanel').hidden = false;
+  };
+
+  /* ---------- Status ---------- */
+  var statusOf = function (id) {
+    if (saved.status[id]) return saved.status[id];
+    for (var i = 0; i < current.members.length; i++) if (current.members[i].id === id) return 'live';
+    return 'pending';
+  };
+  var setStatus = function (id, s) { saved.status[id] = s; persist(); renderReview(); renderStats(); renderSpotPicker(); };
+
+  var allMembers = function () {
+    var seen = {}, list = [];
+    csvMembers.forEach(function (m) { seen[m.id] = true; list.push(eff(m)); });
+    current.members.forEach(function (m) {
+      if (seen[m.id]) return;
+      var copy = JSON.parse(JSON.stringify(m));
+      copy._fromCurrent = true;
+      list.push(withImg(copy));
+    });
+    return list;
+  };
+
+  /* ---------- What changed ---------- */
+  var FIELDS = [['name', 'Name'], ['business', 'Business name'], ['about', 'About'], ['photo', 'Photo'], ['social', 'Social link'], ['website', 'Website'], ['socials', 'Socials'],
+    ['categories', 'Categories'], ['formats', 'Formats'], ['offerName', 'Offer name'], ['offer', 'Signature offer'], ['who', 'Who it\u2019s for'], ['price', 'Starting price'],
+    ['offerLink', 'Offer link'], ['keywords', 'Offer keywords'], ['offers', 'More offers'], ['community', 'Community'], ['recommends', 'Recommended communities']];
+  var show = function (k, v) {
+    if (v == null || v === '' || (Array.isArray(v) && !v.length)) return '(blank)';
+    if (k === 'photo') return 'new photo';
+    if (k === 'community') return v.name || '(blank)';
+    if (k === 'recommends') return v.map(function (r) { return r.name; }).join(', ');
+    if (k === 'offers') return v.map(function (o) { return o.title || o.desc; }).join(', ');
+    if (Array.isArray(v)) return v.join(', ');
+    return String(v);
+  };
+  var norm2 = function (k, v) {
+    if (k === 'photo') { var m = String(v || '').match(/(?:id=|\/d\/)([\w-]{10,})/); return m ? m[1] : String(v || ''); }
+    /* blank answers and new empty fields don't count as a change */
+    var clean = function (x) {
+      if (Array.isArray(x)) { var a = x.map(clean).filter(function (y) { return y !== undefined; }); return a.length ? a : undefined; }
+      if (x && typeof x === 'object') { var o = {}, any = false; Object.keys(x).sort().forEach(function (kk) { var c = clean(x[kk]); if (c !== undefined) { o[kk] = c; any = true; } }); return any ? o : undefined; }
+      if (x === '' || x === null || x === false || x === undefined) return undefined;
+      return x;
+    };
+    var c = clean(v);
+    return JSON.stringify(c === undefined ? '' : c);
+  };
+  /* Hand edits: fields you changed in the Directory yourself stay put, even if her form says something else */
+  var oldOf = function (id) { var o = null; current.members.forEach(function (c) { if (c.id === id) o = c; }); return o; };
+  /* A lock keeps your Directory version over her form. If she sends the form again AFTER you locked it
+     (or after your last Directory upload, for older locks), her new answers win, and you can lock again. */
+  var lockedKeys = function (id, formDate) {
+    var old = oldOf(id), keys = {}, ed = saved.lockEdits[id] || {};
+    var pub = Date.parse((current && current.updated) || '') || 0;
+    var newer = function (t) { return isFinite(formDate) && formDate > 0 && formDate > t; };
+    if (!newer(pub)) ((old && old.locked) || []).forEach(function (k) { keys[k] = true; });
+    Object.keys(ed).forEach(function (k) {
+      var v = ed[k];
+      if (!v) { delete keys[k]; return; }
+      if (newer(typeof v === 'number' ? v : pub)) { delete keys[k]; return; }
+      keys[k] = true;
+    });
+    return Object.keys(keys);
+  };
+  var setLock = function (id, key, on) {
+    if (!saved.lockEdits[id]) saved.lockEdits[id] = {};
+    saved.lockEdits[id][key] = on ? Date.now() : false;
+    persist(); renderReview(); renderStats(); renderSpotPicker();
+  };
+  /* Community images you upload here win over the form, and stay put next time */
+  var isHand = function (u) { return /^(data:image\/|images\/)/.test(u || ''); };
+  var rKey = function (id, r) { return id + '|' + (normUrl(r.link) || String(r.name || '').toLowerCase()); };
+  /* Extra recommendations added by hand: drop any that repeat one she already has, or that you removed */
+  var cleanExtras = function (m) {
+    var seen = {};
+    (m.recommends || []).forEach(function (r) { if (r) seen[normUrl(r.link) || String(r.name || '').toLowerCase()] = true; });
+    return (m.extraRecommends || []).filter(function (r) {
+      if (!r || !r.name) return false;
+      var k = normUrl(r.link) || String(r.name).toLowerCase();
+      if (seen[k] || (saved.dropExtra || {})[rKey(m.id, r)]) return false;
+      seen[k] = true;
+      return true;
+    });
+  };
+  var oKey = function (id, o) { return id + '|offer|' + (o ? (normUrl(o.link) || String(o.title || o.desc || '').toLowerCase()) : 'main'); };
+  var withImg = function (m) {
+    var old = oldOf(m.id), c = null;
+    var copy = function () { if (!c) { c = JSON.parse(JSON.stringify(m)); if (m._raw) c._raw = m._raw; } return c; };
+    if (m.community) {
+      var mine = saved.cImg[m.id], keep = null;
+      if (mine != null) keep = mine;
+      else if (!m._fromCurrent && old && old.community && isHand(old.community.image) && !isHand(m.community.image)) keep = old.community.image;
+      if (keep != null && keep !== m.community.image) copy().community.image = keep;
+    }
+    /* Photo and offer images you uploaded here in the Updater */
+    var myP = saved.pImg[m.id];
+    if (myP != null && myP !== m.photo) copy().photo = myP;
+    else if (myP == null && old && !m._fromCurrent && isHand(old.photo) && !isHand(m.photo)) copy().photo = old.photo;
+    var myO = saved.oImg[oKey(m.id, null)];
+    if (myO != null && myO !== m.offerImage) copy().offerImage = myO;
+    (m.offers || []).forEach(function (o, i) {
+      var mo = saved.oImg[oKey(m.id, o)];
+      if (mo != null && mo !== o.image) copy().offers[i].image = mo;
+    });
+    /* Offer images you added by hand stay put, even when her form answers come in again */
+    if (old && !m._fromCurrent) {
+      if (isHand(old.offerImage) && !m.offerImage) copy().offerImage = old.offerImage;
+      (m.offers || []).forEach(function (o, i) {
+        if (o.image) return;
+        (old.offers || []).forEach(function (q) {
+          if (isHand(q.image) && ((normUrl(q.link) && normUrl(q.link) === normUrl(o.link)) || String(q.title || '').toLowerCase() === String(o.title || '').toLowerCase())) copy().offers[i].image = q.image;
+        });
+      });
+    }
+    ['recommends', 'extraRecommends'].forEach(function (k) {
+      (m[k] || []).forEach(function (r, i) {
+        var mine2 = saved.rImg[rKey(m.id, r)], keep2 = null;
+        if (mine2 != null) keep2 = mine2;
+        else if (!m._fromCurrent && old) {
+          (old[k] || []).forEach(function (o) { if (normUrl(o.link) === normUrl(r.link) && isHand(o.image) && !isHand(r.image)) keep2 = o.image; });
+        }
+        if (keep2 != null && keep2 !== r.image) copy()[k][i].image = keep2;
+      });
+    });
+    return c || m;
+  };
+  var eff = function (m) { return withImg(eff0(m)); };
+  var eff0 = function (m) {
+    if (m._fromCurrent) return m;
+    var old = oldOf(m.id), keys = lockedKeys(m.id, m._date);
+    if (!old || !keys.length) return m;
+    var c = JSON.parse(JSON.stringify(m));
+    keys.forEach(function (k) { if (old[k] != null) c[k] = JSON.parse(JSON.stringify(old[k])); else delete c[k]; });
+    c._raw = m;
+    return c;
+  };
+  var keptFor = function (m) {
+    if (!m._raw) return [];
+    var old = oldOf(m.id), out = [];
+    FIELDS.forEach(function (f) {
+      if (lockedKeys(m.id, m._raw._date).indexOf(f[0]) !== -1 && norm2(f[0], m._raw[f[0]]) !== norm2(f[0], old[f[0]])) out.push({ label: f[1], from: show(f[0], old[f[0]]), to: show(f[0], m._raw[f[0]]), key: f[0] });
+    });
+    return out;
+  };
+  var changesFor = function (m) {
+    if (m._fromCurrent) return null;
+    var old = null;
+    for (var i = 0; i < current.members.length; i++) if (current.members[i].id === m.id) old = current.members[i];
+    if (!old) return 'new';
+    var out = [];
+    FIELDS.forEach(function (f) {
+      if (norm2(f[0], m[f[0]]) !== norm2(f[0], old[f[0]])) out.push({ label: f[1], from: show(f[0], old[f[0]]), to: show(f[0], m[f[0]]), key: f[0] });
+    });
+    return out;
+  };
+
+  var shortT = function (t) { t = String(t || '').trim(); return t.length > 48 ? t.slice(0, 46).replace(/\s+\S*$/, '') + '\u2026' : t; };
+  /* One image row: preview, where it came from, upload, remove */
+  var imgRow = function (label, src, folder, name, mine, set) {
+    var ci = el('div', 'cimg');
+    var pv = el('div', 'pv', 'No image');
+    src = src || '';
+    var ct = el('div', 'grow');
+    ct.appendChild(el('div', 'lbl', label));
+    var note = el('div', 'sub2', mine ? 'Your upload. Download the file to save it.' : (isHand(src) ? 'Uploaded by you.' : (src ? 'From her form.' : 'None yet.')));
+    ct.appendChild(note);
+    var purl = isHand(src) ? src : (function () { var id = String(src).match(/(?:id=|\/d\/)([\w-]{10,})/); return id ? 'https://lh3.googleusercontent.com/d/' + id[1] + '=w300' : cleanUrl(src); })();
+    var folderImg = false;
+    if (!purl && mine !== '') {
+      purl = 'images/' + folder + '/' + String(name).toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.jpg';
+      folderImg = true;
+    }
+    if (purl) { var pim = new Image(); pim.alt = ''; pim.onload = function () { pv.textContent = ''; pv.appendChild(pim); if (folderImg) note.textContent = 'From your images folder on GitHub.'; }; pim.onerror = function () { pv.textContent = folderImg ? 'No image' : 'Can\u2019t preview'; }; pim.src = purl; }
+    ci.appendChild(pv);
+    ci.appendChild(ct);
+    var up = document.createElement('label');
+    up.className = 'file';
+    var fin = document.createElement('input'); fin.type = 'file'; fin.accept = 'image/*';
+    up.appendChild(fin);
+    up.appendChild(el('span', 'btn btn-ghost btn-sm', 'Upload image'));
+    fin.addEventListener('change', function () {
+      var f = this.files[0]; if (!f) return;
+      shrink(f, function (d) { if (!d) return; set(d); persist(); renderReview(); renderStats(); }, folder === 'vip' ? 1800 : 1200);
+      this.value = '';
+    });
+    ci.appendChild(up);
+    if (mine || isHand(src)) {
+      var rb = el('button', 'btn btn-ghost btn-sm', 'Remove');
+      rb.type = 'button';
+      rb.addEventListener('click', function () { set(''); persist(); renderReview(); renderStats(); });
+      ci.appendChild(rb);
+    }
+    return ci;
+  };
+
+  /* ---------- Review ---------- */
+  var renderReview = function () {
+    var filters = [['all', 'All'], ['new', 'New'], ['updated', 'Updated'], ['pending', 'Pending'], ['live', 'Live'], ['hidden', 'Hidden']];
+    var isKind = function (m, k) { var c = changesFor(m); return k === 'new' ? c === 'new' : (k === 'updated' ? !!(c && c !== 'new' && c.length) : statusOf(m.id) === k); };
+    var fw = $('reviewFilter');
+    fw.innerHTML = '';
+    var seg = el('div', 'seg');
+    var list = allMembers();
+    filters.forEach(function (f) {
+      var count = f[0] === 'all' ? list.length : list.filter(function (m) { return isKind(m, f[0]); }).length;
+      var b = el('button', f[0] === 'all' ? 'live' : f[0], f[1] + ' (' + count + ')');
+      b.type = 'button';
+      b.setAttribute('aria-pressed', reviewFilter === f[0] ? 'true' : 'false');
+      b.addEventListener('click', function () { reviewFilter = f[0]; renderReview(); });
+      seg.appendChild(b);
+    });
+    fw.appendChild(seg);
+
+    var vipOf = function (m) { var k = nameKey(m.name); return vips.some(function (v) { return nameKey(v.name) === k; }); };
+    var tw = $('reviewTier');
+    tw.innerHTML = '';
+    var vipCount = list.filter(vipOf).length;
+    [['all', 'Everyone (' + list.length + ')'], ['vip', '\u2B50 VIP (' + vipCount + ')'], ['premium', 'Premium (' + (list.length - vipCount) + ')']].forEach(function (o) {
+      var b = el('button', '', o[1]);
+      b.type = 'button';
+      b.setAttribute('aria-pressed', reviewTier === o[0] ? 'true' : 'false');
+      b.addEventListener('click', function () { reviewTier = o[0]; renderReview(); });
+      tw.appendChild(b);
+    });
+
+    var wrap = $('reviewList');
+    wrap.innerHTML = '';
+    var norm = function (x) { x = String(x || '').toLowerCase(); try { x = x.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); } catch (e) {} return x.replace(/\s+/g, ' ').trim(); };
+    var q = norm(reviewQuery);
+    var matchQ = function (m) {
+      if (!q) return true;
+      var hay = [m.name, m.business, m.community && m.community.name].concat((m.recommends || []).filter(function (r) { return r && r.own; }).map(function (r) { return r.name; })).join(' ');
+      return norm(hay).indexOf(q) !== -1;
+    };
+    var shown = list.filter(function (m) {
+      if (reviewFilter !== 'all' && !isKind(m, reviewFilter)) return false;
+      if (reviewTier === 'vip' && !vipOf(m)) return false;
+      if (reviewTier === 'premium' && vipOf(m)) return false;
+      return matchQ(m);
+    });
+    shown.sort(function (a, b) { return String(a.name || '').localeCompare(String(b.name || ''), undefined, { sensitivity: 'base' }); });
+    $('reviewCount').textContent = shown.length === list.length ? 'Showing all ' + list.length + '. Tap a name to open her listing.' : 'Showing ' + shown.length + ' of ' + list.length + '.';
+    if (!shown.length) { wrap.appendChild(el('p', 'sub', q ? 'No one matches \u201C' + reviewQuery.trim() + '\u201D.' : 'Nobody here right now.')); return; }
+    var oneMatch = q && shown.length === 1;
+    shown.forEach(function (m) {
+      var it = el('div', 'item');
+      var chH = changesFor(m);
+      var isOpen = reviewOpen.hasOwnProperty(m.id) ? reviewOpen[m.id] : (oneMatch || chH === 'new' || !!(chH && chH.length));
+      var top = el('button', 'item-top rv-head');
+      top.type = 'button';
+      top.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      top.appendChild(el('span', 'chev', '\u25B6'));
+      top.appendChild(thumb(m.photo, m.name));
+      var t = el('div', 'grow');
+      t.appendChild(el('div', 'nm', m.name));
+      if (m.business) t.appendChild(el('div', 'sub', m.business));
+      var sentAt = m._date || (m._raw && m._raw._date);
+      if (!m._fromCurrent && sentAt && (chH === 'new' || (chH && chH.length))) t.appendChild(el('div', 'sub sent', sentText(sentAt)));
+      top.appendChild(t);
+      var pills = el('div', 'rv-pills');
+      if (vipOf(m)) pills.appendChild(el('span', 'pill vip', '\u2B50 VIP'));
+      if (chH === 'new') pills.appendChild(el('span', 'pill new', 'New'));
+      else if (chH && chH.length) pills.appendChild(el('span', 'pill upd', 'Updated'));
+      var st = statusOf(m.id);
+      pills.appendChild(el('span', 'pill ' + st, st === 'live' ? 'Live' : st === 'pending' ? 'Pending' : 'Hidden'));
+      top.appendChild(pills);
+      it.appendChild(top);
+      var body = el('div', 'rv-body');
+      body.hidden = !isOpen;
+      top.addEventListener('click', function () {
+        var open = body.hidden;
+        body.hidden = !open;
+        reviewOpen[m.id] = open;
+        top.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+      it.appendChild(body);
+      var itOuter = it;
+      it = body;
+
+      var flags = el('div', 'flags');
+      var ch = changesFor(m);
+      if (ch === 'new') flags.appendChild(el('span', 'flag new', '\u2728 New listing'));
+      else if (ch && ch.length) flags.appendChild(el('span', 'flag upd', '\u270E Updated: ' + ch.map(function (c) { return c.label; }).join(', ')));
+      else if (ch) flags.appendChild(el('span', 'flag', 'No changes'));
+      if (m._fromCurrent) flags.appendChild(el('span', 'flag', 'Already in the Directory, not in this CSV'));
+      if (m._premium === true) flags.appendChild(el('span', 'flag ok', '✓ Checked premium box'));
+      if (m._premium === false) flags.appendChild(el('span', 'flag warn', 'Didn’t check the premium box'));
+      if (m.offer && m.offer.length > 300) flags.appendChild(el('span', 'flag warn', 'Offer is ' + m.offer.length + ' characters'));
+      if (!m.offer && !m.community && !(m.recommends || []).length) flags.appendChild(el('span', 'flag warn', 'Nothing to list yet'));
+      if (m.offer && !m.offerLink) flags.appendChild(el('span', 'flag warn', 'No offer link'));
+      if (m.community) flags.appendChild(el('span', 'flag', 'Community: ' + m.community.name + ((m.community.categories || [m.community.category]).filter(Boolean).length ? ' (' + (m.community.categories || [m.community.category]).filter(Boolean).join(', ') + ')' : '')));
+      if (m.community && !m.community.category) flags.appendChild(el('span', 'flag warn', 'Community has no category'));
+      (m.recommends || []).forEach(function (r) { flags.appendChild(el('span', 'flag', (r.own ? 'Her other community: ' : 'Recommends: ') + r.name + (r.category ? ' (' + r.category + ')' : ''))); });
+      if (flags.childNodes.length) it.appendChild(flags);
+      if (ch && ch !== 'new' && ch.length) {
+        var det = document.createElement('details');
+        det.className = 'changes';
+        det.appendChild(el('summary', '', 'See what changed'));
+        ch.forEach(function (c) {
+          var row = el('div', 'chg');
+          row.appendChild(el('strong', '', c.label));
+          if (c.key === 'photo') row.appendChild(el('span', '', 'She uploaded a new photo'));
+          else if (c.from === c.to) row.appendChild(el('span', '', c.to + ' (a link or detail inside changed)'));
+          else { row.appendChild(el('span', 'was', c.from)); row.appendChild(el('span', 'now', c.to)); }
+          var kb = el('button', 'keep', 'Keep my Directory version');
+          kb.type = 'button';
+          kb.addEventListener('click', function () { setLock(m.id, c.key, true); });
+          row.appendChild(kb);
+          det.appendChild(row);
+        });
+        it.appendChild(det);
+      }
+      var kept = keptFor(m);
+      if (kept.length) {
+        var kd = document.createElement('details');
+        kd.className = 'changes kept';
+        kd.appendChild(el('summary', '', '\uD83D\uDD12 Kept your edits: ' + kept.map(function (c) { return c.label; }).join(', ')));
+        kept.forEach(function (c) {
+          var row = el('div', 'chg');
+          row.appendChild(el('strong', '', c.label));
+          if (c.key === 'photo') row.appendChild(el('span', '', 'Her form has a different photo. Keeping yours.'));
+          else { row.appendChild(el('span', 'now', 'Keeping: ' + c.from)); row.appendChild(el('span', 'was', 'Her form says: ' + c.to)); }
+          var ub = el('button', 'keep', 'Use her form instead');
+          ub.type = 'button';
+          ub.addEventListener('click', function () { setLock(m.id, c.key, false); });
+          row.appendChild(ub);
+          kd.appendChild(row);
+        });
+        it.appendChild(kd);
+      }
+
+      it.appendChild(imgRow('Profile photo', m.photo, 'members', m.name, saved.pImg[m.id], function (v) { saved.pImg[m.id] = v; }));
+      (function () {
+        var vk = nameKey(m.name), vr = null;
+        vips.forEach(function (q) { if (!vr && nameKey(q.name) === vk) vr = q; });
+        if (!vr) return;
+        it.appendChild(imgRow('\u2B50 VIP room banner (1800 x 600 px)', vr.banner, 'vip', m.name, /^data:/.test(vr.banner || '') ? vr.banner : null, function (x) { vr.banner = x; vr.edited = true; vr.editedAt = Date.now(); saveSpot(); renderSpotPicker(); }));
+        it.appendChild(imgRow('\u2B50 Featured card thumbnail (1600 x 900 px)', vr.thumb, 'vip', m.name + '-card', /^data:/.test(vr.thumb || '') ? vr.thumb : null, function (x) { vr.thumb = x; vr.edited = true; vr.editedAt = Date.now(); saveSpot(); renderSpotPicker(); }));
+      })();
+      if (m.offer || m.offerName) it.appendChild(imgRow('Offer image: ' + shortT(m.offerName || m.offer), m.offerImage, 'offers', m.offerName || m.name, saved.oImg[oKey(m.id, null)], function (v) { saved.oImg[oKey(m.id, null)] = v; }));
+      (m.offers || []).forEach(function (o) {
+        if (!o || !(o.title || o.desc)) return;
+        if (normUrl(o.link) && normUrl(o.link) === normUrl(m.offerLink)) return;
+        it.appendChild(imgRow('Offer image: ' + shortT(o.title || o.desc), o.image, 'offers', o.title || m.name, saved.oImg[oKey(m.id, o)], function (v) { saved.oImg[oKey(m.id, o)] = v; }));
+      });
+      if (m.community) it.appendChild(imgRow('Community image: ' + m.community.name, m.community.image, 'communities', m.community.name, saved.cImg[m.id], function (v) { saved.cImg[m.id] = v; }));
+      (m.recommends || []).forEach(function (r) {
+        if (!r || !r.name) return;
+        it.appendChild(imgRow((r.own ? 'Her community: ' : 'Recommended: ') + r.name, r.image, 'recommended', r.name, saved.rImg[rKey(m.id, r)], function (v) { saved.rImg[rKey(m.id, r)] = v; }));
+      });
+      cleanExtras(m).forEach(function (r) {
+        var row = imgRow('Extra recommended: ' + r.name, r.image, 'recommended', r.name, saved.rImg[rKey(m.id, r)], function (v) { saved.rImg[rKey(m.id, r)] = v; });
+        var rm = el('button', 'btn btn-ghost btn-sm', 'Take off her listing'); rm.type = 'button';
+        rm.addEventListener('click', function () {
+          if (rm.getAttribute('data-sure') !== '1') { rm.setAttribute('data-sure', '1'); rm.textContent = 'Tap again to take it off'; return; }
+          saved.dropExtra = saved.dropExtra || {}; saved.dropExtra[rKey(m.id, r)] = true; persist(); renderReview(); renderStats();
+        });
+        var bx = row.querySelector('.imgbtns') || row; bx.appendChild(rm);
+        it.appendChild(row);
+      });
+      var pbx = placeBox(m);
+      if (pbx) it.appendChild(pbx);
+      if (m.about) it.appendChild(el('p', 'sub', 'About: ' + m.about));
+      if (m.offer) it.appendChild(el('p', '', m.offer));
+      if (m.categories && m.categories.length) it.appendChild(el('p', 'sub', m.categories.join(' · ') + (m.formats && m.formats.length ? '  |  ' + m.formats.join(' · ') : '')));
+
+      var row = el('div', 'row');
+      row.style.marginTop = '0';
+      if (m._skool) {
+        var a = el('a', 'link', 'Open Skool profile');
+        a.href = m._skool; a.target = '_blank'; a.rel = 'noopener';
+        row.appendChild(a);
+      }
+      var s = el('div', 'seg');
+      [['live', 'Live'], ['pending', 'Pending'], ['hidden', 'Hidden']].forEach(function (o) {
+        var b = el('button', o[0], o[1]);
+        b.type = 'button';
+        b.setAttribute('aria-pressed', statusOf(m.id) === o[0] ? 'true' : 'false');
+        b.addEventListener('click', function () { setStatus(m.id, o[0]); });
+        s.appendChild(b);
+      });
+      row.appendChild(s);
+      /* Premium or VIP, one tap */
+      var nk = nameKey(m.name);
+      var isVip = vips.some(function (v) { return nameKey(v.name) === nk; });
+      var ts = el('div', 'seg tier-seg');
+      ts.setAttribute('role', 'group'); ts.setAttribute('aria-label', 'Membership');
+      [['Premium', 'Premium'], ['VIP', '\u2B50 VIP']].forEach(function (o) {
+        var b = el('button', o[0] === 'VIP' ? 'vip' : 'prem', tierConfirm === nk && o[0] === 'Premium' ? 'Tap again to remove her VIP page' : o[1]);
+        b.type = 'button';
+        b.setAttribute('aria-pressed', (o[0] === 'VIP') === isVip ? 'true' : 'false');
+        b.addEventListener('click', function () { setTier(m, o[0]); });
+        ts.appendChild(b);
+      });
+      row.appendChild(ts);
+      it.appendChild(row);
+      wrap.appendChild(itOuter);
+    });
+  };
+  $('reviewSearch').addEventListener('input', function () { reviewQuery = this.value; renderReview(); });
+  var tierConfirm = '';
+  var setTier = function (m, tier) {
+    var nk = nameKey(m.name);
+    var isVip = vips.some(function (v) { return nameKey(v.name) === nk; });
+    if (tier === 'VIP') {
+      tierConfirm = '';
+      saved.tierSet[nk] = 'VIP';
+      if (!isVip) { var v = blankVip(); v.id = vipId(m.name); v.name = m.name; v.fromListing = true; vips.push(v); }
+      if (m._vip) formVips([m]);
+      saveSpot(); persist(); renderReview(); renderSpotPicker(); renderStats();
+      return;
+    }
+    if (!isVip) { saved.tierSet[nk] = 'Premium'; persist(); renderReview(); return; }
+    if (tierConfirm !== nk) { tierConfirm = nk; renderReview(); return; }
+    tierConfirm = '';
+    saved.tierSet[nk] = 'Premium';
+    vips.forEach(function (v) { if (nameKey(v.name) === nk && spotlight && spotlight.vip === v.id) spotlight = null; });
+    vips = vips.filter(function (v) { return nameKey(v.name) !== nk; });
+    saveSpot(); persist(); renderReview(); renderSpotPicker(); renderStats();
+  };
+
+  /* ---------- Featured ---------- */
+  var editing = -1;
+  /* Image upload: shrinks the photo in the browser and keeps it inside directory.json */
+  var keepImg = function (v) { v = String(v || '').trim(); return /^(images\/|data:image\/)/.test(v) ? v : cleanUrl(v); };
+  var shrink = function (file, cb, maxW) {
+    var r = new FileReader();
+    r.onload = function () {
+      var img = new Image();
+      img.onload = function () {
+        var sc = Math.min(1, (maxW || 720) / img.width);
+        var c = document.createElement('canvas');
+        c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc);
+        var x = c.getContext('2d');
+        x.fillStyle = '#2a1028'; x.fillRect(0, 0, c.width, c.height);
+        x.drawImage(img, 0, 0, c.width, c.height);
+        cb(c.toDataURL('image/jpeg', 0.74));
+      };
+      img.onerror = function () { cb(''); };
+      img.src = r.result;
+    };
+    r.readAsDataURL(file);
+  };
+  var picker = function (pfx, onChange, statusId) {
+    var hid = $(pfx + '-image'), link = $(pfx + '-imglink'), prev = $(pfx + '-prev'), clr = $(pfx + '-clear'), file = $(pfx + '-file');
+    var show = function (keepLink) {
+      var v = hid.value;
+      prev.innerHTML = '';
+      if (v) { var im = new Image(); im.alt = ''; im.onerror = function () { prev.textContent = 'Can\u2019t preview this link'; }; im.src = v; prev.appendChild(im); }
+      else prev.textContent = 'No image';
+      clr.hidden = !v;
+      if (!keepLink) link.value = /^data:/.test(v) ? '' : v;
+    };
+    file.addEventListener('change', function () {
+      var f = this.files[0]; if (!f) return;
+      shrink(f, function (d) {
+        if (!d) { if (statusId) $(statusId).textContent = 'That file isn\u2019t an image I can read. Try a JPG or PNG.'; return; }
+        hid.value = d; show(); if (onChange) onChange();
+        if (statusId) $(statusId).textContent = 'Image added.';
+      });
+      this.value = '';
+    });
+    link.addEventListener('input', function () { hid.value = link.value.trim(); show(true); if (onChange) onChange(); });
+    clr.addEventListener('click', function () { hid.value = ''; show(); if (onChange) onChange(); });
+    return show;
+  };
+  var ffShow = picker('ff', null, 'featStatus');
+
+  var FF = ['type', 'helps', 'category', 'name', 'by', 'link', 'platform', 'access', 'about', 'why', 'image', 'schedule', 'video', 'refkind', 'refrate', 'refhow'];
+  (function () { var sel = $('ff-category'); ALL_CATS.forEach(function (c) { var o = document.createElement('option'); o.value = c; o.textContent = c; sel.appendChild(o); }); })();
+  /* Tool fields only show for tools; promo days only for promo communities */
+  var ffType = function () {
+    var isTool = $('ff-type').value === 'tool', isRec = $('ff-type').value === 'rec', isRef = $('ff-type').value === 'refprog';
+    Array.prototype.forEach.call(document.querySelectorAll('#featForm .ref-only'), function (x) { x.hidden = !isRef; });
+    $('ff-by').parentNode.hidden = isRef;
+    Array.prototype.forEach.call(document.querySelectorAll('#featForm .tool-only'), function (x) { x.hidden = !isTool; });
+    Array.prototype.forEach.call(document.querySelectorAll('#featForm .rec-only'), function (x) { x.hidden = !isRec; });
+    var dayBox = $('ff-days').parentNode; dayBox.hidden = isTool || isRec || isRef;
+    $('ff-schedule').parentNode.hidden = isTool || isRec || isRef;
+    $('ff-platform').parentNode.hidden = isTool;
+  };
+  $('ff-type').addEventListener('change', ffType);
+  ffType();
+  (function () {
+    var box = $('ff-days');
+    DAYS.forEach(function (d) {
+      var l = document.createElement('label');
+      var c = document.createElement('input'); c.type = 'checkbox'; c.value = d; c.id = 'ff-day-' + d;
+      l.appendChild(c); l.appendChild(document.createTextNode(d)); box.appendChild(l);
+    });
+  })();
+  var getDays = function () { return DAYS.filter(function (d) { return $('ff-day-' + d).checked; }); };
+  var setDays = function (arr) { DAYS.forEach(function (d) { $('ff-day-' + d).checked = (arr || []).indexOf(d) !== -1; }); };
+  var saveDraft = function () { saved.featuredDraft = featured; persist(); };
+  var resetForm = function () {
+    FF.forEach(function (k) { var f = $('ff-' + k); f.value = f.tagName === 'SELECT' ? f.options[0].value : ''; });
+    $('ff-aff').checked = true;
+    setDays([]);
+    ffShow();
+    ffType();
+    editing = -1;
+    $('featFormTitle').textContent = 'Add a community or tool';
+    $('featSave').textContent = 'Add to featured';
+    $('featCancel').hidden = true;
+  };
+  var confirmDel = -1;
+  var renderFeatured = function () {
+    var wrap = $('featList');
+    wrap.innerHTML = '';
+    if (!featured.length) { wrap.appendChild(el('p', 'sub', 'No featured communities yet. Add your first one below.')); }
+    featured.forEach(function (f, i) {
+      var it = el('div', 'item');
+      var top = el('div', 'item-top');
+      top.appendChild(thumb(f.image, f.name));
+      var t = el('div', 'grow');
+      t.appendChild(el('div', 'nm', f.name));
+      t.appendChild(el('div', 'sub', [f.type === 'refprog' ? 'Referral program \u00B7 ' + (f.refkind === 'offer' ? 'Offer' : 'Community') + (f.refrate ? ' \u00B7 ' + f.refrate : '') : '', f.by ? 'Recommended by ' + f.by : '', f.type === 'refprog' ? '' : f.type === 'tool' ? 'Tool \u00B7 ' + ({ skool: 'Grow Your Skool Community', business: 'Grow Your Business', both: 'Skool and Business' }[f.helps] || 'Grow Your Skool Community') : f.platform, f.access, f.video ? 'Demo video' : '', f.affiliate ? 'Affiliate link' : '', (f.promoDays || []).length ? 'Promo ' + f.promoDays.join(', ') : ''].filter(Boolean).join(' · ')));
+      top.appendChild(t);
+      it.appendChild(top);
+      if (f.about) it.appendChild(el('p', '', f.about));
+      var row = el('div', 'row');
+      row.style.marginTop = '0';
+      if (confirmDel === i) {
+        row.appendChild(el('span', 'sub', 'Remove ' + f.name + '?'));
+        var y = el('button', 'btn btn-danger btn-sm', 'Yes, remove'); y.type = 'button';
+        y.addEventListener('click', function () { featured.splice(i, 1); confirmDel = -1; saveDraft(); renderFeatured(); renderStats(); });
+        var n = el('button', 'btn btn-ghost btn-sm', 'Keep it'); n.type = 'button';
+        n.addEventListener('click', function () { confirmDel = -1; renderFeatured(); });
+        row.appendChild(y); row.appendChild(n);
+      } else {
+        var mk = function (label, fn, dis) {
+          var b = el('button', 'btn btn-ghost btn-sm', label); b.type = 'button'; b.disabled = !!dis;
+          if (dis) b.style.opacity = '0.4';
+          b.addEventListener('click', fn); row.appendChild(b);
+        };
+        mk('↑ Up', function () { var x = featured.splice(i, 1)[0]; featured.splice(i - 1, 0, x); saveDraft(); renderFeatured(); }, i === 0);
+        mk('↓ Down', function () { var x = featured.splice(i, 1)[0]; featured.splice(i + 1, 0, x); saveDraft(); renderFeatured(); }, i === featured.length - 1);
+        mk('Edit', function () {
+          editing = i;
+          FF.forEach(function (k) { $('ff-' + k).value = f[k] || ($('ff-' + k).tagName === 'SELECT' ? $('ff-' + k).options[0].value : ''); });
+          $('ff-aff').checked = !!f.affiliate;
+          ffType();
+          setDays(f.promoDays);
+          ffShow();
+          $('featFormTitle').textContent = 'Edit ' + f.name;
+          $('featSave').textContent = 'Save changes';
+          $('featCancel').hidden = false;
+          $('featForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+        mk('Remove', function () { confirmDel = i; renderFeatured(); });
+      }
+      it.appendChild(row);
+      wrap.appendChild(it);
+    });
+  };
+  $('featSave').addEventListener('click', function () {
+    var f = {};
+    FF.forEach(function (k) { f[k] = $('ff-' + k).value.trim(); });
+    f.affiliate = $('ff-aff').checked;
+    f.promoDays = f.type === 'tool' || f.type === 'rec' ? [] : getDays();
+    if (f.type !== 'refprog') { delete f.refkind; delete f.refrate; delete f.refhow; }
+    if (f.type === 'refprog') { delete f.helps; delete f.video; delete f.schedule; delete f.category; delete f.by; f.promoDays = []; if (!f.refrate) { $('featStatus').textContent = 'Add what the referral program pays.'; return; } }
+    else if (f.type === 'rec') { delete f.helps; delete f.video; delete f.schedule; if (!f.by) { $('featStatus').textContent = 'Add who recommends it, like your own name.'; return; } }
+    else { delete f.category; if (f.type !== 'tool') { delete f.type; delete f.helps; delete f.video; } else { f.video = cleanUrl(f.video); delete f.platform; delete f.schedule; } }
+    f.link = cleanUrl(f.link);
+    f.image = keepImg(f.image);
+    if (!f.by) delete f.by;
+    if (!f.name || !f.link) { $('featStatus').textContent = 'Add a name and a working link first.'; return; }
+    if (editing >= 0) featured[editing] = f; else featured.push(f);
+    $('featStatus').textContent = editing >= 0 ? 'Saved.' : f.name + ' added.';
+    resetForm(); saveDraft(); renderFeatured(); renderStats();
+  });
+  $('featCancel').addEventListener('click', function () { resetForm(); $('featStatus').textContent = ''; });
+
+  /* ---------- VIP Spotlight ----------
+     VIPs fill out the VIP Spotlight form. Load that CSV here, or add a VIP by hand.
+     Every VIP stays saved in directory.json, so each week you just pick who shows. */
+  var vips = [];
+  var spotlight = null;   /* { vip: id, note } */
+  var vipEditing = null;  /* a VIP's id, or 'new' */
+  var vipConfirm = '';    /* id waiting on a second tap to remove */
+  var saveSpot = function () { saved.vipDraft = { vips: vips, spotlight: spotlight, savedAt: Date.now() }; persist(); };
+  var vipId = function (name) { return 'vip-' + hashId(nameKey(name)).slice(1); };
+  var blankVip = function () { return { id: '', name: '', headline: '', about: '', photo: '', banner: '', website: '', social: '', video: '', communities: [], offers: [], edited: false }; };
+  var vipOf = function (id) { var f = null; vips.forEach(function (v) { if (v.id === id) f = v; }); return f; };
+  /* Older Directory files featured a member's community. Turn that into a VIP card so nothing is lost. */
+  var vipFromMember = function (m, sp) {
+    var v = blankVip();
+    v.id = vipId(m.name); v.name = m.name; v.about = m.about || ''; v.photo = m.photo || ''; v.social = m.social || '';
+    v.banner = sp && sp.image ? sp.image : '';
+    if (m.community && m.community.name) v.communities.push({ name: m.community.name, link: m.community.link, about: m.community.about || '' });
+    return v;
+  };
+
+  var vipCsv = function (text) {
+    var rows = parseCSV(text);
+    if (rows.length < 2) { $('vipStatus').textContent = 'That file has no form answers in it yet.'; return; }
+    var h = rows[0].map(key), mp = { c: {}, o: {} };
+    h.forEach(function (x, i) {
+      if (!x || x.indexOf('email') !== -1) return;
+      if (/(timestamp|submitted|^date)/.test(x)) { if (mp.date == null) mp.date = i; return; }
+      if (x.indexOf('skool') !== -1 && x.indexOf('profile') !== -1) { mp.skool = i; return; }
+      var cm = x.match(/community (\d)/);
+      if (cm) { var c = mp.c[cm[1]] = mp.c[cm[1]] || {}; if (/link|url/.test(x)) c.link = i; else if (x.indexOf('name') !== -1) c.name = i; else c.about = i; return; }
+      var om = x.match(/offer (\d)/);
+      if (om) { var o = mp.o[om[1]] = mp.o[om[1]] || {}; if (x.indexOf('price') !== -1) o.price = i; else if (/link|url/.test(x)) o.link = i; else if (/name|title/.test(x)) o.title = i; else o.desc = i; return; }
+      if (/headline|tagline/.test(x)) { mp.headline = i; return; }
+      if (x.indexOf('website') !== -1) { mp.website = i; return; }
+      if (/instagram|social/.test(x)) { mp.social = i; return; }
+      if (/banner|cover/.test(x)) { mp.banner = i; return; }
+      if (/photo|headshot|picture/.test(x)) { mp.photo = i; return; }
+      if (/anything else|fun fact|know about you/.test(x)) { mp.extra = i; return; }
+      if (/about|story|bio/.test(x)) { mp.about = i; return; }
+      if (/^(full )?name$|^your name$/.test(x)) { mp.name = i; return; }
+    });
+    if (mp.name == null) { $('vipStatus').textContent = 'I couldn’t find a Name question in that file. Is this the VIP Spotlight form?'; return; }
+    var latest = {};
+    rows.slice(1).forEach(function (row) {
+      var g = function (i) { return i == null ? '' : String(row[i] || '').replace(/[​-‏⁠-⁤﻿­￼]/g, '').trim(); };
+      var v = blankVip();
+      v.name = g(mp.name);
+      if (!v.name) return;
+      v.id = vipId(v.name);
+      v.headline = g(mp.headline);
+      v.about = g(mp.about) + (g(mp.extra) ? '\n\n' + g(mp.extra) : '');
+      v.photo = photoUrl(g(mp.photo));
+      v.banner = photoUrl(g(mp.banner));
+      v.website = cleanUrl(g(mp.website));
+      v.social = cleanUrl(g(mp.social));
+      Object.keys(mp.c).sort().forEach(function (n) { var c = mp.c[n], nm = g(c.name), ln = cleanUrl(g(c.link)); if (nm && ln) v.communities.push({ name: nm, link: ln, about: g(c.about) }); });
+      Object.keys(mp.o).sort().forEach(function (n) { var o = mp.o[n], t = g(o.title), d = g(o.desc); if (t || d) v.offers.push({ title: t, desc: d, link: cleanUrl(g(o.link)), price: g(o.price) }); });
+      v._date = mp.date == null ? 0 : (Date.parse(g(mp.date)) || 0);
+      var k = nameKey(v.name);
+      if (!latest[k] || v._date >= latest[k]._date) latest[k] = v;
+    });
+    var added = 0, updated = 0;
+    Object.keys(latest).forEach(function (k) {
+      var v = latest[k]; delete v._date;
+      var old = null;
+      vips.forEach(function (x) { if (nameKey(x.name) === k) old = x; });
+      if (!old) { vips.push(v); added++; return; }
+      var isHand = function (u) { return /^(data:image\/|images\/)/.test(u || ''); };
+      ['headline', 'about', 'website', 'social', 'photo', 'banner'].forEach(function (f) {
+        if (f === 'photo' || f === 'banner') { if (isHand(old[f])) return; }
+        if (old.edited) { if (!old[f] && v[f]) old[f] = v[f]; }
+        else if (v[f]) old[f] = v[f];
+      });
+      if (!old.edited || !old.communities.length) { if (v.communities.length) old.communities = v.communities; }
+      if (!old.edited || !old.offers.length) { if (v.offers.length) old.offers = v.offers; }
+      updated++;
+    });
+    saveSpot(); renderSpotPicker(); renderStats();
+    $('vipStatus').textContent = added + ' new VIP' + (added === 1 ? '' : 's') + ', ' + updated + ' updated. VIPs you edited by hand keep your edits. Their form answers only fill in blanks.';
+  };
+  $('vipCsv').addEventListener('change', function () {
+    var f = this.files[0]; if (!f) return;
+    var r = new FileReader();
+    r.onload = function () { vipCsv(String(r.result || '')); };
+    r.readAsText(f);
+    this.value = '';
+  });
+
+  /* ---------- Spotlight history ----------
+     Who's had the homepage Spotlight and when. The early ones come from your Directory's upload history on GitHub. */
+  var SPOT_SEED = [{ name: 'Sreshtha Tewari', from: '2026-10-27', to: '2026-10-29' }, { name: 'Bessie Estonactoc', from: '2026-10-29', to: '2026-11-13' },
+    { name: 'Shelly Phillips', from: '2026-11-13', to: '2026-11-21' }, { name: 'Shandanette Goodwin', from: '2026-11-21' }];
+  var spotHistory = SPOT_SEED.slice();
+  var shortDay = function (ymd) { var d = new Date(ymd + 'T12:00:00'); return isNaN(d) ? ymd : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); };
+  /* the history as it will be once you download: your new pick starts today */
+  var spotHistoryOut = function () {
+    var h = spotHistory.map(function (x) { return { name: x.name, from: x.from, to: x.to }; });
+    var cur = spotlight && spotlight.vip && vipOf(spotlight.vip) ? vipOf(spotlight.vip).name : '';
+    var last = h[h.length - 1], today = todayKey();
+    if (last && !last.to && nameKey(last.name) === nameKey(cur)) return h;
+    if (last && !last.to) last.to = today;
+    if (cur) h.push({ name: cur, from: today });
+    return h;
+  };
+  var spotLine = function (name) {
+    var runs = spotHistoryOut().filter(function (x) { return nameKey(x.name) === nameKey(name); });
+    if (!runs.length) return 'Not spotlighted yet';
+    var r = runs[runs.length - 1];
+    var txt = r.to ? 'Spotlighted ' + shortDay(r.from) + ' to ' + shortDay(r.to) : (r.from === todayKey() && !spotHistory.some(function (x) { return !x.to && nameKey(x.name) === nameKey(name); }) ? 'Starts when you download and upload' : 'Spotlighted now, since ' + shortDay(r.from));
+    return txt + (runs.length > 1 ? ' (' + runs.length + ' times)' : '');
+  };
+  var renderSpotPicker = function () {
+    fillQuickPick();
+    var list = $('vipList');
+    list.innerHTML = '';
+    if (vips.length) {
+      var never = vips.filter(function (v) { return !spotHistoryOut().some(function (x) { return nameKey(x.name) === nameKey(v.name); }); });
+      list.appendChild(el('div', 'note ' + (never.length ? 'warn' : 'ok'), never.length ? 'Not spotlighted yet: ' + never.map(function (v) { return v.name; }).join(', ') + '.' : 'Every VIP has had a turn. Pick whoever\u2019s waited longest.'));
+    }
+    if (spotlight && spotlight.vip && !vipOf(spotlight.vip)) spotlight = null;
+    if (!vips.length) list.appendChild(el('p', 'sub', 'No VIPs yet. Load your VIP Spotlight form CSV, or add one by hand.'));
+    vips.forEach(function (v) {
+      var it = el('div', 'item');
+      var top = el('div', 'item-top');
+      top.appendChild(thumb(v.photo, v.name));
+      var t = el('div', 'grow');
+      var nmEl = el('div', 'nm', v.name);
+      if (v.fromListing) nmEl.appendChild(el('span', 'tagline', 'Uses her listing'));
+      t.appendChild(nmEl);
+      if (v.headline) t.appendChild(el('div', 'sub', v.headline));
+      t.appendChild(el('div', 'sub sent', '\u2B50 ' + spotLine(v.name)));
+      t.appendChild(el('div', 'sub', v.communities.length + (v.communities.length === 1 ? ' community, ' : ' communities, ') + v.offers.length + (v.offers.length === 1 ? ' offer' : ' offers') + (v.website ? ', website' : '') + (v.edited ? '. Edited by you.' : '.')));
+      top.appendChild(t);
+      it.appendChild(top);
+      var row = el('div', 'row');
+      row.style.marginTop = '0';
+      var on = spotlight && spotlight.vip === v.id;
+      var sb = el('button', 'btn ' + (on ? 'btn-primary' : 'btn-ghost') + ' btn-sm', on ? '⭐ Showing this week' : 'Show this week');
+      sb.type = 'button';
+      sb.addEventListener('click', function () { spotlight = on ? null : { vip: v.id, note: on ? '' : (spotlight && spotlight.vip === v.id ? spotlight.note : '') }; saveSpot(); renderSpotPicker(); renderStats(); });
+      row.appendChild(sb);
+      var eb = el('button', 'btn btn-ghost btn-sm', 'Edit');
+      eb.type = 'button';
+      eb.addEventListener('click', function () { openVipEditor(v.id); });
+      row.appendChild(eb);
+      var rb = el('button', 'btn btn-ghost btn-sm', vipConfirm === v.id ? 'Tap again to remove' : 'Remove');
+      rb.type = 'button';
+      rb.addEventListener('click', function () {
+        if (vipConfirm !== v.id) { vipConfirm = v.id; renderSpotPicker(); return; }
+        vipConfirm = '';
+        saved.tierSet[nameKey(v.name)] = 'Premium';
+        vips = vips.filter(function (x) { return x.id !== v.id; });
+        if (spotlight && spotlight.vip === v.id) spotlight = null;
+        saveSpot(); renderSpotPicker(); renderStats();
+      });
+      row.appendChild(rb);
+      it.appendChild(row);
+      list.appendChild(it);
+    });
+    var noteWrap = $('spNoteWrap');
+    noteWrap.hidden = !(spotlight && spotlight.vip);
+    if (spotlight && spotlight.vip) {
+      $('spNoteLabel').textContent = 'What I love about ' + vipOf(spotlight.vip).name.split(' ')[0] + '\u2019s work';
+      if (document.activeElement !== $('sp-note')) $('sp-note').value = spotlight.note || '';
+    }
+  };
+  $('sp-note').addEventListener('input', function () { if (spotlight) { spotlight.note = this.value.trim(); saveSpot(); } });
+  $('vipNone').addEventListener('click', function () { spotlight = null; saveSpot(); renderSpotPicker(); renderStats(); });
+
+  /* ---------- Quick add ---------- */
+  var listedNotVip = function () {
+    var have = {}; vips.forEach(function (v) { have[nameKey(v.name)] = 1; });
+    return allMembers().filter(function (m) { return m.name && !have[nameKey(m.name)]; })
+      .sort(function (a, b) { return a.name.localeCompare(b.name); });
+  };
+  var fillQuickPick = function () {
+    var sel = $('qvMember'); if (!sel) return;
+    sel.innerHTML = '';
+    var list = listedNotVip();
+    var first = document.createElement('option'); first.value = ''; first.textContent = list.length ? 'Pick a listed member' : 'Everyone listed is already a VIP'; sel.appendChild(first);
+    list.forEach(function (m) { var o = document.createElement('option'); o.value = m.name; o.textContent = m.name + (m.business ? ' · ' + m.business : ''); sel.appendChild(o); });
+  };
+  $('qvMake').addEventListener('click', function () {
+    var nm = $('qvMember').value;
+    if (!nm) { $('vipStatus').textContent = 'Pick a listed member first.'; return; }
+    var v = blankVip(); v.id = vipId(nm); v.name = nm; v.fromListing = true;
+    saved.tierSet[nameKey(nm)] = 'VIP';
+    vips.push(v); saveSpot(); renderSpotPicker(); renderStats();
+    $('vipStatus').textContent = nm + ' is a VIP now. Her page uses her listing. Tap Edit to add a banner or anything extra.';
+  });
+  var VIP_PROMPT = [
+    'I’m adding a VIP to the Featured Businesses page of my She Promotes™ Directory. Her page shows her story, who she helps, her community, her offers and where to find her.',
+    '',
+    'Use only what I paste below this message: my welcome post about her, her Skool profile, her community’s about page, her website, anything she sent me. Keep her own words where you can. If something isn’t in what I gave you, leave it as "". Never make up prices, links or details.',
+    '',
+    'Reply with only this JSON in one code block, filled in:',
+    '',
+    '{',
+    '  "name": "her full name",',
+    '  "business": "her business name",',
+    '  "headline": "one sentence on what she does and who it’s for",',
+    '  "story": "2 or 3 short paragraphs in first person, how she started and why she does this work. Separate paragraphs with a blank line",',
+    '  "who": "who she helps, in a short phrase",',
+    '  "photo": "link to her photo, if I gave one",',
+    '  "website": "",',
+    '  "video": "link to her welcome video on YouTube, Vimeo or Loom, if I gave one",',
+    '  "skool": "her Skool profile link",',
+    '  "instagram": "", "facebook": "", "tiktok": "", "youtube": "", "linkedin": "",',
+    '  "communities": [',
+    '    { "name": "", "link": "", "about": "one sentence", "inside": ["what’s inside, one item each"], "access": "who can join and what it costs, like Free to join. Premium is $9 a month." }',
+    '  ],',
+    '  "offers": [',
+    '    { "title": "", "desc": "one or two sentences", "who": "who it’s for", "price": "starting price, like $47", "link": "" }',
+    '  ]',
+    '}',
+    '',
+    'Up to 3 communities and 3 offers. Her main community goes first.',
+    '',
+    'Here’s what I have about her:'
+  ].join('\n');
+  $('qvCopy').addEventListener('click', function () {
+    var box = $('qvPrompt');
+    var show = function () { box.value = VIP_PROMPT; box.hidden = false; box.focus(); box.select(); $('vipStatus').textContent = 'Copy the prompt from the box below.'; };
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(VIP_PROMPT).then(function () { $('vipStatus').textContent = 'Prompt copied. Paste it into Claude, add what you have about her, then paste Claude’s answer below.'; }, show);
+      else show();
+    } catch (e) { show(); }
+  });
+  var pickJson = function (txt) {
+    txt = String(txt || '').replace(/[“”]/g, '"').replace(/[‘’]/g, "'");
+    var fence = txt.match(/```(?:json)?\s*([\s\S]*?)```/i);
+    if (fence) txt = fence[1];
+    var a = txt.indexOf('{'), b = txt.lastIndexOf('}');
+    if (a === -1 || b <= a) return null;
+    try { return JSON.parse(txt.slice(a, b + 1)); } catch (e) { return null; }
+  };
+  var str = function (x) { return String(x == null ? '' : x).trim(); };
+  $('qvAdd').addEventListener('click', function () {
+    var j = pickJson($('qvPaste').value);
+    if (!j || !str(j.name)) { $('vipStatus').textContent = 'I couldn’t read that. Paste Claude’s whole answer, including the part in curly brackets.'; return; }
+    var nk = nameKey(j.name), v = null;
+    vips.forEach(function (x) { if (nameKey(x.name) === nk) v = x; });
+    var isNew = !v;
+    if (!v) { v = blankVip(); v.id = vipId(str(j.name)); v.name = str(j.name); }
+    var set = function (k, val) { val = str(val); if (val) v[k] = val; };
+    set('business', j.business); set('headline', j.headline); set('about', j.story || j.about); set('who', j.who);
+    var ph = cleanUrl(str(j.photo)); if (ph) v.photo = ph;
+    var ws = cleanUrl(str(j.website)); if (ws) v.website = ws;
+    var vv = cleanUrl(str(j.video)); if (vv) v.video = vv;
+    var sk = cleanUrl(str(j.skool)); if (sk) v.social = sk;
+    v.socials = v.socials || {};
+    ['instagram', 'facebook', 'tiktok', 'youtube', 'linkedin'].forEach(function (k) { var u = cleanUrl(str(j[k])); if (u) v.socials[k] = u; });
+    if (!v.social) { var firstSoc = ['instagram', 'facebook', 'tiktok', 'youtube', 'linkedin'].map(function (k) { return v.socials[k]; }).filter(Boolean)[0]; if (firstSoc) v.social = firstSoc; }
+    var cs = (Array.isArray(j.communities) ? j.communities : []).map(function (c) {
+      return { name: str(c.name), link: cleanUrl(str(c.link)), about: str(c.about), inside: (Array.isArray(c.inside) ? c.inside : String(c.inside || '').split(/\n+/)).map(str).filter(Boolean), access: str(c.access), image: '' };
+    }).filter(function (c) { return c.name && c.link; }).slice(0, 3);
+    if (cs.length) {
+      cs.forEach(function (c) { (v.communities || []).forEach(function (o) { if (nameKey(o.name) === nameKey(c.name) && o.image) c.image = o.image; }); });
+      v.communities = cs;
+    }
+    var os = (Array.isArray(j.offers) ? j.offers : []).map(function (o) {
+      return { title: str(o.title), desc: str(o.desc), who: str(o.who), price: str(o.price), link: cleanUrl(str(o.link)) };
+    }).filter(function (o) { return o.title || o.desc; }).slice(0, 3);
+    if (os.length) v.offers = os;
+    v.edited = true; v.editedAt = Date.now();
+    if (isNew) vips.push(v);
+    saveSpot(); renderSpotPicker(); renderStats();
+    $('qvPaste').value = '';
+    $('vipStatus').textContent = (isNew ? 'Added ' : 'Updated ') + v.name + '. Tap Edit to add her banner, then download and upload directory.json.';
+  });
+
+  /* Editor: add a VIP by hand, or fix one from the form */
+  var openVipEditor = function (id) {
+    vipEditing = id;
+    var v = id === 'new' ? blankVip() : JSON.parse(JSON.stringify(vipOf(id)));
+    var box = $('vipEditor');
+    box.innerHTML = '';
+    box.hidden = false;
+    box.appendChild(el('h3', 'sub', id === 'new' ? 'Add a VIP' : 'Edit ' + v.name));
+    var grid = el('div', 'grid2');
+    var field = function (label, val, ph, area, full) {
+      var w = el('div', full ? 'full' : '');
+      var l = el('label', 'f', label);
+      var inp = document.createElement(area ? 'textarea' : 'input');
+      if (!area) inp.type = 'text';
+      inp.value = val || ''; inp.placeholder = ph || '';
+      l.appendChild(inp);
+      w.appendChild(l);
+      grid.appendChild(w);
+      return inp;
+    };
+    var fName = field('Name', v.name, 'Her full name');
+    var fHead = field('Headline', v.headline, 'One sentence about what she does');
+    var fAbout = field('About her', v.about, 'A few sentences in her words', true, true);
+    var fWeb = field('Website', v.website, 'https://');
+    var fVid = field('Welcome video (YouTube, Vimeo or Loom link)', v.video || '', 'https://youtu.be/...');
+    var fSoc = field('Instagram or main social', v.social, 'https://');
+    var fPhoto = field('Photo link (optional)', /^data:/.test(v.photo) ? '' : v.photo, 'Leave blank to use her Directory photo', false, true);
+    box.appendChild(grid);
+    /* banner */
+    var bWrap = el('div', 'cimg');
+    var pv = el('div', 'pv', 'No banner');
+    var banner = v.banner || '';
+    var showB = function () { pv.innerHTML = ''; if (banner) { var im = new Image(); im.alt = ''; im.src = /^(data:|images\/)/.test(banner) ? banner : banner; im.onerror = function () { pv.textContent = 'Can’t preview'; }; pv.appendChild(im); } else pv.textContent = 'No banner'; };
+    showB();
+    bWrap.appendChild(pv);
+    var bt = el('div', 'grow');
+    bt.appendChild(el('div', 'lbl', 'VIP room banner'));
+    bt.appendChild(el('div', 'sub2', 'Best size 1800 x 600 px. Optional. Without one, her community image is used.'));
+    bWrap.appendChild(bt);
+    var up = document.createElement('label'); up.className = 'file';
+    var fin = document.createElement('input'); fin.type = 'file'; fin.accept = 'image/*';
+    up.appendChild(fin); up.appendChild(el('span', 'btn btn-ghost btn-sm', 'Upload banner'));
+    fin.addEventListener('change', function () { var f = this.files[0]; if (!f) return; shrink(f, function (d) { if (d) { banner = d; showB(); } }, 1800); this.value = ''; });
+    bWrap.appendChild(up);
+    var clr = el('button', 'btn btn-ghost btn-sm', 'Remove'); clr.type = 'button';
+    clr.addEventListener('click', function () { banner = ''; showB(); });
+    bWrap.appendChild(clr);
+    box.appendChild(bWrap);
+    /* communities and offers */
+    var rowsOf = function (title, items, n, cols) {
+      box.appendChild(el('h3', 'sub', title));
+      var out = [];
+      for (var i = 0; i < n; i++) {
+        var g2 = el('div', 'grid2');
+        var cur = items[i] || {};
+        var r = {};
+        cols.forEach(function (c) {
+          var w = el('div', c[3] ? 'full' : '');
+          var l = el('label', 'f', c[5] ? c[1] : c[1] + ' ' + (i + 1));
+          var inp = document.createElement(c[4] ? 'textarea' : 'input'); if (!c[4]) inp.type = 'text';
+          var cv = cur[c[0]];
+          inp.value = Array.isArray(cv) ? cv.map(function (x) { return x && typeof x === 'object' ? [x.name, x.price].filter(Boolean).join(' | ') : x; }).join('\n') : (cv || ''); inp.placeholder = c[2];
+          l.appendChild(inp); w.appendChild(l); g2.appendChild(w);
+          r[c[0]] = inp;
+        });
+        box.appendChild(g2);
+        out.push(r);
+      }
+      return out;
+    };
+    /* start from the communities on her listing, so name and link are already there */
+    var listC = [];
+    if (id !== 'new') {
+      var lm = null; allMembers().forEach(function (q) { if (!lm && nameKey(q.name) === nameKey(v.name)) lm = eff(q); });
+      if (lm) {
+        var addL = function (c) { if (!c || !c.name || !c.link) return; if (listC.some(function (x) { return normUrl(x.link) === normUrl(c.link); })) return; listC.push({ name: c.name, link: c.link, about: c.about || '', access: c.access || '', levels: c.levels || [] }); };
+        addL(lm.community); (lm.recommends || []).forEach(function (r) { if (r && r.own) addL(r); });
+      }
+    }
+    var vcs = (v.communities || []).slice();
+    listC.forEach(function (c) {
+      var hit = vcs.filter(function (x) { return (normUrl(x.link) && normUrl(x.link) === normUrl(c.link)) || nameKey(x.name) === nameKey(c.name); })[0];
+      if (!hit) vcs.push(c); else { ['name', 'link', 'about'].forEach(function (k) { if (!hit[k] && c[k]) hit[k] = c[k]; }); if ((!hit.levels || !hit.levels.length) && c.levels && c.levels.length) hit.levels = c.levels; }
+    });
+    var cRows = rowsOf('Her communities', vcs, 4, [['name', 'Community', 'Name'], ['link', 'Link', 'https://'], ['about', 'In one sentence', 'What it is', true], ['inside', 'What\u2019s inside (one per line)', 'A live call every month\nA private classroom', true, true, true], ['access', 'Who can join and what it costs', 'Free to join. Premium is $9 a month.', true, false, true], ['levels', 'Membership levels (one per line: level | price)', 'Free | Free\nPremium | $9/month\nVIP | $27/month', true, true, true]]);
+    var oRows = rowsOf('Her offers', v.offers, 3, [['title', 'Offer', 'Name'], ['link', 'Link', 'https://'], ['desc', 'In one sentence', 'What she gets', true], ['price', 'Starting price', 'Optional']]);
+    var acts = el('div', 'row');
+    var save = el('button', 'btn btn-primary', 'Save VIP'); save.type = 'button';
+    var cancel = el('button', 'btn btn-ghost', 'Cancel'); cancel.type = 'button';
+    var st = el('div', 'status');
+    acts.appendChild(save); acts.appendChild(cancel);
+    box.appendChild(acts); box.appendChild(st);
+    cancel.addEventListener('click', function () { vipEditing = null; box.hidden = true; box.innerHTML = ''; });
+    save.addEventListener('click', function () {
+      var name = fName.value.trim();
+      if (!name) { st.textContent = 'Add her name first.'; return; }
+      var nv = id === 'new' ? blankVip() : vipOf(id);
+      if (id === 'new' && vips.some(function (x) { return nameKey(x.name) === nameKey(name); })) { st.textContent = 'She’s already in your VIP list. Use Edit on her card instead.'; return; }
+      nv.name = name; nv.headline = fHead.value.trim(); nv.about = fAbout.value.trim();
+      nv.website = cleanUrl(fWeb.value); nv.social = cleanUrl(fSoc.value); nv.video = cleanUrl(fVid.value);
+      var ph = fPhoto.value.trim();
+      if (ph) nv.photo = photoUrl(ph); else if (!/^data:/.test(nv.photo)) nv.photo = '';
+      nv.banner = banner;
+      var oldCs = nv.communities || [];
+      var lost = cRows.filter(function (r) { return (r.inside.value.trim() || r.access.value.trim() || r.about.value.trim()) && !(r.name.value.trim() && r.link.value.trim()); });
+      if (lost.length) { st.textContent = 'Add the community name and link so what you typed can be saved.'; return; }
+      nv.communities = cRows.map(function (r) {
+        var c = { name: r.name.value.trim(), link: cleanUrl(r.link.value), about: r.about.value.trim(),
+          inside: r.inside.value.split(/\n+/).map(function (x) { return x.replace(/^[\s\-*\u2022\u2726]+/, '').trim(); }).filter(Boolean).slice(0, 12), access: r.access.value.trim() };
+        if (!c.inside.length) delete c.inside; if (!c.access) delete c.access;
+        var lv = parseLevels(r.levels.value.replace(/\n+/g, '; ')); if (lv.length) c.levels = lv;
+        /* keep the image she already had */
+        oldCs.forEach(function (o) { if (o && ((normUrl(o.link) && normUrl(o.link) === normUrl(c.link)) || nameKey(o.name) === nameKey(c.name))) { ['image', 'platform'].forEach(function (k) { if (o[k] && !c[k]) c[k] = o[k]; }); } });
+        return c;
+      }).filter(function (c) { return c.name && c.link; });
+      nv.offers = oRows.map(function (r) { return { title: r.title.value.trim(), desc: r.desc.value.trim(), link: cleanUrl(r.link.value), price: r.price.value.trim() }; }).filter(function (o) { return o.title || o.desc; });
+      nv.edited = true; nv.editedAt = Date.now();
+      if (id === 'new') { nv.id = vipId(name); vips.push(nv); }
+      vipEditing = null; box.hidden = true; box.innerHTML = '';
+      saveSpot(); renderSpotPicker(); renderStats();
+      $('vipStatus').textContent = 'Saved ' + name + '.';
+    });
+    box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+  $('vipAdd').addEventListener('click', function () { openVipEditor('new'); });
+
+  /* ---------- Output ---------- */
+  /* ---------- What's inside: your lines for each community, by link ---------- */
+  var insides = {}, levelsBy = {}, refsBy = {};
+  var cleanRefs = function () { var o = {}; Object.keys(refsBy).forEach(function (k) { var r = refsBy[k] || {}; var rate = String(r.rate || '').trim().slice(0, 60), how = String(r.how || '').trim().slice(0, 240); if (k && (rate || how)) o[k] = { rate: rate, how: how }; }); return o; };
+  var cleanLevels = function () { var o = {}; Object.keys(levelsBy).forEach(function (k) { var l = (levelsBy[k] || []).filter(function (x) { return x && (x.name || x.price); }); if (k && l.length) o[k] = l.slice(0, 4); }); return o; };
+  var lvToText = function (l) { return (l || []).map(function (x) { return (x.name || '') + (x.price ? ' | ' + x.price : ''); }).join('\n'); };
+  var textToLv = function (t) { return String(t || '').split(/\n+/).map(function (x) { var p = x.split('|'); return { name: (p[0] || '').trim(), price: p.slice(1).join('|').trim() }; }).filter(function (x) { return x.name || x.price; }).slice(0, 4); };
+  var inKey = function (u) { return String(u || '').toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').split(/[?#]/)[0].replace(/\/+$/, '').replace(/\/about$/, ''); };
+  var cleanInsides = function () { var o = {}; Object.keys(insides).forEach(function (k) { var l = (insides[k] || []).filter(Boolean); if (k && l.length) o[k] = l.slice(0, 12); }); return o; };
+  var saveInsides = function () { saved.insidesDraft = { insides: insides, levels: levelsBy, refs: refsBy, savedAt: Date.now() }; persist(); };
+  var renderInsides = function () {
+    var fi = $('inFind'); if (fi && !fi._on) { fi._on = true; fi.addEventListener('input', function () { renderInsides(); }); }
+    var list = $('inList'); if (!list) return;
+    list.innerHTML = '';
+    var seen = {}, all = [];
+    current.members.forEach(function (m) {
+      if (m.community && m.community.name && m.community.link) all.push({ c: m.community, who: m.name });
+      (m.recommends || []).forEach(function (r) { if (r && r.own && r.name && r.link) all.push({ c: r, who: m.name }); });
+    });
+    featured.forEach(function (f) { if (f && f.type !== 'refprog' && f.name && f.link) all.push({ c: f, who: 'Your promo community' }); });
+    var q = nameKey(($('inFind') || {}).value || '');
+    all.forEach(function (x) {
+      var c = x.c, m = { name: x.who };
+      if (q && nameKey(c.name + ' ' + x.who).indexOf(q) === -1) return;
+      [c].forEach(function (c) {
+        var k = inKey(c.link); if (!k || seen[k]) return; seen[k] = true;
+        var it = el('div', 'item');
+        it.appendChild(el('div', 'nm', c.name));
+        var hers = Array.isArray(c.inside) && c.inside.length;
+        it.appendChild(el('div', 'sub', m.name + (hers ? ' \u00b7 She filled hers in on the form, so hers shows' : '')));
+        var ta = el('textarea', ''); ta.rows = 5; ta.style.width = '100%'; ta.style.marginTop = '8px';
+        ta.value = (insides[k] || []).join('\n');
+        ta.placeholder = 'One thing per line';
+        ta.addEventListener('input', function () {
+          insides[k] = ta.value.split(/\n+/).map(function (x) { return x.replace(/^[\s\-*\u2022\u2726]+/, '').trim(); }).filter(Boolean);
+          saveInsides(); $('inStatus').textContent = 'Saved here. Download your directory.json to make it live.';
+        });
+        it.appendChild(ta);
+        var herLv = Array.isArray(c.levels) && c.levels.length;
+        it.appendChild(el('div', 'sub', 'Membership levels' + (herLv ? ' \u00b7 She added her own, so hers show' : '')));
+        var tl = el('textarea', ''); tl.rows = 3; tl.style.width = '100%'; tl.style.marginTop = '6px';
+        tl.value = lvToText(levelsBy[k]); tl.placeholder = 'Free | $0\nPremium | $11/month';
+        tl.addEventListener('input', function () { levelsBy[k] = textToLv(tl.value); saveInsides(); $('inStatus').textContent = 'Saved here. Download your directory.json to make it live.'; });
+        it.appendChild(tl);
+        var herRef = c.referral && (c.referral.rate || c.referral.how);
+        it.appendChild(el('div', 'sub', 'Referral program' + (herRef ? ' \u00b7 She added hers on the form, so hers shows' : ' \u00b7 leave empty if there isn\u2019t one')));
+        var rr = el('div', 'grid2'); rr.style.marginTop = '6px';
+        var r0 = refsBy[k] || {};
+        var ri = el('input', ''); ri.type = 'text'; ri.maxLength = 60; ri.placeholder = 'What members earn, like 50% commission'; ri.value = r0.rate || '';
+        var rh = el('input', ''); rh.type = 'text'; rh.maxLength = 240; rh.placeholder = 'How to get the link, like Join, then Settings, Affiliates'; rh.value = r0.how || '';
+        var rsave = function () { refsBy[k] = { rate: ri.value, how: rh.value }; saveInsides(); $('inStatus').textContent = 'Saved here. Download your directory.json to make it live.'; };
+        ri.addEventListener('input', rsave); rh.addEventListener('input', rsave);
+        rr.appendChild(ri); rr.appendChild(rh); it.appendChild(rr);
+        list.appendChild(it);
+      });
+    });
+    if (!list.childNodes.length) list.appendChild(el('p', 'sub', 'Load your Directory first.'));
+  };
+
+  /* ---------- Collab Board ----------
+     Approved collabs from the Collabs tab of your responses Sheet. */
+  var collabs = [], waitingCollabs = [], koConfirm = '';
+  var todayKey = function () { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); };
+  var saveCollabs = function () { saved.collabsDraft = { collabs: collabs, savedAt: Date.now() }; persist(); };
+  var handleCollabsCSV = function (rows, fromLive) {
+    var st = $('koStatus');
+    if (rows.length < 2) { st.textContent = 'That Collabs CSV looks empty.'; return; }
+    var H = rows[0].map(function (h) { return String(h).trim().toLowerCase(); });
+    var col = function (r, name) { var i = H.indexOf(name.toLowerCase()); return i === -1 ? '' : String(r[i] == null ? '' : r[i]).trim(); };
+    var added = 0, updated = 0, waiting = 0, past = 0;
+    waitingCollabs = [];
+    rows.slice(1).forEach(function (r) {
+      if (!col(r, 'Collab headline')) return;
+      var until = col(r, 'Open until');
+      var nc = {
+        id: col(r, 'Collab ID') || ('co-' + hashId(col(r, 'Collab headline') + col(r, 'Name'))),
+        type: col(r, 'Collab type'), title: col(r, 'Collab headline'), desc: col(r, 'Collab details'), fit: col(r, 'Who it is a fit for'),
+        formats: col(r, 'Collab formats').split(/\s*;\s*/).filter(Boolean).slice(0, 3),
+        name: col(r, 'Name'), business: col(r, 'Business'),
+        contact: /link/i.test(col(r, 'How to reach her')) ? 'link' : 'skool',
+        link: cleanUrl(col(r, 'Collab link')), skool: cleanUrl(col(r, 'Skool profile')),
+        until: /^\d{4}-\d{2}-\d{2}$/.test(until) ? until : '', added: (col(r, 'Submitted') || '').slice(0, 10)
+      };
+      if (nc.contact === 'link' && !nc.link) nc.contact = 'skool';
+      if (nc.contact === 'link') delete nc.skool;
+      if (nc.until && nc.until < todayKey()) { past++; return; }
+      var lvs = liveState['collab|' + nc.id];
+      if (lvs === 'hidden' || lvs === 'declined') return;
+      if (!truthy(col(r, 'Approved')) && !saved.koApproved[nc.id]) {
+        nc._tier = col(r, 'Premium or VIP'); nc._skoolP = cleanUrl(col(r, 'Skool profile'));
+        if (!collabs.some(function (x) { return x.id === nc.id; })) { waitingCollabs.push(nc); waiting++; }
+        return;
+      }
+      var i = -1; collabs.forEach(function (x, k) { if (x.id === nc.id) i = k; });
+      if (fromLive) { if (i === -1 && lvs === 'live') { collabs.push(nc); added++; } return; }
+      if (i === -1) { collabs.push(nc); added++; } else { collabs[i] = nc; updated++; }
+    });
+    saveCollabs(); renderCollabs(); renderStats(); renderCollabWaiting();
+    if (fromLive) { st.textContent = waiting ? waiting + ' new collab' + (waiting === 1 ? '' : 's') + ' waiting for you.' : ''; return; }
+    var bits = [added + ' approved collab' + (added === 1 ? '' : 's') + ' added'];
+    if (updated) bits.push(updated + ' updated');
+    if (waiting) bits.push(waiting + ' waiting for your approval');
+    if (past) bits.push(past + ' past their date, so I left ' + (past === 1 ? 'it' : 'them') + ' out');
+    st.textContent = bits.join('. ') + '. Download your directory.json when you\u2019re ready.';
+    var rp = $('csvReport'); if (rp) { rp.innerHTML = ''; rp.appendChild(el('div', 'note ok', '\uD83E\uDD1D Collab Board: ' + st.textContent)); }
+  };
+  var koLine = function (c) { return [c.type, c.name + (c.business ? ' \u00b7 ' + c.business : ''), c.until ? 'Open until ' + c.until : 'No end date'].filter(Boolean).join(' \u00b7 '); };
+  var renderCollabWaiting = function () {
+    var host = $('koWaitHost'); if (!host) return;
+    host.innerHTML = '';
+    if (!waitingCollabs.length) return;
+    var box = el('div', 'ev-wait');
+    box.appendChild(el('h3', '', 'Waiting for your approval (' + waitingCollabs.length + ')'));
+    box.appendChild(el('p', 'sub', adminKey() ? 'Look it over, then tap Approve. It goes live on the Collab Board right away.' : 'Look it over, then tap Approve. It goes on the Collab Board the next time you download your directory.json.'));
+    waitingCollabs.forEach(function (c, idx) {
+      var it = el('div', 'item');
+      it.appendChild(el('div', 'name', c.title));
+      it.appendChild(el('div', 'sub', koLine(c) + (c._tier ? ' \u00b7 says ' + c._tier : '')));
+      if (c.added) it.appendChild(el('div', 'sub sent', sentText(c.added + 'T12:00:00')));
+      if (c.desc) it.appendChild(el('p', 'ev-wait-desc', c.desc));
+      var links = el('div', 'row');
+      var sk = c.skool || c._skoolP;
+      if (sk) { var a1 = el('a', 'btn btn-ghost btn-sm', 'Open her Skool profile'); a1.href = sk; a1.target = '_blank'; a1.rel = 'noopener'; links.appendChild(a1); }
+      if (c.link) { var a2 = el('a', 'btn btn-ghost btn-sm', 'Open her link'); a2.href = c.link; a2.target = '_blank'; a2.rel = 'noopener'; links.appendChild(a2); }
+      if (links.childNodes.length) it.appendChild(links);
+      var acts = el('div', 'row');
+      var ok = el('button', 'btn btn-primary btn-sm', 'Approve'); ok.type = 'button';
+      ok.addEventListener('click', function () {
+        var nc = {}; Object.keys(c).forEach(function (k) { if (k.charAt(0) !== '_') nc[k] = c[k]; });
+        saved.koApproved[nc.id] = Date.now();
+        collabs.push(nc); waitingCollabs.splice(idx, 1);
+        saveCollabs(); persist(); renderCollabs(); renderStats(); renderCollabWaiting(); renderNav();
+        $('koStatus').textContent = 'Approving ' + nc.title + '...';
+        livePost('approve', { type: 'collab', id: nc.id, name: nc.name || '', data: nc }).then(function (res) {
+          if (res.ok) liveState['collab|' + nc.id] = 'live';
+          $('koStatus').textContent = '\u2713 ' + nc.title + (res.ok ? ' approved. It\u2019s live on the Collab Board now.' : ' approved here. ' + liveMsg(res));
+        });
+      });
+      var no = el('button', 'btn btn-ghost btn-sm', 'Not now'); no.type = 'button';
+      no.addEventListener('click', function () { waitingCollabs.splice(idx, 1); renderCollabWaiting(); renderNav(); });
+      var dc = el('button', 'btn btn-ghost btn-sm', declineConfirm === 'collab|' + c.id ? 'Tap again to turn it down' : 'Turn down'); dc.type = 'button';
+      dc.addEventListener('click', function () {
+        if (declineConfirm !== 'collab|' + c.id) { declineConfirm = 'collab|' + c.id; renderCollabWaiting(); return; }
+        declineConfirm = '';
+        waitingCollabs.splice(idx, 1); liveState['collab|' + c.id] = 'declined'; renderCollabWaiting(); renderNav();
+        livePost('decline', { type: 'collab', id: c.id, name: c.name || '' }).then(function (res) { $('koStatus').textContent = res.ok ? 'Turned down. It won\u2019t show up here again.' : 'Turned down for now. ' + liveMsg(res); });
+      });
+      acts.appendChild(ok); acts.appendChild(no); if (adminKey()) acts.appendChild(dc);
+      it.appendChild(acts);
+      box.appendChild(it);
+    });
+    host.appendChild(box);
+  };
+  var renderCollabs = function () {
+    var list = $('koList'); if (!list) return;
+    list.innerHTML = '';
+    if (!collabs.length) { list.appendChild(el('p', 'sub', 'No collabs on the board yet.')); return; }
+    collabs.forEach(function (c) {
+      var gone = c.until && c.until < todayKey();
+      var it = el('div', 'item' + (gone ? ' past' : ''));
+      it.appendChild(el('div', 'nm', c.title));
+      it.appendChild(el('div', 'sub', koLine(c) + (gone ? ' \u00b7 Past, hidden on the Directory' : '')));
+      var row = el('div', 'row'); row.style.marginTop = '0';
+      var rb = el('button', 'btn btn-ghost btn-sm', koConfirm === c.id ? 'Tap again to remove' : 'Remove'); rb.type = 'button';
+      rb.addEventListener('click', function () {
+        if (koConfirm !== c.id) { koConfirm = c.id; renderCollabs(); return; }
+        koConfirm = '';
+        collabs = collabs.filter(function (x) { return x.id !== c.id; });
+        saveCollabs(); renderCollabs(); renderStats();
+        liveState['collab|' + c.id] = 'hidden';
+        $('koStatus').textContent = 'Removing...';
+        livePost('hide', { type: 'collab', id: c.id, name: c.name || '' }).then(function (res) {
+          $('koStatus').textContent = res.ok ? 'Removed. It\u2019s off the Collab Board now.' : 'Removed here. ' + liveMsg(res);
+        });
+      });
+      row.appendChild(rb);
+      it.appendChild(row);
+      list.appendChild(it);
+    });
+  };
+
+  /* ---------- Upcoming Events ----------
+     Added here by hand for now. Times are saved with the host's time zone,
+     so the Directory can show each visitor the right time. */
+  var events = [];
+  var evEditing = null, evConfirm = '';
+  var saveEvents = function () { saved.eventsDraft = { events: events, savedAt: Date.now() }; persist(); };
+  var TZS = [
+    ['America/Los_Angeles', 'Pacific (Los Angeles)'], ['America/Denver', 'Mountain (Denver)'], ['America/Phoenix', 'Arizona'], ['America/Chicago', 'Central (Chicago)'],
+    ['America/New_York', 'Eastern (New York)'], ['America/Anchorage', 'Alaska'], ['Pacific/Honolulu', 'Hawaii'], ['America/Halifax', 'Atlantic (Halifax)'],
+    ['America/Toronto', 'Toronto'], ['America/Vancouver', 'Vancouver'], ['America/Mexico_City', 'Mexico City'], ['Europe/London', 'UK (London)'], ['Europe/Dublin', 'Ireland'],
+    ['Europe/Paris', 'Central Europe (Paris, Berlin)'], ['Europe/Athens', 'Eastern Europe (Athens)'], ['Africa/Johannesburg', 'South Africa'], ['Asia/Dubai', 'Dubai'],
+    ['Asia/Kolkata', 'India'], ['Asia/Singapore', 'Singapore'], ['Australia/Perth', 'Perth'], ['Australia/Sydney', 'Sydney'], ['Pacific/Auckland', 'New Zealand']
+  ];
+  var tzOffset = function (ts, tz) {
+    var p = {};
+    new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' })
+      .formatToParts(new Date(ts)).forEach(function (x) { p[x.type] = x.value; });
+    return Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour % 24, +p.minute, +p.second) - ts;
+  };
+  /* "2026-11-20" + "17:00" in Los Angeles time, as a moment in time */
+  var zoned = function (date, time, tz) {
+    var d = String(date || '').split('-'), t = String(time || '00:00').split(':');
+    if (d.length !== 3) return 0;
+    var guess = Date.UTC(+d[0], +d[1] - 1, +d[2], +t[0] || 0, +t[1] || 0);
+    var utc = guess - tzOffset(guess, tz);
+    var off2 = tzOffset(utc, tz);
+    return guess - off2;
+  };
+  var evWhen = function (e) {
+    if (!e.startUtc) return 'No date';
+    try {
+      return new Intl.DateTimeFormat('en-US', { timeZone: e.tz, weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' }).format(new Date(e.startUtc));
+    } catch (x) { return new Date(e.startUtc).toString(); }
+  };
+  var blankEvent = function () { return { id: '', title: '', host: '', hostBusiness: '', desc: '', image: '', date: '', start: '', end: '', tz: 'America/Los_Angeles', cost: 'free', price: '', mode: 'online', venue: '', address: '', city: '', region: '', country: '', where: 'skool', community: '', joinCost: '', link: '', categories: [] }; };
+  /* Approved events from the Events tab of your responses Sheet */
+  var handleEventsCSV = function (rows, fromLive) {
+    var st = $('evStatus');
+    if (rows.length < 2) { st.textContent = 'That Events CSV looks empty.'; return; }
+    var H = rows[0].map(function (h) { return String(h).trim().toLowerCase(); });
+    var col = function (r, name) { var i = H.indexOf(name.toLowerCase()); return i === -1 ? '' : String(r[i] == null ? '' : r[i]).trim(); };
+    var added = 0, updated = 0, waiting = 0, past = 0, skipped = 0;
+    waitingEvents = [];
+    rows.slice(1).forEach(function (r) {
+      if (!col(r, 'Event title')) return;
+      var tz = col(r, 'Time zone') || 'America/Los_Angeles';
+      var date = col(r, 'Event date'), start = col(r, 'Start time'), end = col(r, 'End time'), lastDay = col(r, 'Last day');
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^\d{1,2}:\d{2}/.test(start)) { skipped++; return; }
+      var whereTxt = col(r, 'Where people sign up').toLowerCase();
+      var ne = {
+        id: col(r, 'Event ID') || ('ev-' + hashId(col(r, 'Event title') + date + col(r, 'Host name'))),
+        title: col(r, 'Event title'), host: col(r, 'Host name'), hostBusiness: col(r, 'Host business'), desc: col(r, 'Event description'),
+        image: photoUrl(col(r, 'Event image'), 1200), date: date, endDate: /^\d{4}-\d{2}-\d{2}$/.test(lastDay) && lastDay > date ? lastDay : '', start: start.slice(0, 5), end: end.slice(0, 5), tz: tz,
+        cost: /paid/i.test(col(r, 'Free or paid')) ? 'paid' : 'free', price: /paid/i.test(col(r, 'Free or paid')) ? col(r, 'Ticket price') : '',
+        mode: /person/i.test(col(r, 'Online or in person')) ? 'inperson' : 'online',
+        where: whereTxt.indexOf('skool') !== -1 ? 'skool' : whereTxt.indexOf('page') !== -1 ? 'page' : 'other',
+        link: cleanUrl(col(r, 'Sign-up link')), categories: pickKnown(col(r, 'Event categories'), CATEGORIES).slice(0, 2), fromForm: true
+      };
+      if (ne.mode === 'inperson') { ne.venue = col(r, 'Venue'); ne.address = col(r, 'Address'); ne.city = col(r, 'City'); ne.region = col(r, 'State or region'); ne.country = col(r, 'Country'); }
+      if (ne.where === 'skool') { ne.community = col(r, 'Skool community'); ne.joinCost = col(r, 'Cost to join the community'); }
+      ne.startUtc = zoned(ne.date, ne.start, ne.tz);
+      if (ne.end) { ne.endUtc = zoned(ne.date, ne.end, ne.tz); if (ne.endUtc <= ne.startUtc) ne.endUtc += 86400000; }
+      else ne.endUtc = ne.startUtc + 2 * 3600000;
+      /* several days: it stays up until the end of the last day */
+      if (ne.endDate) ne.endUtc = Math.max(ne.endUtc, zoned(ne.endDate, ne.end && ne.end > '00:00' ? ne.end : '23:59', ne.tz));
+      else delete ne.endDate;
+      if (ne.endUtc < Date.now()) { past++; return; }
+      var lvs = liveState['event|' + ne.id];
+      if (lvs === 'hidden' || lvs === 'declined') return;
+      /* not approved yet: show it here so you can look and approve with one tap */
+      if (!truthy(col(r, 'Approved')) && !saved.evApproved[ne.id]) {
+        ne._email = col(r, 'Host email'); ne._sent = col(r, 'Submitted'); ne._skool = cleanUrl(col(r, 'Host Skool profile')); ne._tier = col(r, 'Premium or VIP');
+        var already = events.some(function (x) { return x.id === ne.id; });
+        if (!already) { waitingEvents.push(ne); waiting++; }
+        return;
+      }
+      var i = -1; events.forEach(function (x, k) { if (x.id === ne.id) i = k; });
+      /* from your Google Sheet: only bring in ones you approved here, so an event you removed before doesn't come back */
+      if (fromLive) { if (i === -1 && lvs === 'live') { events.push(ne); added++; } return; }
+      if (i === -1) { events.push(ne); added++; }
+      else if (events[i].fromForm && !events[i].editedByHand) { events[i] = ne; updated++; }
+    });
+    saveEvents(); renderEvents(); renderStats();
+    if (fromLive) { st.textContent = waiting ? waiting + ' new event' + (waiting === 1 ? '' : 's') + ' waiting for you.' : ''; renderWaiting(); return; }
+    var bits = [];
+    bits.push(added + ' approved event' + (added === 1 ? '' : 's') + ' added');
+    if (updated) bits.push(updated + ' updated');
+    if (waiting) bits.push(waiting + ' still waiting for your approval');
+    if (past) bits.push(past + ' already over, so I left ' + (past === 1 ? 'it' : 'them') + ' out');
+    if (skipped) bits.push(skipped + ' missing a date or time');
+    st.textContent = bits.join('. ') + '. Download your directory.json when you\u2019re ready.';
+    var rp = $('csvReport'); if (rp) { rp.innerHTML = ''; rp.appendChild(el('div', 'note ok', '\uD83C\uDF9F\uFE0F Events: ' + st.textContent)); }
+    renderWaiting();
+  };
+  var waitingEvents = [];
+  var whenText = function (e) {
+    try {
+      var d = new Date(e.startUtc);
+      return d.toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: e.tz, timeZoneName: 'short' });
+    } catch (x) { return e.date + ' ' + e.start; }
+  };
+  var renderWaiting = function () {
+    var rp = $('evWaitHost'); if (!rp) return;
+    var old = $('evWaitBox'); if (old) old.remove();
+    if (!waitingEvents.length) return;
+    var box = el('div', 'ev-wait'); box.id = 'evWaitBox';
+    box.appendChild(el('h3', '', 'Waiting for your approval (' + waitingEvents.length + ')'));
+    box.appendChild(el('p', 'sub', adminKey() ? 'Look it over, then tap Approve. It goes live on Upcoming Events right away.' : 'Look it over, then tap Approve. It goes on the Upcoming Events page the next time you download your directory.json.'));
+    waitingEvents.forEach(function (e, idx) {
+      var it = el('div', 'item');
+      var top = el('div', 'ev-wait-top');
+      if (e.image) { var im = new Image(); im.alt = ''; im.className = 'ev-wait-img'; im.src = e.image; im.onerror = function () { im.remove(); }; top.appendChild(im); }
+      var txt = el('div', '');
+      txt.appendChild(el('div', 'name', e.title));
+      txt.appendChild(el('div', 'sub', whenText(e) + ' \u00b7 ' + (e.mode === 'inperson' ? 'In person' + (e.city ? ', ' + e.city : '') : 'Online') + ' \u00b7 ' + (e.cost === 'paid' ? (e.price || 'Paid') : 'Free')));
+      txt.appendChild(el('div', 'sub', 'Hosted by ' + (e.host || 'someone') + (e.hostBusiness ? ' \u00b7 ' + e.hostBusiness : '') + (e._tier ? ' \u00b7 says ' + e._tier : '')));
+      if (e._sent) txt.appendChild(el('div', 'sub sent', sentText(e._sent)));
+      top.appendChild(txt);
+      it.appendChild(top);
+      if (e.desc) it.appendChild(el('p', 'ev-wait-desc', e.desc));
+      var links = el('div', 'row');
+      if (e._skool) { var a1 = el('a', 'btn btn-ghost btn-sm', 'Open her Skool profile'); a1.href = e._skool; a1.target = '_blank'; a1.rel = 'noopener'; links.appendChild(a1); }
+      if (e.link) { var a2 = el('a', 'btn btn-ghost btn-sm', 'Open the sign-up link'); a2.href = e.link; a2.target = '_blank'; a2.rel = 'noopener'; links.appendChild(a2); }
+      it.appendChild(links);
+      var acts = el('div', 'row');
+      var ok = el('button', 'btn btn-primary btn-sm', 'Approve'); ok.type = 'button';
+      ok.addEventListener('click', function () {
+        var ne = {}; Object.keys(e).forEach(function (k) { if (k.charAt(0) !== '_') ne[k] = e[k]; });
+        saved.evApproved[ne.id] = Date.now();
+        events.push(ne); waitingEvents.splice(idx, 1);
+        saveEvents(); persist(); renderEvents(); renderStats(); renderWaiting(); renderNav();
+        var n = el('div', 'note ok', 'Approving ' + ne.title + '...');
+        rp.insertBefore(n, rp.firstChild);
+        livePost('approve', { type: 'event', id: ne.id, name: ne.host || '', data: ne }).then(function (res) {
+          if (res.ok) liveState['event|' + ne.id] = 'live';
+          n.textContent = '\u2713 ' + ne.title + (res.ok ? ' approved. It\u2019s live on Upcoming Events now.' : ' approved here. ' + liveMsg(res));
+          if (!res.ok) n.className = 'note warn';
+        });
+      });
+      var no = el('button', 'btn btn-ghost btn-sm', 'Not now'); no.type = 'button';
+      no.addEventListener('click', function () { waitingEvents.splice(idx, 1); renderWaiting(); renderNav(); });
+      var dc = el('button', 'btn btn-ghost btn-sm', declineConfirm === 'event|' + e.id ? 'Tap again to turn it down' : 'Turn down'); dc.type = 'button';
+      dc.addEventListener('click', function () {
+        if (declineConfirm !== 'event|' + e.id) { declineConfirm = 'event|' + e.id; renderWaiting(); return; }
+        declineConfirm = '';
+        waitingEvents.splice(idx, 1); liveState['event|' + e.id] = 'declined'; renderWaiting(); renderNav();
+        livePost('decline', { type: 'event', id: e.id, name: e.host || '' }).then(function (res) { $('evStatus').textContent = res.ok ? 'Turned down. It won\u2019t show up here again.' : 'Turned down for now. ' + liveMsg(res); });
+      });
+      acts.appendChild(ok); acts.appendChild(no); if (adminKey()) acts.appendChild(dc);
+      it.appendChild(acts);
+      box.appendChild(it);
+    });
+    rp.appendChild(box);
+  };
+  var renderEvents = function () {
+    var list = $('evList');
+    if (!list) return;
+    list.innerHTML = '';
+    var now = Date.now();
+    var sorted = events.slice().sort(function (a, b) { return (a.startUtc || 0) - (b.startUtc || 0); });
+    var up = sorted.filter(function (e) { return (e.endUtc || e.startUtc) > now; }), past = sorted.filter(function (e) { return (e.endUtc || e.startUtc) <= now; });
+    if (!events.length) list.appendChild(el('p', 'sub', 'No events yet. Tap Add an event.'));
+    up.concat(past).forEach(function (e) {
+      var isPast = past.indexOf(e) !== -1;
+      var it = el('div', 'item' + (isPast ? ' past' : ''));
+      var top = el('div', 'item-top');
+      if (e.image) { var im = new Image(); im.className = 'ev-img'; im.alt = ''; im.src = keepImg(e.image); top.appendChild(im); }
+      var t = el('div', 'grow');
+      t.appendChild(el('div', 'nm', e.title));
+      t.appendChild(el('div', 'sub', evWhen(e) + (e.host ? ' · ' + e.host : '')));
+      t.appendChild(el('div', 'sub', (e.mode === 'inperson' ? 'In person' + (e.city ? ', ' + e.city : '') : 'Online') + ' · ' + (e.cost === 'paid' ? (e.price || 'Paid') : 'Free') + (isPast ? ' · Past, hidden on the Directory' : '')));
+      top.appendChild(t);
+      it.appendChild(top);
+      var row = el('div', 'row'); row.style.marginTop = '0';
+      if (!isPast) { var eb = el('button', 'btn btn-ghost btn-sm', 'Edit'); eb.type = 'button'; eb.addEventListener('click', function () { openEvEditor(e.id); }); row.appendChild(eb); }
+      var rb = el('button', 'btn btn-ghost btn-sm', evConfirm === e.id ? 'Tap again to remove' : 'Remove');
+      rb.type = 'button';
+      rb.addEventListener('click', function () {
+        if (evConfirm !== e.id) { evConfirm = e.id; renderEvents(); return; }
+        evConfirm = '';
+        events = events.filter(function (x) { return x.id !== e.id; });
+        saveEvents(); renderEvents(); renderStats();
+        liveState['event|' + e.id] = 'hidden';
+        $('evStatus').textContent = 'Removing...';
+        livePost('hide', { type: 'event', id: e.id, name: e.host || '' }).then(function (res) {
+          $('evStatus').textContent = res.ok ? 'Removed. It\u2019s off Upcoming Events now.' : 'Removed here. ' + liveMsg(res);
+        });
+      });
+      row.appendChild(rb);
+      it.appendChild(row);
+      list.appendChild(it);
+    });
+  };
+  var openEvEditor = function (id) {
+    evEditing = id;
+    var e = id === 'new' ? blankEvent() : JSON.parse(JSON.stringify(events.filter(function (x) { return x.id === id; })[0] || blankEvent()));
+    var box = $('evEditor');
+    box.innerHTML = '';
+    box.hidden = false;
+    box.appendChild(el('h3', 'sub', id === 'new' ? 'Add an event' : 'Edit ' + e.title));
+    var grid = el('div', 'grid2');
+    var wrapOf = {};
+    var add = function (key, label, node, full) {
+      var w = el('div', full ? 'full' : '');
+      var l = el('label', 'f', label);
+      l.appendChild(node);
+      w.appendChild(l);
+      grid.appendChild(w);
+      wrapOf[key] = w;
+      return node;
+    };
+    var text = function (key, label, ph, full, area) {
+      var inp = document.createElement(area ? 'textarea' : 'input');
+      if (!area) inp.type = 'text';
+      inp.value = e[key] || ''; inp.placeholder = ph || '';
+      return add(key, label, inp, full);
+    };
+    var pick = function (key, label, opts, full) {
+      var sel = document.createElement('select');
+      opts.forEach(function (o) { var op = document.createElement('option'); op.value = o[0]; op.textContent = o[1]; sel.appendChild(op); });
+      sel.value = e[key];
+      return add(key, label, sel, full);
+    };
+    var fTitle = text('title', 'Event name', 'Calm Evenings Pour-Along', true);
+    var fHost = text('host', 'Hosted by', 'Her name');
+    var fBiz = text('hostBusiness', 'Her business (optional)', 'Slow Flame Candle Co.');
+    var fDesc = text('desc', 'Description', 'Two or three sentences about the event', true, true);
+    var fDate = document.createElement('input'); fDate.type = 'date'; fDate.value = e.date || ''; add('date', 'Date', fDate);
+    var fLast = document.createElement('input'); fLast.type = 'date'; fLast.value = e.endDate || ''; add('endDate', 'Last day (for events that run several days)', fLast);
+    var fTz = pick('tz', 'Her time zone', TZS);
+    var fStart = document.createElement('input'); fStart.type = 'time'; fStart.value = e.start || ''; add('start', 'Start time', fStart);
+    var fEnd = document.createElement('input'); fEnd.type = 'time'; fEnd.value = e.end || ''; add('end', 'End time (optional)', fEnd);
+    var fCost = pick('cost', 'Event cost', [['free', 'Free'], ['paid', 'Paid']]);
+    var fPrice = text('price', 'Price', '$27');
+    var fMode = pick('mode', 'Online or in person', [['online', 'Online'], ['inperson', 'In person']], true);
+    var fVenue = text('venue', 'Venue name', 'The Wellness Loft');
+    var fAddr = text('address', 'Street address (optional)', '123 Main St');
+    var fCity = text('city', 'City', 'Austin');
+    var fRegion = text('region', 'State or region', 'TX');
+    var fCountry = text('country', 'Country', 'United States');
+    var fWhere = pick('where', 'Where do people sign up?', [['skool', 'Inside a Skool community'], ['page', 'A landing page or webinar page'], ['other', 'Somewhere else, like Zoom']], true);
+    var fComm = text('community', 'Community name', 'The Slow Evening Club');
+    var fJoin = text('joinCost', 'Cost to join the community', 'Free, or $9 a month');
+    var fLink = text('link', 'Link for the button', 'https://', true);
+    /* categories, up to two */
+    var cw = el('div', 'full');
+    cw.appendChild(el('label', 'f', 'Categories (up to 2)'));
+    var cats = el('div', 'cats');
+    var chosen = (e.categories || []).slice();
+    ALL_CATS.forEach(function (c) {
+      var l = el('label'); var cb = document.createElement('input'); cb.type = 'checkbox'; cb.value = c; cb.checked = chosen.indexOf(c) !== -1;
+      cb.addEventListener('change', function () {
+        if (cb.checked) { if (chosen.length >= 2) { cb.checked = false; $('evStatus').textContent = 'Two categories max.'; return; } chosen.push(c); }
+        else chosen = chosen.filter(function (x) { return x !== c; });
+      });
+      l.appendChild(cb); l.appendChild(document.createTextNode(c)); cats.appendChild(l);
+    });
+    cw.appendChild(cats);
+    grid.appendChild(cw);
+    /* image */
+    var iw = el('div', 'full cimg');
+    var pv = el('div', 'pv', 'No image');
+    var imgVal = e.image || '';
+    var showPv = function () { pv.innerHTML = ''; if (imgVal) { var im = new Image(); im.alt = ''; im.src = keepImg(imgVal); im.style.width = '100%'; im.style.height = '100%'; im.style.objectFit = 'cover'; pv.appendChild(im); } else pv.textContent = 'No image'; };
+    showPv();
+    iw.appendChild(pv);
+    var up = el('label', 'file'); var upi = document.createElement('input'); upi.type = 'file'; upi.accept = 'image/*';
+    up.appendChild(upi); up.appendChild(el('span', 'btn btn-ghost btn-sm', 'Upload event image'));
+    upi.addEventListener('change', function () { var f = this.files[0]; if (!f) return; shrink(f, function (d) { if (d) { imgVal = d; showPv(); } }); this.value = ''; });
+    iw.appendChild(up);
+    var clr = el('button', 'btn btn-ghost btn-sm', 'Remove image'); clr.type = 'button'; clr.addEventListener('click', function () { imgVal = ''; showPv(); });
+    iw.appendChild(clr);
+    grid.appendChild(iw);
+    box.appendChild(grid);
+    var sync = function () {
+      wrapOf.price.hidden = fCost.value !== 'paid';
+      ['venue', 'address', 'city', 'region', 'country'].forEach(function (k) { wrapOf[k].hidden = fMode.value !== 'inperson'; });
+      wrapOf.community.hidden = wrapOf.joinCost.hidden = fWhere.value !== 'skool';
+    };
+    [fCost, fMode, fWhere].forEach(function (x) { x.addEventListener('change', sync); });
+    sync();
+    var err = el('p', 'err'); err.hidden = true; box.appendChild(err);
+    var row = el('div', 'row');
+    var save = el('button', 'btn btn-primary', 'Save event'); save.type = 'button';
+    var cancel = el('button', 'btn btn-ghost', 'Cancel'); cancel.type = 'button';
+    cancel.addEventListener('click', function () { box.hidden = true; evEditing = null; });
+    save.addEventListener('click', function () {
+      var v = function (x) { return String(x.value || '').trim(); };
+      var miss = [];
+      if (!v(fTitle)) miss.push('event name');
+      if (!fDate.value) miss.push('date');
+      if (!fStart.value) miss.push('start time');
+      if (!cleanUrl(v(fLink))) miss.push('a link for the button');
+      if (fMode.value === 'inperson' && !v(fCity)) miss.push('city');
+      if (fWhere.value === 'skool' && !v(fComm)) miss.push('community name');
+      if (miss.length) { err.textContent = 'Please add: ' + miss.join(', ') + '.'; err.hidden = false; return; }
+      var ne = {
+        id: e.id || ('ev-' + Date.now().toString(36)),
+        title: v(fTitle), host: v(fHost), hostBusiness: v(fBiz), desc: v(fDesc), image: keepImg(imgVal),
+        date: fDate.value, endDate: fLast.value && fLast.value > fDate.value ? fLast.value : '', start: fStart.value, end: fEnd.value, tz: fTz.value,
+        cost: fCost.value, price: fCost.value === 'paid' ? v(fPrice) : '',
+        mode: fMode.value, where: fWhere.value, link: cleanUrl(v(fLink)), categories: chosen.slice(0, 2)
+      };
+      if (ne.mode === 'inperson') { ne.venue = v(fVenue); ne.address = v(fAddr); ne.city = v(fCity); ne.region = v(fRegion); ne.country = v(fCountry); }
+      if (ne.where === 'skool') { ne.community = v(fComm); ne.joinCost = v(fJoin); }
+      ne.startUtc = zoned(ne.date, ne.start, ne.tz);
+      if (ne.end) { ne.endUtc = zoned(ne.date, ne.end, ne.tz); if (ne.endUtc <= ne.startUtc) ne.endUtc += 86400000; }
+      else ne.endUtc = ne.startUtc + 2 * 3600000;
+      /* several days: it stays up until the end of the last day */
+      if (ne.endDate) ne.endUtc = Math.max(ne.endUtc, zoned(ne.endDate, ne.end && ne.end > '00:00' ? ne.end : '23:59', ne.tz));
+      else delete ne.endDate;
+      var i = -1; events.forEach(function (x, k) { if (x.id === ne.id) i = k; });
+      if (e.fromForm) { ne.fromForm = true; ne.editedByHand = true; }
+      if (i === -1) events.push(ne); else events[i] = ne;
+      saveEvents(); renderEvents(); renderStats();
+      box.hidden = true; evEditing = null;
+      $('evStatus').textContent = 'Saved ' + ne.title + '. Download and upload directory.json to put it on the Directory.';
+    });
+    row.appendChild(save); row.appendChild(cancel);
+    box.appendChild(row);
+    box.scrollIntoView({ block: 'start' });
+  };
+  $('evAdd').addEventListener('click', function () { openEvEditor('new'); });
+
+  /* Sections you picked with the Move button in the Directory (saved in this browser), on top of the ones already in the file */
+  var allSections = function () {
+    var out = {}, base = current.sections || {}, lm = {};
+    try { lm = JSON.parse(localStorage.getItem('spSections') || '{}') || {}; } catch (e) { lm = {}; }
+    Object.keys(base).forEach(function (k) { out[k] = base[k]; });
+    Object.keys(lm).forEach(function (k) { if (lm[k] === null) delete out[k]; else out[k] = lm[k]; });
+    return out;
+  };
+  /* Your Where it shows ticks: the ones in the Directory file, plus any you changed here */
+  var allPlacements = function () {
+    var out = {};
+    Object.keys(current.placements || {}).forEach(function (k) { var v = chosenPlaces(current.placements, k); if (v.length) out[k] = v; });
+    Object.keys(saved.place || {}).forEach(function (k) { var v = chosenPlaces(saved.place, k); if (v.length) out[k] = v; else delete out[k]; });
+    return out;
+  };
+  var setPlace = function (key, list) { saved.place[key] = list; persist(); renderReview(); };
+  var placeRow = function (label, key, cats, formats, isComm) {
+    var row = el('div', 'place-row');
+    row.appendChild(el('div', 'lbl', label));
+    var mine = chosenPlaces(allPlacements(), key);
+    var auto = autoPlaces(cats, formats, isComm);
+    var on = mine.length ? mine : auto;
+    var seg = el('div', 'place-chips');
+    seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'Where it shows: ' + label);
+    PLACE_ORDER.forEach(function (p) {
+      var b = el('button', 'pchip', PLACE_SHORT[p]);
+      b.type = 'button';
+      b.title = PLACE_NAMES[p];
+      b.setAttribute('aria-pressed', on.indexOf(p) !== -1 ? 'true' : 'false');
+      b.addEventListener('click', function () {
+        var next = on.slice(), i = next.indexOf(p);
+        if (i === -1) next.push(p); else next.splice(i, 1);
+        next = PLACE_ORDER.filter(function (x) { return next.indexOf(x) !== -1; });
+        setPlace(key, next);
+      });
+      seg.appendChild(b);
+    });
+    row.appendChild(seg);
+    var note = el('div', 'sub2');
+    if (mine.length) {
+      note.appendChild(document.createTextNode('Your choice. '));
+      var back = el('button', 'linkbtn', 'Go back to automatic');
+      back.type = 'button';
+      back.addEventListener('click', function () { setPlace(key, []); });
+      note.appendChild(back);
+    } else note.textContent = auto.length ? 'Automatic, from her categories. Tap to choose yourself.' : 'Not showing in any section yet. Tap where it belongs.';
+    row.appendChild(note);
+    return row;
+  };
+  var placeBox = function (m) {
+    var box = document.createElement('details');
+    box.className = 'changes place-box';
+    var rows = [];
+    if (m.offer || m.offerName) rows.push(placeRow('Offer: ' + shortT(m.offerName || m.offer), placeKey(m.id, 'o', m.offerLink, m.offerName || m.offer), m.categories, m.formats, false));
+    (m.offers || []).filter(function (o) { return o && (o.title || o.desc); }).slice(0, 2).forEach(function (o) {
+      if (normUrl(o.link) && normUrl(o.link) === normUrl(m.offerLink)) return;
+      rows.push(placeRow('Offer: ' + shortT(o.title || o.desc), placeKey(m.id, 'o', o.link, o.title || o.desc), o.categories && o.categories.length ? o.categories : m.categories, o.formats || [], false));
+    });
+    var comms = [];
+    if (m.community && m.community.name) comms.push(m.community);
+    var seenPC = {};
+    if (comms[0]) seenPC[normUrl(comms[0].link) || String(comms[0].name).toLowerCase()] = true;
+    (m.recommends || []).concat(m.extraRecommends || []).forEach(function (r) { if (!r || !r.own || !r.name || !r.link) return; var k = normUrl(r.link) || String(r.name).toLowerCase(); if (seenPC[k]) return; seenPC[k] = true; comms.push(r); });
+    var mainCats = m.community ? ((m.community.categories && m.community.categories.length) ? m.community.categories : [m.community.category]).filter(Boolean) : [];
+    comms.forEach(function (c) {
+      var cats = c === m.community ? mainCats : (c.categories && c.categories.length ? c.categories : /promo/i.test(c.category || '') ? ['Promo & Networking'] : (m.community ? mainCats : (m.categories || []).slice(0, 2)));
+      rows.push(placeRow('Community: ' + c.name, placeKey(m.id, 'c', c.link, c.name), cats, [], true));
+    });
+    if (!rows.length) return null;
+    var picked = rows.filter(function (r) { return /Your choice/.test(r.textContent); }).length;
+    box.appendChild(el('summary', '', '\uD83D\uDCCD Where it shows' + (picked ? ' (' + picked + ' set by you)' : '')));
+    rows.forEach(function (r) { box.appendChild(r); });
+    return box;
+  };
+  var buildOutput = function () {
+    var members = allMembers().filter(function (m) { return statusOf(m.id) === 'live' && !(liveMembers[m.id] && liveMembers[m.id].status === 'removed'); }).map(function (m) {
+      var o = {};
+      /* keep any hand-added bonus recommendations from the live Directory */
+      if (!m.extraRecommends) current.members.forEach(function (c) { if (c.id === m.id && c.extraRecommends) m.extraRecommends = c.extraRecommends; });
+      if (m.extraRecommends) { m = Object.assign({}, m); m.extraRecommends = cleanExtras(m); if (!m.extraRecommends.length) delete m.extraRecommends; }
+      ['id', 'name', 'business', 'about', 'offerName', 'photo', 'extraRecommends', 'social', 'website', 'socials', 'categories', 'formats', 'offer', 'who', 'price', 'offerLink', 'offerImage', 'keywords', 'offers', 'community', 'recommends', 'mainSpots', 'offerReferral', 'offerInside']
+        .forEach(function (k) { if (m[k] != null) o[k] = m[k]; });
+      var lk = m._fromCurrent ? (m.locked || []) : lockedKeys(m.id, m._date);
+      if (lk.length) o.locked = lk;
+      if (liveMembers[m.id] && liveMembers[m.id].status === 'paused') o.paused = true;
+      return o;
+    });
+    var sp = spotlight && spotlight.vip && vipOf(spotlight.vip) ? { vip: spotlight.vip, note: spotlight.note || '' } : null;
+    return { version: 1, updated: new Date().toISOString(), featured: featured, spotlight: sp, vips: vips, spotlightHistory: spotHistoryOut(), events: events, insides: cleanInsides(), levels: cleanLevels(), referrals: cleanRefs(), collabs: collabs.filter(function (c) { return !c.until || c.until >= todayKey(); }), sections: allSections(), placements: allPlacements(), members: members };
+  };
+  var renderStats = function () {
+    var out = buildOutput();
+    var list = allMembers();
+    var stats = [
+      [out.members.length, 'Live listings'],
+      [list.filter(function (m) { return statusOf(m.id) === 'pending'; }).length, 'Pending'],
+      [out.featured.length, 'Featured'],
+      [out.vips.length, 'VIPs'],
+      [out.events.filter(function (e) { return (e.endUtc || e.startUtc) > Date.now(); }).length, 'Upcoming events'],
+      [out.members.filter(function (m) { return m.community; }).length, 'Communities'],
+      [out.members.reduce(function (n, m) { return n + (m.recommends || []).filter(function (r) { return r && !r.own; }).length; }, 0), 'Recommended']
+    ];
+    var w = $('stats');
+    w.innerHTML = '';
+    stats.forEach(function (s) { var d = el('div', 'stat'); d.appendChild(el('b', '', String(s[0]))); d.appendChild(el('span', '', s[1])); w.appendChild(d); });
+  };
+  var finished = function (msg) {
+    saved.featuredDraft = null; saved.spotlightDraft = null; saved.vipDraft = null; saved.eventsDraft = null; saved.collabsDraft = null; saved.insidesDraft = null; saved.cImg = {}; saved.rImg = {}; saved.pImg = {}; saved.oImg = {}; persist();
+    $('dlStatus').textContent = msg;
+  };
+  $('downloadBtn').addEventListener('click', function () {
+    var json = JSON.stringify(buildOutput(), null, 2);
+    var blob = new Blob([json], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = 'directory.json';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+    finished('Downloaded. Now upload it to GitHub.');
+  });
+  $('copyBtn').addEventListener('click', function () {
+    var json = JSON.stringify(buildOutput(), null, 2);
+    var ok = function () { finished('Copied. In GitHub, open directory.json, click the pencil, paste over everything, and commit.'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(json).then(ok, function () { $('dlStatus').textContent = 'Copy didn’t work here. Use Download instead.'; });
+    else $('dlStatus').textContent = 'Copy isn’t available here. Use Download instead.';
+  });
+
+  /* ---------- Loading ---------- */
+  var useCurrent = function (json, source) {
+    current = { featured: Array.isArray(json.featured) ? json.featured : [], members: Array.isArray(json.members) ? json.members : [], placements: json.placements && typeof json.placements === 'object' ? json.placements : {}, sections: json.sections && typeof json.sections === 'object' ? json.sections : {}, updated: json.updated || '' };
+    /* If the Directory file has the same woman twice, keep one: the copy with your hand edits */
+    (function () {
+      var by = {}, order = [];
+      current.members.forEach(function (m) {
+        var k = nameKey(m.name) || m.id;
+        if (!by[k]) { by[k] = m; order.push(k); return; }
+        if (((m.locked || []).length) > ((by[k].locked || []).length)) by[k] = m;
+      });
+      current.members = order.map(function (k) { return by[k]; });
+      var seenF = {};
+      current.featured = current.featured.filter(function (f) { var k = normUrl(f.link) || String(f.name || '').toLowerCase(); if (seenF[k]) return false; seenF[k] = true; return true; });
+    })();
+    if (saved.featuredDraft) {
+      featured = saved.featuredDraft;
+      $('loadStatus').className = 'note warn';
+      $('loadStatus').textContent = 'Loaded ' + source + ': ' + current.members.length + ' live listings. You have featured changes from last time that aren’t uploaded yet, so I kept those.';
+    } else {
+      featured = current.featured.slice();
+      $('loadStatus').className = 'note ok';
+      $('loadStatus').textContent = 'Loaded ' + source + ': ' + current.members.length + ' live listings and ' + featured.length + ' featured communities.';
+    }
+    /* A spotlight you picked but haven't uploaded wins, unless the Directory file is newer */
+    var dr = saved.vipDraft, fileTime = Date.parse(json.updated || '') || 0;
+    if (dr && dr.savedAt && fileTime > dr.savedAt) { dr = null; saved.vipDraft = null; persist(); }
+    spotHistory = Array.isArray(json.spotlightHistory) && json.spotlightHistory.length ? json.spotlightHistory.slice() : SPOT_SEED.slice();
+    if (dr) { vips = dr.vips || []; spotlight = dr.spotlight || null; }
+    else {
+      vips = Array.isArray(json.vips) ? JSON.parse(JSON.stringify(json.vips)) : [];
+      spotlight = json.spotlight && json.spotlight.vip ? { vip: json.spotlight.vip, note: json.spotlight.note || '' } : null;
+      /* older file: a member's community was featured. Carry her over as a VIP card. */
+      if (json.spotlight && json.spotlight.id && !json.spotlight.vip) {
+        var lm = null;
+        current.members.forEach(function (m) { if (m.id === json.spotlight.id) lm = m; });
+        if (lm) {
+          var lv = vips.filter(function (x) { return nameKey(x.name) === nameKey(lm.name); })[0];
+          if (!lv) { lv = vipFromMember(lm, json.spotlight); vips.push(lv); }
+          spotlight = { vip: lv.id, note: json.spotlight.note || '' };
+        }
+      }
+    }
+    var ed = saved.eventsDraft;
+    if (ed && ed.savedAt && fileTime > ed.savedAt) { ed = null; saved.eventsDraft = null; persist(); }
+    events = ed ? (ed.events || []) : (Array.isArray(json.events) ? JSON.parse(JSON.stringify(json.events)) : []);
+    renderEvents();
+    var kd = saved.collabsDraft;
+    if (kd && kd.savedAt && fileTime > kd.savedAt) { kd = null; saved.collabsDraft = null; persist(); }
+    collabs = kd ? (kd.collabs || []) : (Array.isArray(json.collabs) ? JSON.parse(JSON.stringify(json.collabs)) : []);
+    renderCollabs();
+    var idr = saved.insidesDraft;
+    if (idr && idr.savedAt && fileTime > idr.savedAt) { idr = null; saved.insidesDraft = null; persist(); }
+    insides = idr ? (idr.insides || {}) : (json.insides && typeof json.insides === 'object' ? JSON.parse(JSON.stringify(json.insides)) : {});
+    levelsBy = idr && idr.levels ? idr.levels : (json.levels && typeof json.levels === 'object' && !Array.isArray(json.levels) ? JSON.parse(JSON.stringify(json.levels)) : {});
+    refsBy = idr && idr.refs ? idr.refs : (json.referrals && typeof json.referrals === 'object' && !Array.isArray(json.referrals) ? JSON.parse(JSON.stringify(json.referrals)) : {});
+    renderInsides();
+    renderFeatured(); renderStats(); renderSpotPicker();
+    linkByName();
+    if (current.members.length) { $('reviewPanel').hidden = false; renderReview(); }
+  };
+  $('jsonFile').addEventListener('change', function () {
+    var f = this.files[0]; if (!f) return;
+    var r = new FileReader();
+    r.onload = function () {
+      try { useCurrent(JSON.parse(r.result), f.name); }
+      catch (e) { $('loadStatus').className = 'note warn'; $('loadStatus').textContent = 'That file isn’t a Directory file. Choose directory.json.'; }
+    };
+    r.readAsText(f);
+    this.value = '';
+  });
+  $('csvFile').addEventListener('change', function () {
+    var f = this.files[0]; if (!f) return;
+    var r = new FileReader();
+    r.onload = function () { handleCSV(String(r.result)); };
+    r.readAsText(f);
+    this.value = '';
+  });
+  var evCsvHandler = function () {
+    var f = this.files[0]; if (!f) return;
+    var r = new FileReader();
+    r.onload = function () {
+      var rows = parseCSV(String(r.result));
+      if (rows.length && rows[0].some(function (h) { return /^\s*collab headline\s*$/i.test(h); })) { handleCollabsCSV(rows); return; }
+      if (!rows.length || !rows[0].some(function (h) { return /^\s*event title\s*$/i.test(h); })) { $('evStatus').textContent = 'That doesn\u2019t look like your Events tab. In your responses Sheet, open the Events tab, then File, Download, CSV.'; return; }
+      handleEventsCSV(rows);
+    };
+    r.readAsText(f);
+    this.value = '';
+  };
+  $('evCsv').addEventListener('change', evCsvHandler);
+  $('koCsv').addEventListener('change', function () {
+    var f = this.files[0]; if (!f) return;
+    var r = new FileReader();
+    r.onload = function () {
+      var rows = parseCSV(String(r.result));
+      if (!rows.length || !rows[0].some(function (h) { return /^\s*collab headline\s*$/i.test(h); })) { $('koStatus').textContent = 'That doesn\u2019t look like your Collabs tab. In your responses Sheet, open the Collabs tab, then File, Download, CSV.'; return; }
+      handleCollabsCSV(rows);
+    };
+    r.readAsText(f);
+    this.value = '';
+  });
+  $('evCsvTop').addEventListener('change', evCsvHandler);
+  $('freshBtn').addEventListener('click', function () { $('freshConfirm').hidden = false; });
+  $('freshNo').addEventListener('click', function () { $('freshConfirm').hidden = true; });
+  $('freshYes').addEventListener('click', function () {
+    saved = { status: {}, featuredDraft: null, spotlightDraft: null, lockEdits: {}, cImg: {}, rImg: {}, pImg: {}, oImg: {}, place: {} }; persist();
+    current = { featured: [], members: [], placements: {} }; featured = []; csvMembers = []; spotlight = null; vips = []; events = []; saved.vipDraft = null; saved.eventsDraft = null; collabs = []; saved.collabsDraft = null; persist(); renderSpotPicker(); renderEvents(); renderCollabs();
+    $('freshConfirm').hidden = true;
+    $('csvReport').innerHTML = '';
+    $('reviewPanel').hidden = true;
+    $('loadStatus').className = 'note';
+    $('loadStatus').textContent = 'Starting fresh. Add your featured communities and bring in your form CSV.';
+    renderFeatured(); renderStats();
+  });
+
+  /* ---------- Live changes ----------
+     With your private key saved in this browser, approvals, removals and pauses go live on the
+     Directory right away through your Google Script. No upload needed for those. */
+  var liveState = {};   /* 'event|id' or 'collab|id' -> live, hidden or declined */
+  var liveMembers = {}; /* member id -> { status, name } */
+  var declineConfirm = '', mbConfirm = '';
+  var adminKey = function () { try { return localStorage.getItem('spStatsKey') || ''; } catch (e) { return ''; } };
+  var livePost = function (op, extra) {
+    var key = adminKey();
+    if (!key) return Promise.resolve({ ok: false, error: 'nokey' });
+    var body = { kind: 'admin', key: key, op: op };
+    Object.keys(extra || {}).forEach(function (k) { body[k] = extra[k]; });
+    return fetch(STATS_URL, { method: 'POST', body: JSON.stringify(body) })
+      .then(function (r) { return r.text(); })
+      .then(function (t) { try { return JSON.parse(t); } catch (e) { return { ok: false, error: 'reply' }; } })
+      .catch(function () { return { ok: false, error: 'offline' }; });
+  };
+  var liveMsg = function (res) {
+    var e = res && res.error;
+    if (e === 'nokey') return 'To make it live right away, save your private key in Members or Directory stats. For now, download directory.json and upload it.';
+    if (e === 'key') return 'Your saved key doesn’t match the ADMIN_KEY in your Google Script, so it didn’t go live. Check the key in Members.';
+    if (e === 'name_required' || e === 'bad_request') return 'Your Google Script is still the old version. In Apps Script: Deploy, Manage deployments, the pencil, Version: New version, Deploy. Then try again.';
+    return 'I couldn’t reach your Google Script, so it didn’t go live yet. Try again in a minute, or download directory.json and upload it.';
+  };
+  var liveSync = function () {
+    if (!adminKey()) { renderMembers(); return; }
+    livePost('sync').then(function (res) {
+      if (!res.ok) { $('mbStatus').textContent = liveMsg(res); renderMembers(); return; }
+      liveState = {}; liveMembers = {};
+      (res.live || []).forEach(function (r) {
+        if (r.kind === 'member') liveMembers[r.id] = { status: r.status, name: r.name, updated: r.updated };
+        else liveState[r.kind + '|' + r.id] = r.status;
+      });
+      if (res.events && res.events.length > 1) handleEventsCSV(res.events, true);
+      if (res.collabs && res.collabs.length > 1) handleCollabsCSV(res.collabs, true);
+      sheetRows = Array.isArray(res.listings) ? res.listings : null;
+      renderSheetNew();
+      $('mbStatus').textContent = '';
+      renderMembers(); renderNav();
+    });
+  };
+  /* New or updated listings in your Sheet since your last directory.json */
+  var sheetRows = null, sheetIn = false;
+  var sheetNewCount = function () {
+    if (!sheetRows || sheetRows.length < 2 || sheetIn) return 0;
+    var H = sheetRows[0].map(function (h) { return String(h).trim().toLowerCase(); });
+    var ti = H.indexOf('timestamp'), fi = H.indexOf('form state (leave as is)');
+    var since = Date.parse(current.updated || '') || 0, n = 0;
+    sheetRows.slice(1).forEach(function (r) {
+      if (fi !== -1 && /"placeholder":\s*true/.test(String(r[fi] || ''))) return;
+      var t = Date.parse(String(r[ti] || '')); if (isFinite(t) && t > since) n++;
+    });
+    return n;
+  };
+  var renderSheetNew = function () {
+    var host = $('sheetNew'); if (!host) return;
+    host.innerHTML = '';
+    if (!sheetRows) return;
+    var n = sheetNewCount();
+    if (sheetIn) { host.appendChild(el('div', 'note ok', 'Brought in from your Sheet. Go to Review and approve.')); return; }
+    var box = el('div', 'note' + (n ? ' warn' : ' ok'), n ? n + ' new or updated listing' + (n === 1 ? '' : 's') + ' in your Sheet since your last upload.' : 'Nothing new in your Sheet since your last upload.');
+    host.appendChild(box);
+    var b = el('button', 'btn btn-primary', n ? 'Bring them in' : 'Bring in everything anyway'); b.type = 'button';
+    b.addEventListener('click', function () { handleRows(sheetRows); sheetIn = true; renderSheetNew(); renderNav(); goSec('review'); });
+    var row = el('div', 'row'); row.appendChild(b); host.appendChild(row);
+  };
+  var vipNames = function () { var o = {}; (vips || []).forEach(function (v) { o[nameKey(v.name)] = true; }); return o; };
+  var renderMembers = function () {
+    var list = $('mbList'); if (!list) return;
+    $('mbKeyRow').hidden = !!adminKey();
+    list.innerHTML = '';
+    if (!adminKey()) { list.appendChild(el('p', 'sub', 'Save your private key above first. It’s the ADMIN_KEY in your Google Script, the same one you use for Directory stats.')); return; }
+    var q = nameKey($('mbFind').value), vn = vipNames();
+    var ms = allMembers().filter(function (m) { return statusOf(m.id) === 'live' && m.name && (!q || nameKey(m.name + ' ' + (m.business || '')).indexOf(q) !== -1); });
+    var stOf = function (m) { return (liveMembers[m.id] && liveMembers[m.id].status) || 'live'; };
+    ms = ms.filter(function (m) { return stOf(m) !== 'removed'; });
+    ms.sort(function (a, b) { var pa = stOf(a) === 'paused' ? 0 : 1, pb = stOf(b) === 'paused' ? 0 : 1; return pa - pb || String(a.name).localeCompare(String(b.name)); });
+    if (!ms.length) { list.appendChild(el('p', 'sub', q ? 'Nobody by that name.' : 'No members yet.')); return; }
+    ms.forEach(function (m) {
+      var st = stOf(m), paused = st === 'paused';
+      var it = el('div', 'item' + (paused ? ' past' : ''));
+      var top = el('div', 'item-top');
+      top.appendChild(thumb(m.photo, m.name));
+      var t = el('div', 'grow');
+      t.appendChild(el('div', 'nm', m.name));
+      var since = paused && liveMembers[m.id].updated ? ' since ' + new Date(liveMembers[m.id].updated).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '';
+      t.appendChild(el('div', 'sub', [vn[nameKey(m.name)] ? 'VIP' : 'Premium', m.business || '', paused ? 'Paused' + since + ', hidden on the Directory' : 'Live'].filter(Boolean).join(' · ')));
+      top.appendChild(t);
+      it.appendChild(top);
+      var row = el('div', 'row'); row.style.marginTop = '0';
+      var act = function (op, label, done) {
+        $('mbStatus').textContent = label;
+        livePost(op, { id: m.id, name: m.name }).then(function (res) {
+          if (res.ok) { liveMembers[m.id] = { status: res.status, name: m.name, updated: new Date().toISOString() }; $('mbStatus').textContent = done; }
+          else $('mbStatus').textContent = liveMsg(res);
+          renderMembers(); renderNav();
+        });
+      };
+      var pb = el('button', 'btn btn-sm ' + (paused ? 'btn-primary' : 'btn-ghost'), paused ? 'Bring back' : 'Pause'); pb.type = 'button';
+      pb.addEventListener('click', function () {
+        if (paused) act('unpause', 'Bringing ' + m.name + ' back...', m.name + ' is back on the Directory.');
+        else act('pause', 'Pausing ' + m.name + '...', m.name + ' is paused. She’s off the Directory now. Tap Bring back anytime.');
+      });
+      row.appendChild(pb);
+      var rb = el('button', 'btn btn-ghost btn-sm', mbConfirm === m.id ? 'Tap again to remove for good' : 'Remove for good'); rb.type = 'button';
+      rb.addEventListener('click', function () {
+        if (mbConfirm !== m.id) { mbConfirm = m.id; renderMembers(); return; }
+        mbConfirm = '';
+        setStatus(m.id, 'hidden');
+        vips = vips.filter(function (v) { return nameKey(v.name) !== nameKey(m.name); });
+        if (spotlight && !vipOf(spotlight.vip)) spotlight = null;
+        saveSpot();
+        act('remove', 'Removing ' + m.name + '...', m.name + ' is off the Directory. Download directory.json next time and she’s out of the file too.');
+      });
+      row.appendChild(rb);
+      it.appendChild(row);
+      list.appendChild(it);
+    });
+  };
+  $('mbFind').addEventListener('input', renderMembers);
+  $('mbKeySave').addEventListener('click', function () {
+    var k = $('mbKey').value.trim(); if (!k) return;
+    try { localStorage.setItem('spStatsKey', k); } catch (e) { /* fine */ }
+    $('stKey').value = k; $('mbKey').value = '';
+    $('mbStatus').textContent = 'Saved. Checking your Google Script...';
+    liveSync();
+  });
+
+  /* ---------- Left menu: one section at a time ---------- */
+  var SECS = [
+    { h: 'Every week' },
+    { id: 'import', n: 1, label: 'Bring in submissions' },
+    { id: 'review', n: 2, label: 'Review and approve' },
+    { id: 'events', n: 3, label: 'Events' },
+    { id: 'vip', n: 4, label: 'VIP Spotlight' },
+    { id: 'download', n: 5, label: 'Download and upload' },
+    { h: 'Anytime' },
+    { id: 'picks', label: 'Promo communities and tools' },
+    { id: 'collabs', label: 'Collab Board' },
+    { id: 'members', label: 'Members' },
+    { id: 'insides', label: 'What\u2019s inside, levels, referrals' },
+    { id: 'stats', label: 'Directory stats' },
+    { id: 'current', label: 'Your current Directory' }
+  ];
+  /* ---------- Directory stats ---------- */
+  try { localStorage.setItem('spNoTrack', '1'); } catch (e) { /* fine */ }
+  var STATS_URL = 'https://script.google.com/macros/s/AKfycbycxguYXDx0CMH59VFBONGluY7yDboFzXaQe4po_ZKmj4XCaLtR4C-ERZMXT3pg5ACk/exec';
+  var stData = null;
+  try { $('stKey').value = localStorage.getItem('spStatsKey') || ''; } catch (e) { /* fine */ }
+  var renderStats = function () {
+    var box = $('stTable'); box.innerHTML = '';
+    if (!stData) return;
+    var rng = $('stRange').value, K = ['profile', 'offer', 'community', 'rec', 'featured', 'refvisit', 'refjoin'];
+    var short = { profile: 'Profile', offer: 'Offers', community: 'Community', rec: 'Recommended', featured: 'Featured page', refvisit: 'Link visits', refjoin: 'Join clicks' };
+    var t = document.createElement('table'); t.className = 'st-table';
+    var hr = document.createElement('tr');
+    ['Member'].concat(K.map(function (k) { return short[k]; })).concat(['Referrals']).forEach(function (h) { hr.appendChild(el('th', '', h)); });
+    t.appendChild(hr);
+    stData.members.forEach(function (m) {
+      var tr = document.createElement('tr'), src = m[rng] || {};
+      tr.appendChild(el('td', 'nm', m.name));
+      K.forEach(function (k) { tr.appendChild(el('td', src[k] ? '' : 'zero', String(src[k] || 0))); });
+      var r = m.referrals;
+      tr.appendChild(el('td', r ? '' : 'zero', r ? r.joined + ' joined, ' + r.premium + ' Premium, ' + r.vip + ' VIP' + (r.estimate ? ' (' + r.estimate + ')' : '') : '-'));
+      t.appendChild(tr);
+    });
+    box.appendChild(t);
+  };
+  $('stRange').addEventListener('change', renderStats);
+  $('stLoad').addEventListener('click', function () {
+    var key = $('stKey').value.trim();
+    try { localStorage.setItem('spStatsKey', key); } catch (e) { /* fine */ }
+    liveSync();
+    $('stStatus').textContent = 'Loading...';
+    fetch(STATS_URL + '?action=allstats&key=' + encodeURIComponent(key))
+      .then(function (r) { return r.text(); })
+      .then(function (txt) {
+        var res = null; try { res = JSON.parse(txt); } catch (e) { res = null; }
+        if (!res) { $('stStatus').textContent = 'Your Google Script needs one more permission. In Apps Script, pick the function directory_ in the menu at the top, click Run, and allow access. Then try again.'; return; }
+        if (res.error === 'key') { $('stStatus').textContent = 'That key doesn\u2019t match the ADMIN_KEY in your Google Script.'; return; }
+        if (!res.ok) { $('stStatus').textContent = 'Your Google Script said: ' + (res.error || 'something went wrong') + '.'; return; }
+        if (!Array.isArray(res.members)) { $('stStatus').textContent = 'Your Google Script is still running the old version. In Apps Script: Deploy, Manage deployments, the pencil, Version: New version, Deploy.'; return; }
+        stData = res; $('stStatus').textContent = (res.clicks || 0) + ' clicks recorded so far.'; renderStats();
+      })
+      .catch(function () { $('stStatus').textContent = 'Couldn\u2019t get a reply from your Google Script. Usually it needs one more permission: in Apps Script, pick directory_ in the function menu at the top, click Run and allow access. Then try again.'; });
+  });
+  var STEP_IDS = SECS.filter(function (x) { return x.n; }).map(function (x) { return x.id; });
+  var labelOf = function (id) { return SECS.filter(function (x) { return x.id === id; })[0].label; };
+  var secNow = 'import';
+  try { var ls = localStorage.getItem('spUpdaterSec'); if (ls && SECS.some(function (x) { return x.id === ls; })) secNow = ls; } catch (e) { /* fine */ }
+  /* a link from your email, like updater.html#events, opens that section */
+  (function () { var hs = (location.hash || '').replace('#', ''); if (hs && SECS.some(function (x) { return x.id === hs; })) secNow = hs; })();
+  var secBadge = function (id) {
+    try {
+      if (id === 'review') { var nn = 0; allMembers().forEach(function (m) { var c = changesFor(m); if (c === 'new' || (c && c.length)) nn++; }); return nn ? nn + ' to check' : ''; }
+      if (id === 'import') { var sn = sheetNewCount(); return sn ? sn + ' new' : ''; }
+      if (id === 'events') return waitingEvents.length ? waitingEvents.length + ' waiting' : '';
+      if (id === 'collabs') return waitingCollabs.length ? waitingCollabs.length + ' waiting' : '';
+      if (id === 'members') { var np = 0; Object.keys(liveMembers).forEach(function (k) { if (liveMembers[k].status === 'paused') np++; }); return np ? np + ' paused' : ''; }
+    } catch (e) { /* fine */ }
+    return '';
+  };
+  var renderNav = function () {
+    var nav = $('snav'); nav.innerHTML = '';
+    nav.appendChild(el('div', 'snav-brand', 'Directory Updater'));
+    SECS.forEach(function (x) {
+      if (x.h) { nav.appendChild(el('div', 'snav-h', x.h)); return; }
+      var b = el('button', 'snav-item'); b.type = 'button';
+      b.setAttribute('aria-current', x.id === secNow ? 'true' : 'false');
+      if (x.n) b.appendChild(el('span', 'n', String(x.n)));
+      b.appendChild(el('span', 'lbl', x.label));
+      var bd = secBadge(x.id); if (bd) b.appendChild(el('span', 'badge', bd));
+      b.addEventListener('click', function () { goSec(x.id); });
+      nav.appendChild(b);
+    });
+  };
+  var showSec = function () {
+    var reviewReady = !$('reviewPanel').hidden;
+    document.querySelectorAll('section.panel[data-sec]').forEach(function (sec) {
+      var on = sec.getAttribute('data-sec') === secNow;
+      if (sec.id === 'reviewEmpty') on = on && !reviewReady;
+      sec.classList.toggle('off', !on);
+    });
+    $('heroTop').style.display = secNow === 'import' ? '' : 'none';
+  };
+  var goSec = function (id) {
+    secNow = id;
+    try { localStorage.setItem('spUpdaterSec', id); } catch (e) { /* fine */ }
+    renderNav(); showSec();
+    window.scrollTo(0, 0);
+    if (window.innerWidth < 980) { var cur = $('snav').querySelector('[aria-current="true"]'); if (cur) $('snav').scrollLeft = cur.offsetLeft - 16; }
+  };
+  /* When Review gets listings, swap the "nothing yet" note for the real list */
+  if (window.MutationObserver) new MutationObserver(function () { showSec(); renderNav(); }).observe($('reviewPanel'), { attributes: true, attributeFilter: ['hidden'] });
+  /* Back and Next under each step */
+  STEP_IDS.forEach(function (id, i) {
+    document.querySelectorAll('section.panel[data-sec="' + id + '"]').forEach(function (sec) {
+      var bar = el('div', 'step-nav');
+      if (i > 0) { var bk = el('button', 'btn btn-ghost', '← ' + labelOf(STEP_IDS[i - 1])); bk.type = 'button'; bk.addEventListener('click', function () { goSec(STEP_IDS[i - 1]); }); bar.appendChild(bk); }
+      if (i < STEP_IDS.length - 1) { var nx = el('button', 'btn btn-primary next', 'Next: ' + labelOf(STEP_IDS[i + 1]) + ' →'); nx.type = 'button'; nx.addEventListener('click', function () { goSec(STEP_IDS[i + 1]); }); bar.appendChild(nx); }
+      sec.appendChild(bar);
+    });
+  });
+  /* keep the badges fresh as you work */
+  document.addEventListener('click', function (e) { if (!e.target.closest || !e.target.closest('#snav')) setTimeout(renderNav, 0); });
+  document.addEventListener('change', function () { setTimeout(renderNav, 400); });
+  renderNav(); showSec();
+
+  renderFeatured(); renderStats();
+  fetch('directory.json?v=' + Date.now(), { cache: 'no-store' })
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function (json) { useCurrent(json, 'your current Directory'); liveSync(); })
+    .catch(function () {
+      liveSync();
+      if (saved.featuredDraft) { featured = saved.featuredDraft; renderFeatured(); renderStats(); }
+      if (saved.vipDraft) { vips = saved.vipDraft.vips || []; spotlight = saved.vipDraft.spotlight || null; }
+      if (saved.eventsDraft) events = saved.eventsDraft.events || [];
+      if (saved.collabsDraft) collabs = saved.collabsDraft.collabs || [];
+      if (saved.insidesDraft) { insides = saved.insidesDraft.insides || {}; levelsBy = saved.insidesDraft.levels || levelsBy; refsBy = saved.insidesDraft.refs || refsBy; }
+      renderSpotPicker(); renderEvents(); renderCollabs(); renderInsides();
+      $('loadStatus').className = 'note warn';
+      $('loadStatus').textContent = 'I couldn’t load your current Directory automatically. Choose your directory.json file, or start fresh if this is your first time.';
+    });
+})();
+</script>
+</body>
+</html>
