@@ -1724,7 +1724,8 @@
           }).join("") + "</div>" : cf === "social" ? '<p class="hint">A social media post. Copy it and share it wherever you like.</p>' : '<p class="hint">' + (promoGroups().length ? "None of your promo groups take promos on " + DAYS[d] + "." : "Add your promo groups in") +  ' <a href="#groups" style="color:var(--gold)">Groups &amp; offers</a>' + (promoGroups().length ? " to change their days." : ".") + "</p>") +
           (today.length && off ? '<p class="hint">' + off + (off === 1 ? " group doesn\u2019t" : " groups don\u2019t") + " take promos on " + DAYS[d] + '. <a href="#groups" style="color:var(--gold)">Change days</a></p>' : "") +
         "</div>" +
-        '<div class="panel"><div class="row"><label for="moveDay" class="label" style="margin:0">Move to</label><select id="moveDay" style="width:auto">' + dayOptions(d) + "</select></div>" +
+        '<div class="panel"><div class="row"><label for="moveDay" class="label" style="margin:0">Move to day</label><select id="moveDay" style="width:auto">' + dayOptions(d) + "</select></div>" +
+          '<div class="row" style="margin-top:10px"><label for="moveFor" class="label" style="margin:0">Move to</label><select id="moveFor" style="width:auto;max-width:100%">' + forOptions(cf) + "</select></div>" +
           '<div class="row"><button class="btn small danger" type="button" data-act="delete">Delete this post</button></div></div>' +
       "</div></div>";
     grow($("sTitle"), true);
@@ -1890,6 +1891,7 @@
   });
   $("dayBody").addEventListener("change", function (e) {
     if (e.target.id === "postSel") { curPost[curDay] = e.target.value; renderDay(curDay); return; }
+    if (e.target.id === "moveFor") { var mf = curP(); mf.for = e.target.value; save(); if (!visible(mf)) { delete curPost[curDay]; toast("Moved to " + showLabel(mf.for) + ". Switch Showing to see it."); } else toast("Moved to " + forLabel(mf.for)); renderDay(curDay); return; }
     if (e.target.id === "pFor") { var pf = curP(); pf.for = e.target.value; save(); if (!visible(pf)) { delete curPost[curDay]; toast("Moved to " + showLabel(pf.for) + ". Switch Showing to see it."); } else toast("Set to " + forLabel(pf.for)); renderDay(curDay); return; }
     if (e.target.id !== "moveDay") return;
     var p = curP(); p.day = +e.target.value; save(); toast("Moved to " + DAYS[p.day]); renderDay(curDay);
