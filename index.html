@@ -516,6 +516,23 @@
   .btn:has(.ic) { display: inline-flex; align-items: center; }
   .gnote { font-size: 15px; color: #6b4d18; }
   .gdl, .label { font-size: 13.5px; }
+
+  /* Day page: title with Showing and Post beside it, image on the right */
+  .dayhead { display: flex; align-items: center; justify-content: space-between; gap: 14px 24px; flex-wrap: wrap; margin-bottom: 18px; }
+  .dayhead h1 { margin: 0; }
+  .dayctl { display: flex; align-items: center; gap: 12px 18px; flex-wrap: wrap; flex: 1 1 520px; justify-content: flex-end; }
+  .dayctl .showbar, .dayctl .pbar { margin: 0; display: flex; align-items: center; gap: 10px; }
+  .dayctl .pbar select { max-width: 380px; }
+  .imgpanel { padding: 14px; }
+  .imgpanel .simg { margin: 0; border-radius: 12px; overflow: hidden; }
+  .imgpanel .simg img { display: block; width: 100%; height: auto; }
+  .imgpanel .sthumbs { margin-top: 10px; }
+  .imgpanel .noimg { margin: 0; }
+  .thispost .tpgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .thispost label { display: flex; flex-direction: column; gap: 6px; font-weight: 600; color: #3a1532; font-size: 15px; }
+  .thispost select { width: 100%; }
+  @media (max-width: 760px) { .dayctl { justify-content: flex-start; } .thispost .tpgrid { grid-template-columns: 1fr; } }
+  .imgpanel .simg { aspect-ratio: auto; background: none; }
 </style>
 </head>
 <body>
@@ -605,8 +622,7 @@
   <!-- DAY -->
   <section id="vDay" hidden>
     <a class="back" href="#week">&larr; Back to the week</a>
-    <h1 id="dayTitle">Monday</h1>
-    <div class="showbar" data-showbar></div>
+    <div class="dayhead"><h1 id="dayTitle">Monday</h1><div class="dayctl"><div class="showbar" data-showbar></div><div id="postSlot"></div></div></div>
     <div id="dayBody"></div>
   </section>
 
@@ -1826,6 +1842,7 @@
     renderShow();
     var ps = shownFor(d), hiddenN = postsFor(d).length - ps.length;
     if (!ps.length) {
+      $("postSlot").innerHTML = "";
       $("dayBody").innerHTML = '<div class="empty-day"><p>' + (hiddenN ? "You have " + hiddenN + (hiddenN === 1 ? " post" : " posts") + " on " + DAYS[d] + ", but Showing is set to " + esc(showLabel(showing())) + '.</p><div class="row" style="justify-content:center;margin-bottom:14px"><button class="btn primary" type="button" data-act="show-all">Show all posts</button></div><p>' : "") + (showing() === "all" ? "No posts for " + DAYS[d] + " yet." : "No " + (showing() === "promo" ? "promo posts" : showing() === "social" ? "social media posts" : esc(showLabel(showing())) + " posts") + " for " + DAYS[d] + " yet.") + '</p><div class="row" style="justify-content:center"><a class="btn primary" href="#build">&#127908; Build a post</a><button class="btn" type="button" data-act="paste-here">&#10133; Paste a post</button></div></div>' +
         '<div class="panel" id="dayAdd" hidden style="margin-top:14px"><div class="field"><label for="dayAddText">Paste your post</label><textarea id="dayAddText" placeholder="The first line becomes the title."></textarea></div><div class="row"><select id="dayAddFor" aria-label="Who it\u2019s for">' + forOptions(newFor()) + '</select><button class="btn primary" type="button" data-act="add-here">Add to ' + DAYS[d] + '</button></div></div>';
       return;
@@ -1833,12 +1850,13 @@
     var cur = ps.find(function (p) { return p.id === curPost[d]; }) || ps[0]; curPost[d] = cur.id;
     var cf = pFor(cur), today = targetsFor(cur, d), off = promoish(cf) ? promoGroups().length - today.length : 0;
     var done = today.filter(function (g) { return cur.posted[g.id]; }).length;
-    $("dayBody").innerHTML =
-      '<div class="pbar"><label class="label" for="postSel">Post</label><select id="postSel">' + ps.map(function (p, i) {
+    $("postSlot").innerHTML = '<div class="pbar"><label class="label" for="postSel">Post</label><select id="postSel">' + ps.map(function (p, i) {
         var n = Object.keys(p.posted || {}).filter(function (k) { return p.posted[k] && S.groups.some(function (g) { return g.id === k; }); }).length;
         var t = toPlain(p.title || "Untitled post"); if (t.length > 42) t = t.slice(0, 40).trim() + "\u2026";
         return '<option value="' + p.id + '"' + (p.id === cur.id ? " selected" : "") + ">" + esc((i + 1) + ". " + t + (favOf(p) ? " \u2605" : "") + (n ? "  \u2713" + n : "") + (showing() === "all" ? "  \u00b7 " + forLabel(pFor(p)) : "")) + "</option>";
-      }).join("") + '</select><button class="btn small" type="button" data-act="paste-here">&#10133; Add a post</button></div>' +
+      }).join("") + '</select><button class="btn small" type="button" data-act="paste-here">&#10133; Add a post</button></div>';
+    $("dayBody").innerHTML =
+
       '<div class="panel" id="dayAdd" hidden style="margin-bottom:14px"><div class="field"><label for="dayAddText">Paste your post</label><textarea id="dayAddText" placeholder="The first line becomes the title."></textarea></div><div class="row"><select id="dayAddFor" aria-label="Who it\u2019s for">' + forOptions(newFor()) + '</select><button class="btn primary" type="button" data-act="add-here">Add to ' + DAYS[d] + '</button></div></div>' +
       '<div class="daygrid"><div>' +
         '<div class="skool"><div class="who"><div class="av">' + (MEMBER ? "&#9829;" : "A") + '</div><div><div class="nm">' + (MEMBER ? "You" : "Aurailia Arnold") + '</div><div class="meta">just now</div></div></div>' +
@@ -1846,16 +1864,19 @@
         '<div class="linkbar" id="linkBar" hidden><label for="linkUrl" class="sr">Link address</label><input id="linkUrl" type="url" placeholder="Paste the link, like https://www.skool.com/..."><button type="button" class="fbtn" data-act="link-add">Add link</button><button type="button" class="fbtn" data-act="link-cancel">Cancel</button></div>' +
         '<label class="sr" for="sTitle">Title</label><textarea class="stitle" id="sTitle" rows="1" placeholder="Add a title">' + esc(cur.title) + '</textarea>' +
         '<div class="sbody" id="sBody" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Post" data-ph="Write your post" spellcheck="true">' + bodyHtml(cur.body) + "</div>" +
-        (imgSrc(cur) ? '<div class="simg"><img alt="Post image" src="' + esc(imgSrc(cur)) + '"></div>' +
-          '<div class="sthumbs">' + (cur.imgs || []).map(function (x, i) { return '<div class="sth"><img alt="Image ' + (i + 2) + '" src="' + esc(x) + '"><button type="button" class="sthx" data-act="img-x" data-i="' + i + '" aria-label="Remove image ' + (i + 2) + '">&times;</button></div>'; }).join("") +
-          (imgCount(cur) < MAX_IMGS ? '<button type="button" class="sth add" data-act="img-more" aria-label="Add more images">+<span>Add more</span></button>' : "") + "</div>"
-          : '<div class="noimg" data-act="img" role="button" tabindex="0">&#128247; Add images</div>') +
-        '<div class="foot"><span>&#128077; Like</span><span>&#128172; Comment</span></div></div>' +
+'<div class="foot"><span>&#128077; Like</span><span>&#128172; Comment</span></div></div>' +
         '<p class="edit-tip">Tap the title or the post to edit. Changes save as you type. To add a link, select the words and paste the link right over them, or tap Link. The words stay the same and the link comes with them when you copy the post. To remove a link, tap inside it and tap Link.</p>' +
       '</div><div class="side">' +
-        '<div class="panel"><label for="pFor" class="label">This post is for</label><select id="pFor">' + forOptions(cf) + "</select>" +
-          (mineGroups().length || (S.offers || []).length ? "" : '<p class="hint" style="margin:8px 0 0">Add your offers or your own community in <a href="#groups" style="color:var(--gold)">Groups &amp; offers</a> and they show up here.</p>') + "</div>" +
-        '<div class="panel"><span class="label">Copy</span><div class="row">' +
+        '<div class="panel imgpanel skool">' + (imgSrc(cur) ? '<div class="simg"><img alt="Post image" src="' + esc(imgSrc(cur)) + '"></div>' +
+          '<div class="sthumbs">' + (cur.imgs || []).map(function (x, i) { return '<div class="sth"><img alt="Image ' + (i + 2) + '" src="' + esc(x) + '"><button type="button" class="sthx" data-act="img-x" data-i="' + i + '" aria-label="Remove image ' + (i + 2) + '">&times;</button></div>'; }).join("") +
+          (imgCount(cur) < MAX_IMGS ? '<button type="button" class="sth add" data-act="img-more" aria-label="Add more images">+<span>Add more</span></button>' : "") + "</div>"
+          : '<div class="noimg" data-act="img" role="button" tabindex="0">&#128247; Add images</div>') + '</div>' +
+        '<div class="panel thispost"><span class="label">Move this post</span><div class="tpgrid">' +
+          '<label for="moveDay">Day<select id="moveDay">' + dayOptions(d) + '</select></label>' +
+          '<label for="moveFor">It\u2019s for<select id="moveFor">' + forOptions(cf) + '</select></label></div>' +
+          (mineGroups().length || (S.offers || []).length ? "" : '<p class="hint" style="margin:8px 0 0">Add your offers or your own community in <a href="#groups" style="color:var(--gold)">Groups &amp; offers</a> and they show up here.</p>') +
+          '<div class="row" style="margin-top:12px"><button class="btn small danger" type="button" data-act="delete">Delete this post</button></div></div>' +
+'<div class="panel"><span class="label">Copy</span><div class="row">' +
           '<button class="btn primary small" type="button" data-act="copy-title">Copy title</button>' +
           '<button class="btn primary small" type="button" data-act="copy-body">Copy post</button>' +
           '<button class="btn small' + (favOf(cur) ? " faved" : "") + '" type="button" data-act="fav" aria-pressed="' + !!favOf(cur) + '">' + (favOf(cur) ? "&#9733; Favorite" : "&#9734; Add to favorites") + "</button>" +
@@ -1876,9 +1897,7 @@
           }).join("") + "</div>" : cf === "social" ? '<p class="hint">A social media post. Copy it and share it wherever you like.</p>' : '<p class="hint">' + (promoGroups().length ? "None of your promo groups take promos on " + DAYS[d] + "." : "Add your promo groups in") +  ' <a href="#groups" style="color:var(--gold)">Groups &amp; offers</a>' + (promoGroups().length ? " to change their days." : ".") + "</p>") +
           (today.length && off ? '<p class="hint">' + off + (off === 1 ? " group doesn\u2019t" : " groups don\u2019t") + " take promos on " + DAYS[d] + '. <a href="#groups" style="color:var(--gold)">Change days</a></p>' : "") +
         "</div>" +
-        '<div class="panel"><div class="row"><label for="moveDay" class="label" style="margin:0">Move to day</label><select id="moveDay" style="width:auto">' + dayOptions(d) + "</select></div>" +
-          '<div class="row" style="margin-top:10px"><label for="moveFor" class="label" style="margin:0">Move to</label><select id="moveFor" style="width:auto;max-width:100%">' + forOptions(cf) + "</select></div>" +
-          '<div class="row"><button class="btn small danger" type="button" data-act="delete">Delete this post</button></div></div>' +
+
       "</div></div>";
     grow($("sTitle"), true);
   }
@@ -2041,6 +2060,8 @@
     if (e.target.id === "sTitle") { if (/\n/.test(e.target.value)) e.target.value = e.target.value.replace(/\s*\n+\s*/g, " "); grow(e.target, true); p.title = e.target.value; var f1 = favOf(p); if (f1) f1.title = p.title; save(); }
     if (e.target.id === "sBody") { p.body = serBody(e.target); var f2 = favOf(p); if (f2) f2.body = p.body; save(); }
   });
+  $("postSlot").addEventListener("change", function (e) { if (e.target.id === "postSel") { curPost[curDay] = e.target.value; renderDay(curDay); } });
+  $("postSlot").addEventListener("click", function (e) { var b = e.target.closest && e.target.closest('[data-act="paste-here"]'); if (b) { var da = $("dayAdd"); if (da) { da.hidden = false; $("dayAddText").focus(); } } });
   $("dayBody").addEventListener("change", function (e) {
     if (e.target.id === "postSel") { curPost[curDay] = e.target.value; renderDay(curDay); return; }
     if (e.target.id === "moveFor") { var mf = curP(); mf.for = e.target.value; save(); if (!visible(mf)) { delete curPost[curDay]; toast("Moved to " + showLabel(mf.for) + ". Switch Showing to see it."); } else toast("Moved to " + forLabel(mf.for)); renderDay(curDay); return; }
