@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>She Manages™ demo</title>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true"><!-- Icons: Lucide (ISC license, see icons-ui/LICENSE-lucide.txt) --><symbol id="i-today" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></symbol><symbol id="i-todo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13 5h8" /><path d="M13 12h8" /><path d="M13 19h8" /><path d="m3 17 2 2 4-4" /><path d="m3 7 2 2 4-4" /></symbol><symbol id="i-welcome" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 14h2a2 2 0 0 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 16" /><path d="m14.45 13.39 5.05-4.694C20.196 8 21 6.85 21 5.75a2.75 2.75 0 0 0-4.797-1.837.276.276 0 0 1-.406 0A2.75 2.75 0 0 0 11 5.75c0 1.2.802 2.248 1.5 2.946L16 11.95" /><path d="m2 15 6 6" /><path d="m7 20 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a1 1 0 0 0-2.75-2.91" /></symbol><symbol id="i-upgrades" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z" /><path d="M5 21h14" /></symbol><symbol id="i-perks" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v14" /><path d="M20 11v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8" /><path d="M7.5 7a1 1 0 0 1 0-5A4.8 8 0 0 1 12 7a4.8 8 0 0 1 4.5-5 1 1 0 0 1 0 5" /><rect x="3" y="7" width="18" height="4" rx="1" /></symbol><symbol id="i-referrals" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2" /><path d="M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2" /><path d="M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3" /><path d="M4 22h16" /><path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z" /><path d="M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3" /></symbol><symbol id="i-money" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" /><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" /></symbol><symbol id="i-earnings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 15h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 17" /><path d="m7 21 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9" /><path d="m2 16 6 6" /><circle cx="16" cy="9" r="2.9" /><circle cx="6" cy="5" r="3" /></symbol><symbol id="i-goals" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><circle cx="12" cy="12" r="6" /><circle cx="12" cy="12" r="2" /></symbol><symbol id="i-growth" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 7h6v6" /><path d="m22 7-8.5 8.5-5-5L2 17" /></symbol><symbol id="i-manage" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" /><circle cx="12" cy="12" r="3" /></symbol><symbol id="i-posts" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.086 18.412A2 2 0 0 1 12.67 19H5v-7.672a2 2 0 0 1 .586-1.414L11.75 3.75a6 6 0 1 1 8.49 8.49z" /><path d="M16 8 2 22" /><path d="M17.488 15H9" /></symbol><symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" /><path d="M21 3v5h-5" /><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /><path d="M8 16H3v5" /></symbol><symbol id="i-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13 21h8" /><path d="m15 5 4 4" /><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /></symbol><symbol id="i-start" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" /><path d="M20 2v4" /><path d="M22 4h-4" /><circle cx="4" cy="20" r="2" /></symbol><symbol id="i-newmem" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><line x1="19" x2="19" y1="8" y2="14" /><line x1="22" x2="16" y1="11" y2="11" /></symbol><symbol id="i-top3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z" /></symbol><symbol id="i-refs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m11 6 1.5-1.5a5 5 0 0 1 8.415 3.51A5 5 0 0 1 19.5 11.5L18 13" /><path d="m13 18-1.5 1.5a5 5 0 0 1-8.415-3.51A5 5 0 0 1 4.5 12.5L6 11" /><path d="m9 15 6-6" /></symbol><symbol id="i-renewals" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 2v3" /><path d="M17 15.5v1.7l1 .625" /><path d="M21 8.936V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.935" /><path d="M3 9h9.873" /><path d="M8 2v3" /><circle cx="17" cy="17" r="5" /></symbol><symbol id="i-milestones" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526" /><circle cx="12" cy="8" r="6" /></symbol><symbol id="i-notepad" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4" /><path d="M2 6h4" /><path d="M2 10h4" /><path d="M2 14h4" /><path d="M2 18h4" /><path d="M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z" /></symbol><symbol id="i-glance" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" /><circle cx="12" cy="12" r="3" /></symbol><symbol id="i-inbox" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12" /><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11" /></symbol><symbol id="i-members" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol></svg>
+  <div class="shell">
+  <aside class="sidebar" aria-label="She Manages">
+    <div class="sbtop">
+      <h1 title="Go to Today" role="link" tabindex="0">She <em>Manages</em></h1>
+      <p class="verline" id="verLine"></p>
+    </div>
+    <div class="commbar">
+      <label class="lbl" for="commSel">Community</label>
+      <select id="commSel"></select>
+      <div class="row" style="margin-top:8px">
+        <button class="btn gold" id="refreshBtn" type="button"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg> Update</button>
+      </div>
+      <div class="updated" id="updated"></div>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button type="button" data-tab="today" class="on"><span class="ti"><svg class="ic" aria-hidden="true"><use href="#i-today"/></svg></span> Today</button>
+      <button type="button" data-tab="todo"><span class="ti"><svg class="ic" aria-hidden="true"><use href="#i-todo"/></svg></span> To do <span class="count" id="cTodo"></span></button>
+      <button type="button" data-tab="inbox"><span class="ti"><svg class="ic" aria-hidden="true"><use href="#i-inbox"/></svg></span> Inbox <span class="count" id="cInbox"></span></button>
+      <button type="button" data-tab="members"><span class="ti"><svg class="ic" aria-hidden="true"><use href="#i-members"/></svg></span> Members <span class="count" id="cMembers"></span></button>
+      <button type="button" data-tab="perks"><span class="ti"><svg class="ic" aria-hidden="true"><use href="#i-perks"/></svg></span> Perks <span class="count" id="cPerks"></span></button>
+      <button type="button" data-tab="referrals"><span class="ti"><svg class="ic" aria-hidden="true"><use href="#i-referrals"/></svg></span> Giveaways</button>
+      <button type="button" data-tab="money"><span class="ti"><svg class="ic" aria-hidden="true"><use href="#i-money"/></svg></span> Community Earnings</button>
+      <button type="button" data-tab="earnings"><span class="ti"><svg class="ic" aria-hidden="true"><use href="#i-earnings"/></svg></span> Referral Earnings</button>
+      <button type="button" data-tab="goals"><span class="ti"><svg class="ic" aria-hidden="true"><use href="#i-goals"/></svg></span> Goals</button>
+      <button type="button" data-tab="growth"><span class="ti"><svg class="ic" aria-hidden="true"><use href="#i-growth"/></svg></span> Growth</button>
+    </nav>
+    <div class="sbfoot">
+      <button class="sblink" id="manageBtn" type="button" title="Add or remove communities"><svg class="ic" aria-hidden="true"><use href="#i-manage"/></svg> Manage</button>
+      <a class="sblink" id="spLink" href="https://aurailia.github.io/She-Posts/" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-posts"/></svg> She Posts</a>
+      <a class="sblink" id="ideaLink" href="https://aurailia.github.io/She-Posts/ideas-and-help.html?app=manages" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-edit"/></svg> Share an idea</a>
+      <a class="sbreview" id="reviewLink" href="https://www.skool.com/she-promotes/about" target="_blank" rel="noopener"><span class="stars" aria-hidden="true">★★★★★</span><b>Enjoying She Manages?</b><span>I'd love a review on the She Promotes™ About page.</span></a>
+    </div>
+  </aside>
+  <div class="content">
+  <main>
+    <nav class="memtabs" id="memTabs" hidden aria-label="Members">
+      <button type="button" data-mt="members"><svg class="ic" aria-hidden="true"><use href="#i-members"/></svg> All members</button>
+      <button type="button" data-mt="welcome"><svg class="ic" aria-hidden="true"><use href="#i-welcome"/></svg> Welcome <span class="count" id="cWelcome"></span></button>
+      <button type="button" data-mt="upgrades"><svg class="ic" aria-hidden="true"><use href="#i-upgrades"/></svg> Upgrades <span class="count" id="cUpgrades"></span></button>
+    </nav>
+    <section class="pane" data-pane="today">
+      <div id="todayBox"></div>
+    </section>
+
+    <section class="pane" data-pane="todo" hidden>
+      <div id="todoBox"></div>
+    </section>
+    <section class="pane" data-pane="inbox" hidden>
+      <div id="inboxBox"></div>
+    </section>
+
+    <section class="pane" data-pane="members" hidden>
+      <div id="memBox"></div>
+    </section>
+    <section class="pane" data-pane="welcome" hidden>
+      <div class="card intro">
+        <h2>New members</h2>
+        <p>Everyone who joined in the last <select id="welcomeDays"><option value="7">7 days</option><option value="14" selected>14 days</option><option value="30">30 days</option></select>. When you @mention someone in a post, they move to Welcomed on their own.</p>
+      </div>
+      <div id="welcomeList"></div>
+    </section>
+
+    <section class="pane" data-pane="upgrades" hidden>
+      <div class="card intro">
+        <h2>New upgrades</h2>
+        <p>Members who paid for the first time in the last 30 days, including anyone who joined already paid. When you tag them in a post after they upgrade, they move to Celebrated on their own at your next update. Celebrated them another way? Tap Mark celebrated.</p>
+      </div>
+      <div id="upgradeList"></div>
+    </section>
+
+    <section class="pane" data-pane="referrals" hidden>
+      <div id="contestHero"></div>
+      <div class="cols" id="refCols">
+        <div id="contestMain"></div>
+        <div class="side">
+          <div id="contestSide"></div>
+          <div class="card">
+            <div class="cardhead"><h3 class="sec">Members who invited people</h3><button class="btn small" id="copyBoard" type="button">Copy for a post</button></div>
+            <div class="seg small" id="refRange">
+              <button type="button" data-r="today">Today</button>
+              <button type="button" data-r="7">7 days</button>
+              <button type="button" data-r="30">30 days</button>
+              <button type="button" data-r="month" class="on">This month</button>
+              <button type="button" data-r="last">Last month</button>
+              <button type="button" data-r="all">All time</button>
+            </div>
+            <div id="refList"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="pane" data-pane="money" hidden>
+      <div id="moneyBox"></div>
+    </section>
+
+    <section class="pane" data-pane="perks" hidden>
+      <div id="perkBox"></div>
+    </section>
+
+    <section class="pane" data-pane="earnings" hidden>
+      <div id="earnBox"></div>
+    </section>
+
+    <section class="pane" data-pane="goals" hidden>
+      <div id="goalBox"></div>
+    </section>
+
+    <section class="pane" data-pane="growth" hidden>
+      <div class="card intro">
+        <h2>Where your members come from</h2>
+        <div class="seg" id="growRange">
+          <button type="button" data-g="1">24 hours</button>
+          <button type="button" data-g="7">7 days</button>
+          <button type="button" data-g="30" class="on">30 days</button>
+          <button type="button" data-g="90">90 days</button>
+          <button type="button" data-g="0">All time</button>
+        </div>
+      </div>
+      <div id="planBox"></div>
+      <div id="monthBox"></div>
+      <div id="growthBox"></div>
+      <div class="card note">
+        <h3>ⓘ Good to know</h3>
+        <p>She Manages counts people who are still members. Skool's dashboard also counts people who joined and left, so your numbers there may be a little higher.</p>
+      </div>
+    </section>
+
+    <section class="pane" data-pane="settings" hidden>
+      <div class="card">
+        <h2>Your communities</h2>
+        <p>Add a community you own or help run. Paste its link, like https://www.skool.com/your-community.</p>
+        <div class="row"><input type="text" id="addLink" placeholder="https://www.skool.com/your-community"><button class="btn gold" id="addBtn" type="button">Add</button></div>
+        <div id="commList"></div>
+      </div>
+      <div class="card" id="notifyBox"></div>
+      <div class="card quiet">
+        <p>She Manages only reads communities where you're the owner or an admin. Money is only shown to the owner. Everything stays on this computer, and member emails are never read or saved.</p>
+        <p>Anyone who uses this Chrome profile can open She Manages, so use it on your own computer.</p>
+        <div class="row" style="margin-bottom:10px"><button class="btn small light" id="wnBtn" type="button">What's new</button><a class="btn small light" id="ideaLink2" href="https://aurailia.github.io/She-Posts/ideas-and-help.html?app=manages" target="_blank" rel="noopener">Share an idea or report an issue</a><button class="btn small light" id="backupBtn" type="button">Back up She Manages</button><button class="btn small light" id="restoreBtn" type="button">Restore from a file</button><input type="file" id="restoreFile" accept=".json,application/json" hidden></div>
+        <p class="meta backtip">💡 Make a folder on your desktop called <b>She Manages</b>. Each week, back up and put the new file in there, replacing the old one. Just one file, always the newest. Tip: in Chrome's settings, turn on <b>Ask where to save each file</b> and Chrome will let you pick that folder every time.</p>
+        <div id="restoreAsk"></div>
+        <div class="row" id="clearRow"><button class="btn small ghost light" id="clearAsk" type="button">Clear all She Manages data</button></div>
+      </div>
+    </section>
+  </main>
+  </div>
+  </div>
+
+  <div class="modal" id="shareModal" hidden>
+    <div class="mbox">
+      <canvas id="shareCanvas" width="1080" height="1350"></canvas>
+      <div class="row" style="justify-content:center;margin-top:12px">
+        <button class="btn gold" id="shareDownload" type="button">Download as image</button>
+        <button class="btn light" id="shareClose" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+  <div class="modal" id="drawModal" hidden>
+    <div class="mbox drawbox">
+      <div class="drawlbl" id="drawLabel">Drawing a winner…</div>
+      <div class="drawname" id="drawName"></div>
+      <div class="drawsub" id="drawSub"></div>
+      <div class="confetti" id="confetti"></div>
+      <div class="row" style="justify-content:center;margin-top:16px">
+        <button class="btn gold" id="drawCopy" type="button" hidden>Copy the winner post</button>
+        <button class="btn light" id="drawClose" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+  <div class="lock" id="lock" hidden>
+    <div class="lockbox">
+      <h1>She <em>Manages</em></h1>
+      <div id="lockMsg"><p>Checking your membership…</p></div>
+    </div>
+  </div>
+  <div class="loading" id="loading" hidden><div class="spin"></div><p id="loadingText">Reading your community…</p></div>
+  <div class="toast" id="toast"></div>
+  <script src="demo-data.js"></script>
+  <script src="sounds.js"></script>
+<script src="whatsnew.js"></script>
+<script src="dashboard.js"></script>
+</body>
+</html>
