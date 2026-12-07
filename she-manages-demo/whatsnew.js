@@ -4,7 +4,8 @@ var SM_NOTES = [
     "Pings now stay with their community. Someone who joins Embody Wealth shows up on Embody Wealth's Today, not on every community.",
     "The community picker shows how many new pings each community has, like Embody Wealth · 1 new. Today also shows a little button to jump to a community with new pings.",
     "No more double pings. If She Manages already told you about someone joining or upgrading, it won't tell you again, even after you tap Update.",
-    "The celebration banner now drops in when you come back to She Manages, so you don't miss it when a ping comes in while you're on another tab."
+    "The celebration banner now drops in when you come back to She Manages, so you don't miss it when a ping comes in while you're on another tab.",
+    "What Skool charged your members for this year and all time now includes members who have left, so it's never less than what landed in your bank."
   ] },
   { v: "1.6.1", d: "December 2026", items: [
     "Welcome and Upgrades now live inside the new Members page, as tabs at the top. The number next to Members in the sidebar adds up everyone waiting on a welcome or a celebration.",

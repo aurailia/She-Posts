@@ -918,16 +918,23 @@
     owned.forEach(function (c) { var v = { thisM: po(c, som), lastM: po(c, sol, som), d30: po(c, d30a), yr: po(c, soy), ever: po(c, 0) }; Object.keys(pt).forEach(function (k2) { pt[k2] += v[k2] || 0; }); });
     var cs = function (k4) { return rows.reduce(function (a, r) { return a + (r[k4] || 0); }, 0); };
     var ct = { thisM: cs("thisM"), lastM: cs("lastM"), d30: cs("d30"), yr: cs("cyr"), ever: cs("cever") };
+    // Members who left aren't in today's list, so over a long time the charged number comes up short.
+    // Learn what share of a charge reaches your bank from recent months, and never show charged below what landed.
+    var share = 0;
+    [["lastM"], ["d30"], ["thisM"]].some(function (k5) { var a5 = pt[k5[0]], b5 = ct[k5[0]]; if (hasPay && a5 > 0 && b5 > 0 && a5 / b5 > 0.6 && a5 / b5 <= 1) { share = a5 / b5; return true; } return false; });
+    if (!share) share = 0.9;
+    var est = {};
+    if (hasPay) Object.keys(ct).forEach(function (k6) { var floor = pt[k6] / share; if (pt[k6] > 0 && ct[k6] < floor) { ct[k6] = floor; est[k6] = 1; } });
     // Big: what landed in your bank. Small underneath: what Skool charged your members
     var tile = function (k3, key, hero) {
       return '<div class="tile' + (hero ? " hero" : "") + '"><div class="k">' + k3 + '</div><div class="v">' + (hasPay ? w(pt[key]) : "–") + '</div><div class="s">deposited to your bank</div>' +
-        '<div class="charged">Skool charged members <b>' + w(ct[key]) + "</b></div></div>";
+        '<div class="charged">Skool charged members ' + (est[key] ? "about " : "") + '<b>' + w(ct[key]) + "</b></div></div>";
     };
     return '<div class="card"><h3 class="sec">All your communities together</h3>' +
       '<p class="meta" style="margin:-4px 0 14px">The big number is what Skool sent to your bank, after its fees. The small one is what Skool charged your members.</p>' +
       '<div class="tiles five" style="margin:0 0 14px">' + tile(esc(lastName), "lastM") + tile(esc(monthName) + " so far", "thisM", true) + tile("Last 30 days", "d30") + tile(t.getFullYear() + " so far", "yr") + tile("All time", "ever") + "</div>" +
       (hasPay ? "" : '<p class="meta">Tap <b>↻ Update payouts</b> in Your Skool deposits below to fill in what landed in your bank.</p>') +
-      '<p class="meta" style="margin-top:8px">Coming in every month right now: <b>' + money(tot.mrr) + "</b> (yearly plans spread over 12 months). What Skool charged is worked out from the members in your community today, so anyone who has left isn\'t counted. Your referral money has its own tab, Referral Earnings.</p>" + miss + "</div>";
+      '<p class="meta" style="margin-top:8px">Coming in every month right now: <b>' + money(tot.mrr) + "</b> (yearly plans spread over 12 months). What Skool charged is worked out from your members' plans. For members who have left, it's worked out from your deposits, so those show as about. Your referral money has its own tab, Referral Earnings.</p>" + miss + "</div>";
   }
   function renderMoney() {
     var d = D(), box = $("moneyBox");
