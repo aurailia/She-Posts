@@ -522,7 +522,9 @@
   .dayhead h1 { margin: 0; }
   .dayctl { display: flex; align-items: center; gap: 12px 18px; flex-wrap: wrap; flex: 1 1 520px; justify-content: flex-end; }
   .dayctl .showbar, .dayctl .pbar { margin: 0; display: flex; align-items: center; gap: 10px; }
-  .dayctl .pbar select { max-width: 380px; }
+  .dayctl .pbar select { max-width: 340px; }
+  .dayctl .showbar select { max-width: 210px; }
+  .dayctl { flex-wrap: wrap; }
   .imgpanel { padding: 14px; }
   .imgpanel .simg { margin: 0; border-radius: 12px; overflow: hidden; }
   .imgpanel .simg img { display: block; width: 100%; height: auto; }
@@ -533,6 +535,13 @@
   .thispost select { width: 100%; }
   @media (max-width: 760px) { .dayctl { justify-content: flex-start; } .thispost .tpgrid { grid-template-columns: 1fr; } }
   .imgpanel .simg { aspect-ratio: auto; background: none; }
+
+  .wipfold > summary { list-style: none; cursor: pointer; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; }
+  .wipfold > summary::-webkit-details-marker { display: none; }
+  .wipfold > summary .wiphint { flex-basis: 100%; font-size: 14.5px; color: #4f3d4a; }
+  .wipfold > summary::after { content: "Show ▾"; font: 600 14px Inter, sans-serif; color: #7a5a1e; margin-left: auto; }
+  .wipfold[open] > summary::after { content: "Hide ▴"; }
+  .wipfold[open] > summary { margin-bottom: 12px; }
 </style>
 </head>
 <body>
@@ -855,7 +864,7 @@
   // Each starter group's categories, read from Skool (Nov 30, 2026)
   var STARTER_CATS = {"she-promotes": ["\ud83d\udca1 Share Your Knowledge", "\u26a1\ufe0f Need Feedback?", "\ud83d\udc4b Welcome & Introductions", "\ud83d\udce3 Promote", "\ud83c\udf38 Get Seen & Grow Lessons", "\u2728 Spotlights & Collab Corner", "\ud83d\udce3 Announcements", "\ud83e\udeb7 Weekly threads"], "promotewithconfidence": ["\ud83c\udf93 Show What You Know\u2122", "\ud83d\udecd\ufe0f Affiliates & Digital Mall", "\ud83d\udc4b Welcome New Members", "\ud83d\udce2 Announcements & Community", "\ud83d\ude80 Premium & VIP Promo", "\u2b50\ufe0fFree Members Monday Promote", "\u2b50\ufe0f Free Members Wed Promote", "\ud83c\udf89 Saturday Promotion Party", "\ud83e\udde0 Psychology of Promotion", "\ud83c\udfc6 Spotlights & Challenges"], "thepromolounge": ["\ud83d\udce3 Announcements", "\ud83c\udf89 FREE Promo | TUE & SAT", "\ud83d\udc8e Premium/VIP Promo", "\ud83d\udca1 Share & Learn", "\ud83e\udd1d Connect", "\ud83c\udfc6 Wins & Celebrations", "\ud83d\udcac Questions & Ideas"], "promo-collective-6905": ["\ud83d\udcacGeneral Chat & Questions", "\ud83c\udfd8\ufe0f Skool Communities", "\ud83c\udf81 \ud835\udc05\ud835\udc11\ud835\udc04\ud835\udc04\ud835\udc01\ud835\udc08\ud835\udc04\ud835\udc12", "\ud83d\udce3 Amazing Products", "\ud83d\udce2 Limited Time Offers (SALES)", "\ud83d\udcb8 \ud835\udc14\ud835\udc0d\ud835\udc03\ud835\udc04\ud835\udc11 $\ud835\udfd3 \ud835\udc03\ud835\udc04\ud835\udc00\ud835\udc0b\ud835\udc12", "\ud83d\udcbc Affiliate Offers", "\ud83c\udfc6 \ud835\udc16\ud835\udc08\ud835\udc0d\ud835\udc12 & Milestones", "\ud83e\udde9 Skool \ud835\udc02\ud835\udc11\ud835\udc0e\ud835\udc12\ud835\udc12-\ud835\udc0f\ud835\udc0e\ud835\udc12\ud835\udc13", "\u2705 Welcome & Introductions"], "become-seen-hub-8620": ["\ud83d\udc4b\ud83c\udffc Introductions", "\ud83d\udce3 Promote", "\ud83d\udcac Knowledge & Conversations", "\ud83e\udef1\ud83c\udffd\u200d\ud83e\udef2\ud83c\udffe Collaborations", "\u2753Questions & Support", "\ud83c\udf89 Wins & Milestones", "\ud83d\udcda Start Here/Lessons", "\ud83d\udce2 Announcements"], "the-quiet-ceo-club-8351": ["Introduction", "Free Tuesday and Friday Promo", "Promo & flash sales", "Share your wins\ud83c\udf89", "Quiet CEO Conversations", "Daily AI Avatar Prompts", "Premium business showcase", "VIP Business Showcase", "Announcement"], "classifieds": ["\ud83d\uddde\ufe0fFrom the Editor", "Communities", "Freebies", "Collaborations Wanted", "Entertainment", "Feedback Wanted", "Games", "General Discussion", "VIP Showcase"], "promote-today-1278": ["\ud83c\udf89 Promo Party", "\ud83e\ude77 My Products & Services", "\ud83d\udd17 Affiliate Offers", "\ud83c\udf81 Freebies", "\ud83d\ude80 Launches & Special Offers", "\ud83d\udc65 Communities & Groups", "\ud83d\udcf1 Social Saturday", "\ud83d\udcc5 Events", "\ud83d\udc4b Welcomes & Introductions", "\ud83d\udde3\ufe0f General discussion"], "communityhub": ["\ud83d\udc4b\ud83c\udffd Introduce Yourself", "\ud83d\udd25 Share Your Community \ud83d\udd25", "\ud83c\udd93 Share Your Freebies \ud83c\udd93", "\u2753Ask Your Questions \u2753", "\ud83d\udd11 Teach Us Something/Value \ud83d\udd11", "\ud83c\udfc6 Share Your Wins \ud83c\udfc6", "\u2728Premium - VIP Member Offers\u2728", "Trainings & Spotlight Speakers", "\ud83d\udce3 Admin Announcements \ud83d\udce3", "\u269c\ufe0f Communities I Recommend \u269c\ufe0f"], "the-sellers-circle-1954": ["Introduce: Meet Your Neighbor", "Town Square Chat", "Coffee in the Square", "Promote Here", "Skool Promos", "WINS: Town Crier", "Shout Outs", "Park Bench: Questions"], "the-visibility-vault-1934": ["\ud83d\udcac General Discussion Lounge", "\ud83c\udf93 Skool Community Showcase", "\ud83d\udcf1 Social Media Spotlight", "\ud83c\udfa5 YouTube & Podcasts", "\ud83d\udecd\ufe0f Shops, Products & Services", "\ud83c\udf10 Websites, Blogs & Projects", "\ud83e\udd1d Collaboration Corner", "\ud83c\udf89 Wins & Milestones", "\ud83d\udce2 Vault Announcements"]};
   function starterGroup(x) {
-    return { id: "st-" + x.k, name: x.name, link: "https://www.skool.com/" + x.slug, category: x.cat, catList: STARTER_CATS[x.slug] || [], days: [], starter: true,
+    return { id: "st-" + x.k, name: x.name, link: "https://www.skool.com/" + x.slug, category: x.own ? x.cat : "", catList: STARTER_CATS[x.slug] || [], days: [], starter: true,
       join: "https://www.skool.com/" + x.slug + "/about" + (x.own || x.noRef ? "" : REF) };
   }
   function gKey(g) { return String(g.name || "").toLowerCase().replace(/[^a-z0-9]/g, ""); }
@@ -879,6 +888,11 @@
       var slug = ""; try { slug = new URL(g.link).pathname.split("/")[1]; } catch (e) {}
       if (slug && STARTER_CATS[slug]) g.catList = STARTER_CATS[slug];
     });
+    // Starter groups used to come with Aurailia's own categories picked. Clear those once so each member picks her own.
+    if (MEMBER && S.catFixV !== 1) {
+      S.groups.forEach(function (g) { if (!g.starter) return; var x = STARTER.find(function (t) { return "st-" + t.k === g.id; }); if (x && !x.own && g.category === x.cat) g.category = ""; });
+      S.catFixV = 1;
+    }
   }
   function save(quiet) {
     if (!quiet) S.updatedAt = Date.now();
@@ -1837,6 +1851,7 @@
     if (el.scrollHeight > el.clientHeight) el.style.height = (el.scrollHeight + 4) + "px";
   }
 
+  var wipOpen = false;
   function renderDay(d) {
     $("dayTitle").textContent = DAYS[d];
     renderShow();
@@ -1876,7 +1891,7 @@
           '<label for="moveFor">It\u2019s for<select id="moveFor">' + forOptions(cf) + '</select></label></div>' +
           (mineGroups().length || (S.offers || []).length ? "" : '<p class="hint" style="margin:8px 0 0">Add your offers or your own community in <a href="#groups" style="color:var(--gold)">Groups &amp; offers</a> and they show up here.</p>') +
           '<div class="row" style="margin-top:12px"><button class="btn small danger" type="button" data-act="delete">Delete this post</button></div></div>' +
-'<div class="panel"><span class="label">Copy</span><div class="row">' +
+        '<div class="panel"><span class="label">Copy</span><div class="row">' +
           '<button class="btn primary small" type="button" data-act="copy-title">Copy title</button>' +
           '<button class="btn primary small" type="button" data-act="copy-body">Copy post</button>' +
           '<button class="btn small' + (favOf(cur) ? " faved" : "") + '" type="button" data-act="fav" aria-pressed="' + !!favOf(cur) + '">' + (favOf(cur) ? "&#9733; Favorite" : "&#9734; Add to favorites") + "</button>" +
@@ -1886,7 +1901,7 @@
           (imgSrc(cur) && imgCount(cur) < MAX_IMGS ? '<button class="btn small" type="button" data-act="img-more">+ Add more images</button>' : "") +
           (imgSrc(cur) ? '<button class="btn primary small" type="button" data-act="img-save">&#11015; Download image</button><button class="btn small" type="button" data-act="img-copy">Copy image</button><button class="btn small" type="button" data-act="img-remove">Remove image</button>' : "") +
         "</div></div>" +
-        '<div class="panel"><div class="row" style="justify-content:space-between"><span class="label" style="margin:0">Where I’m posting</span><span class="progress">' + done + " of " + today.length + " done</span></div>" +
+        '<details class="panel wipfold" id="wipFold"' + (wipOpen ? " open" : "") + '><summary><span class="label" style="margin:0">Where I’m posting</span><span class="progress">' + done + " of " + today.length + " done</span><span class=\"wiphint\">Posting by hand or from your phone? Open this.</span></summary>" +
           (today.length ? '<div class="glist">' + today.map(function (g) {
             var lim = g.mine ? 0 : gLimit(g), used = usedOn(g, d), mine = !!cur.posted[g.id], full = lim && used >= lim && !mine;
             return '<div class="gitem"><span class="gname">' + (g.link ? '<a href="' + esc(g.link) + '" target="_blank" rel="noopener">' + esc(g.name) + " &#8599;</a>" : esc(g.name)) +
@@ -1896,7 +1911,7 @@
               '<button class="tick' + (mine ? " on" : "") + (full ? " full" : "") + '" type="button" data-tick="' + g.id + '"' + (full ? " disabled" : "") + ">" + (mine ? "\u2713 Post " + (ps.indexOf(cur) + 1) + " posted" : full ? "Full today" : "Mark Post " + (ps.indexOf(cur) + 1) + " posted") + "</button></div>";
           }).join("") + "</div>" : cf === "social" ? '<p class="hint">A social media post. Copy it and share it wherever you like.</p>' : '<p class="hint">' + (promoGroups().length ? "None of your promo groups take promos on " + DAYS[d] + "." : "Add your promo groups in") +  ' <a href="#groups" style="color:var(--gold)">Groups &amp; offers</a>' + (promoGroups().length ? " to change their days." : ".") + "</p>") +
           (today.length && off ? '<p class="hint">' + off + (off === 1 ? " group doesn\u2019t" : " groups don\u2019t") + " take promos on " + DAYS[d] + '. <a href="#groups" style="color:var(--gold)">Change days</a></p>' : "") +
-        "</div>" +
+        "</details>" +
 
       "</div></div>";
     grow($("sTitle"), true);
@@ -2062,6 +2077,7 @@
   });
   $("postSlot").addEventListener("change", function (e) { if (e.target.id === "postSel") { curPost[curDay] = e.target.value; renderDay(curDay); } });
   $("postSlot").addEventListener("click", function (e) { var b = e.target.closest && e.target.closest('[data-act="paste-here"]'); if (b) { var da = $("dayAdd"); if (da) { da.hidden = false; $("dayAddText").focus(); } } });
+  $("dayBody").addEventListener("toggle", function (e) { if (e.target.id === "wipFold") wipOpen = e.target.open; }, true);
   $("dayBody").addEventListener("change", function (e) {
     if (e.target.id === "postSel") { curPost[curDay] = e.target.value; renderDay(curDay); return; }
     if (e.target.id === "moveFor") { var mf = curP(); mf.for = e.target.value; save(); if (!visible(mf)) { delete curPost[curDay]; toast("Moved to " + showLabel(mf.for) + ". Switch Showing to see it."); } else toast("Moved to " + forLabel(mf.for)); renderDay(curDay); return; }
@@ -2283,7 +2299,7 @@
         [[1, "1"], [2, "2"], [3, "3"], [0, "Unlimited"]].map(function (o) { var lon = (g.limit !== undefined || !g.starter) && gLimit(g) === o[0]; return '<button type="button" class="dchip' + (lon ? " on" : "") + '" data-glim="' + o[0] + '" aria-pressed="' + lon + '">' + o[1] + "</button>"; }).join("") +
         "</div>") +
         (g.join ? '<div class="gjoin"><a href="' + esc(g.join) + '" target="_blank" rel="noopener">Not a member yet? Join here &#8599;</a></div>' : "") +
-        (g.starter && !g.mine && !gDays(g).length ? '<p class="hint gnote">Set your level, promo days and posts a day for this group. Check the group\u2019s rules if you\u2019re not sure. It won\u2019t show on your days until you do.</p>' : "") +
+        (g.starter && !g.mine && !gDays(g).length ? '<p class="hint gnote">Set your level, promo days, posts a day and the category you post in for this group. Check the group\u2019s rules if you\u2019re not sure. It won\u2019t show on your days until you do.</p>' : "") +
         '<div class="gdays gcat"><span class="gdl">Category</span>' + catField(g) + '</div>' +
         "</div>";
     }
@@ -2302,7 +2318,7 @@
     if (e.target.hasAttribute("data-gcl")) {
       var cl = e.target.value.split("\n").map(function (x) { return x.replace(/\s+/g, " ").trim(); }).filter(Boolean);
       g.catList = cl.filter(function (x, i) { return cl.indexOf(x) === i; });
-      if (g.catList.length && g.catList.indexOf(g.category || "") === -1) g.category = g.catList[0];
+      if (g.category && g.catList.length && g.catList.indexOf(g.category) === -1) g.category = "";   // never guess, she picks
       save(); return;
     }
     if (!e.target.hasAttribute("data-f")) return;
