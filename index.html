@@ -465,10 +465,61 @@
   nav.tabs a { display: flex; align-items: center; gap: 11px; }
   nav.tabs .ic { width: 20px; height: 20px; flex: none; }
   @media (min-width: 1000px) { nav.tabs a { font-size: 17px; padding: 13px 14px; } }
+
+  /* ===== v2 polish: warmer ivory, gradient titles, bigger readable text ===== */
+  :root { --bg: #fbf8f4; --line: #ece1e7; --fg: #24151f; --muted: #3f2e3a; --faint: #5c4957; }
+  body { background: var(--bg); }
+  .wrap { max-width: 1400px; }
+  main h1, section > h1 {
+    background: linear-gradient(95deg, #4b1a42 0%, #8e2f63 50%, #c2577f 100%);
+    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: #8e2f63;
+    font-size: clamp(40px, 5vw, 60px); padding-bottom: 6px;
+  }
+  .lede { font-size: 19.5px; color: #3a2a35; line-height: 1.55; max-width: 70ch; }
+  .hint { font-size: 15.5px; color: #4f3d4a; }
+  p.hint, .savenote { line-height: 1.5; }
+  h2 { color: #3a1532; font-size: 30px; }
+  .rsub { font-size: 26px; color: #3a1532; margin-top: 30px; }
+  .card, .day, .stat, .panel, .bestpost, .mcard, .fav { box-shadow: 0 1px 2px rgba(58,21,50,.05), 0 8px 22px rgba(58,21,50,.07); }
+  .btn { color: #3a1532; border-color: #d9c6d1; background: #fff; font-weight: 600; }
+  .btn:hover { border-color: var(--gold); }
+  .btn.primary { background: linear-gradient(180deg, #edcd8c, #e2b866); border-color: #ddb35f; color: #3a1532; box-shadow: 0 4px 14px -6px rgba(180,130,40,.6); }
+  .week { grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 22px; }
+  .day { padding: 24px; border-radius: 20px; gap: 16px; }
+  .day .dname { font-size: 38px; color: #3a1532; }
+  .day .count { font-size: 15px; }
+  .day .count.has { color: #1f7f78; }
+  .day .ttl { font-size: 18px; color: #24151f; }
+  .day .fors, .day .gcount { font-size: 15px; color: #4f3d4a; }
+  .thumb { border-radius: 14px; }
+  .day.today { border: 2px solid var(--gold); }
+  .ptab { color: #3a1532; border-color: #d9c6d1; background: #fff; font-weight: 600; }
+  .ptab.on { background: var(--gold); color: #3a1532; border-color: var(--gold); }
+  .stat { padding: 20px 22px; border-radius: 18px; background: #fff; }
+  .stat b { font-family: Inter, system-ui, sans-serif; font-weight: 700; font-size: 40px; letter-spacing: -.02em; color: #3a1532; font-variant-numeric: lining-nums tabular-nums; line-height: 1.1; margin-bottom: 4px; }
+  .stat span { font-size: 16px; color: #3f2e3a; font-weight: 500; }
+  .gtable td { color: #24151f; font-size: 16px; }
+  /* Sidebar tools */
+  .sbtools { display: none; }
+  @media (min-width: 1000px) {
+    .sbtools { display: flex; flex-direction: column; gap: 6px; margin-top: auto; padding-top: 16px; border-top: 1px solid #5a2a4e; }
+    .sbtools .btn { display: flex; align-items: center; gap: 11px; width: 100%; justify-content: flex-start; background: transparent; color: #f5e9f0; border: 0; box-shadow: none; padding: 12px 14px; font-size: 16px; border-radius: 11px; }
+    .sbtools .btn:hover { background: #4a1d40; }
+    .sbtools .btn.dirty { color: #f0d49b; }
+    .sbtools .btn .dot { background: #f3a6c3; margin-left: auto; }
+    .sbtools .ic { width: 20px; height: 20px; flex: none; }
+    .sbtools .savenote { color: #e6d3df; font-size: 13.5px; margin: 0 14px 4px; line-height: 1.45; }
+    .sbtools .savenote.warn { color: #f3c6d6; }
+  }
+
+  .btn .ic { width: 18px; height: 18px; flex: none; vertical-align: -3px; margin-right: 6px; }
+  .btn:has(.ic) { display: inline-flex; align-items: center; }
+  .gnote { font-size: 15px; color: #6b4d18; }
+  .gdl, .label { font-size: 13.5px; }
 </style>
 </head>
 <body>
-<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true"><!-- Icons: Lucide (ISC license) --><symbol id="i-week" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/><path d="M8 18h.01"/><path d="M12 18h.01"/></symbol><symbol id="i-build" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.086 18.412A2 2 0 0 1 12.67 19H5v-7.672a2 2 0 0 1 .586-1.414L11.75 3.75a6 6 0 1 1 8.49 8.49z" /><path d="M16 8 2 22" /><path d="M17.488 15H9" /></symbol><symbol id="i-favs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z" /></symbol><symbol id="i-analytics" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></symbol><symbol id="i-groups" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol></svg>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true"><!-- Icons: Lucide (ISC license) --><symbol id="i-week" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/><path d="M8 18h.01"/><path d="M12 18h.01"/></symbol><symbol id="i-build" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.086 18.412A2 2 0 0 1 12.67 19H5v-7.672a2 2 0 0 1 .586-1.414L11.75 3.75a6 6 0 1 1 8.49 8.49z" /><path d="M16 8 2 22" /><path d="M17.488 15H9" /></symbol><symbol id="i-favs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z" /></symbol><symbol id="i-analytics" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></symbol><symbol id="i-groups" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol><symbol id="i-sync" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" /><path d="M21 3v5h-5" /><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /><path d="M8 16H3v5" /></symbol><symbol id="i-send" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" /><path d="M20 2v4" /><path d="M22 4h-4" /><circle cx="4" cy="20" r="2" /></symbol></svg>
 <div class="wrap">
   <header class="top">
     <div class="brand">She <em>Posts</em>&trade; <span class="sync" id="syncBadge">Saved on this device</span></div>
@@ -479,6 +530,7 @@
       <a href="#analytics" data-nav="analytics"><svg class="ic" aria-hidden="true"><use href="#i-analytics"/></svg>Analytics</a>
       <a href="#groups" data-nav="groups"><svg class="ic" aria-hidden="true"><use href="#i-groups"/></svg>Groups &amp; offers</a>
     </nav>
+    <div class="sbtools" id="sbTools"></div>
     <label class="sr" for="navSel">Go to</label>
     <select class="navsel" id="navSel">
       <option value="week">&#128197; My week</option>
@@ -499,8 +551,8 @@
         <button class="btn" type="button" id="openAdd">&#10133; Paste a post</button>
       </div>
       <div class="row">
-        <button class="btn small" type="button" id="fileSave">&#128260; Phone &amp; computer</button>
-        <button class="btn small" type="button" id="toAssistant" hidden>&#10022; Send to Assistant</button>
+        <button class="btn small" type="button" id="fileSave"><svg class="ic" aria-hidden="true"><use href="#i-sync"/></svg>Phone &amp; computer</button>
+        <button class="btn small" type="button" id="toAssistant" hidden><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg>Send to Assistant</button>
         <button class="btn small danger" type="button" id="clearWeek">Clear the week</button>
       </div>
       <p class="savenote" id="saveNote" hidden></p>
@@ -1201,7 +1253,7 @@
     var b = $("fileSave"); if (!b) return;
     var d = isDirty();
     b.classList.toggle("dirty", d);
-    b.innerHTML = "&#128260; Phone &amp; computer" + (d ? ' <span class="dot" aria-hidden="true"></span>' : "");
+    b.innerHTML = '<svg class="ic" aria-hidden="true"><use href="#i-sync"/></svg>Phone &amp; computer' + (d ? ' <span class="dot" aria-hidden="true"></span>' : "");
     var n = $("saveNote");
     if (n) { n.hidden = false; n.textContent = d ? "Changes not saved yet. Tap Phone & computer before you switch devices." : (S.fileSavedAt ? "Saved to a file " + new Date(S.fileSavedAt).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" }) : ""); n.classList.toggle("warn", d); }
   }
@@ -2344,6 +2396,28 @@
 
   load();
   startImages().then(function () { route(); });
+})();
+</script>
+
+<script>
+(function () {
+  var mq = window.matchMedia("(min-width: 1000px)");
+  var ids = ["fileSave", "toAssistant", "saveNote"];
+  function place() {
+    var tools = document.getElementById("sbTools"), rows = document.querySelectorAll("#vWeek .weekbar .row"), bar = document.querySelector("#vWeek .weekbar");
+    if (!tools || !rows.length) return;
+    ids.forEach(function (id) {
+      var el = document.getElementById(id); if (!el) return;
+      if (mq.matches) tools.appendChild(el);
+      else if (id === "saveNote") bar.appendChild(el);
+      else rows[rows.length - 1].insertBefore(el, document.getElementById("clearWeek"));
+    });
+  }
+  place(); (mq.addEventListener ? mq.addEventListener("change", place) : mq.addListener(place));
+  document.getElementById("fileSave").addEventListener("click", function () {
+    if (document.getElementById("vWeek").hidden) location.hash = "#week";
+    setTimeout(function () { var p = document.getElementById("savePanel"); if (p && !p.hidden) p.scrollIntoView({ behavior: "smooth", block: "start" }); }, 80);
+  });
 })();
 </script>
 </body>
