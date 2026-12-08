@@ -1,11 +1,18 @@
 // What's new: shows once after an update, and any time from Manage.
 var SM_NOTES = [
+  { v: "1.6.3", d: "December 2026", items: [
+    "She Manages now comes with Embody Wealth Premium and VIP too, as well as She Promotes\u2122 VIP.",
+    "In both communities? It asks once where you got She Manages, so your reviews and ideas go to the right place. Change it anytime in Manage.",
+    "Inbox only shows comments still waiting on you. If you already replied in Skool, it moves off, unless they wrote back after you.",
+    "Welcome and Upgrades now have Free, Premium and VIP filters at the top, so you can see just the people you want.",
+    "New since you last looked: Community Earnings and Referral Earnings show a little +number in the menu when money came in, and each tile shows how many payments are new since your last visit.",
+    "What Skool charged your members for this year and all time now includes members who have left, so it's never less than what landed in your bank."
+  ] },
   { v: "1.6.2", d: "December 2026", items: [
     "Pings now stay with their community. Someone who joins Embody Wealth shows up on Embody Wealth's Today, not on every community.",
     "The community picker shows how many new pings each community has, like Embody Wealth · 1 new. Today also shows a little button to jump to a community with new pings.",
     "No more double pings. If She Manages already told you about someone joining or upgrading, it won't tell you again, even after you tap Update.",
-    "The celebration banner now drops in when you come back to She Manages, so you don't miss it when a ping comes in while you're on another tab.",
-    "What Skool charged your members for this year and all time now includes members who have left, so it's never less than what landed in your bank."
+    "The celebration banner now drops in when you come back to She Manages, so you don't miss it when a ping comes in while you're on another tab."
   ] },
   { v: "1.6.1", d: "December 2026", items: [
     "Welcome and Upgrades now live inside the new Members page, as tabs at the top. The number next to Members in the sidebar adds up everyone waiting on a welcome or a celebration.",

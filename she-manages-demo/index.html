@@ -30,8 +30,8 @@
       <button type="button" data-tab="members"><span class="ti"><svg class="ic" aria-hidden="true"><use href="#i-members"/></svg></span> Members <span class="count" id="cMembers"></span></button>
       <button type="button" data-tab="perks"><span class="ti"><svg class="ic" aria-hidden="true"><use href="#i-perks"/></svg></span> Perks <span class="count" id="cPerks"></span></button>
       <button type="button" data-tab="referrals"><span class="ti"><svg class="ic" aria-hidden="true"><use href="#i-referrals"/></svg></span> Giveaways</button>
-      <button type="button" data-tab="money"><span class="ti"><svg class="ic" aria-hidden="true"><use href="#i-money"/></svg></span> Community Earnings</button>
-      <button type="button" data-tab="earnings"><span class="ti"><svg class="ic" aria-hidden="true"><use href="#i-earnings"/></svg></span> Referral Earnings</button>
+      <button type="button" data-tab="money"><span class="ti"><svg class="ic" aria-hidden="true"><use href="#i-money"/></svg></span> Community Earnings <span class="count newc" id="cMoneyNew"></span></button>
+      <button type="button" data-tab="earnings"><span class="ti"><svg class="ic" aria-hidden="true"><use href="#i-earnings"/></svg></span> Referral Earnings <span class="count newc" id="cEarnNew"></span></button>
       <button type="button" data-tab="goals"><span class="ti"><svg class="ic" aria-hidden="true"><use href="#i-goals"/></svg></span> Goals</button>
       <button type="button" data-tab="growth"><span class="ti"><svg class="ic" aria-hidden="true"><use href="#i-growth"/></svg></span> Growth</button>
     </nav>
@@ -144,6 +144,7 @@
         <div class="row"><input type="text" id="addLink" placeholder="https://www.skool.com/your-community"><button class="btn gold" id="addBtn" type="button">Add</button></div>
         <div id="commList"></div>
       </div>
+      <div class="card" id="fromBox" hidden></div>
       <div class="card" id="notifyBox"></div>
       <div class="card quiet">
         <p>She Manages only reads communities where you're the owner or an admin. Money is only shown to the owner. Everything stays on this computer, and member emails are never read or saved.</p>

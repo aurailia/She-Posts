@@ -70,14 +70,25 @@
     if (man !== false && t && t >= (m.joined || "")) return "tagged";
     return "";
   }
+  // Free, Premium and VIP filter chips for the Welcome and Upgrades lists
+  var wF = "all", uF = "all";
+  function tierOf(m) { return m.tier === "vip" ? "vip" : m.tier === "premium" ? "premium" : "free"; }
+  function tierChips(list, cur, attr) {
+    var cnt = { all: list.length, free: 0, premium: 0, vip: 0 }; list.forEach(function (m) { cnt[tierOf(m)]++; });
+    var L = { all: "All", free: "Free", premium: "Premium", vip: "VIP" };
+    return '<div class="mfilters" style="margin-top:0">' + ["all", "free", "premium", "vip"].filter(function (k) { return k === "all" || cnt[k] || cur === k; }).map(function (k) {
+      return '<button type="button" class="chip' + (cur === k ? " on" : "") + '" ' + attr + '="' + k + '">' + L[k] + " <small>" + cnt[k] + "</small></button>"; }).join("") + "</div>";
+  }
   function renderWelcome() {
     var d = D(), box = $("welcomeList");
     if (!d) { box.innerHTML = emptyNoData(); $("cWelcome").textContent = ""; return; }
     var days = Number($("welcomeDays").value || 14), cut = Date.now() - days * 86400000, ids = byId();
     var list = d.members.filter(function (m) { return !isStaff(m) && new Date(m.joined).getTime() >= cut; })
       .sort(function (a, b) { return a.joined < b.joined ? 1 : -1; });
+    $("cWelcome").textContent = list.filter(function (m) { return !welcomeState(m); }).length || "";
+    var chips = tierChips(list, wF, "data-wf");
+    if (wF !== "all") list = list.filter(function (m) { return tierOf(m) === wF; });
     var todo = list.filter(function (m) { return !welcomeState(m); }), done = list.filter(function (m) { return welcomeState(m); });
-    $("cWelcome").textContent = todo.length || "";
     function row(m) {
       var st = welcomeState(m), ref = m.ref && ids[m.ref] ? " · Invited by " + esc(full(ids[m.ref])) : "";
       return '<div class="person">' + pic(m) + "<div>" +
@@ -88,10 +99,11 @@
         "</div></div>";
     }
     renderWelcome.todo = todo;
-    box.innerHTML = (todo.length ? (todo.length > 3 ? '<div class="row" style="margin:0 0 10px"><button class="btn small gold" data-w="all">I already welcomed all of these</button></div>' : "") + '<div class="plist">' + todo.map(row).join("") + "</div>" : '<div class="empty">✦ Everyone who joined in the last ' + days + " days has been welcomed.</div>") +
+    box.innerHTML = chips + (todo.length ? (todo.length > 3 ? '<div class="row" style="margin:0 0 10px"><button class="btn small gold" data-w="all">I already welcomed all of these</button></div>' : "") + '<div class="plist">' + todo.map(row).join("") + "</div>" : '<div class="empty">✦ Everyone who joined in the last ' + days + " days has been welcomed.</div>") +
       (done.length ? '<details class="fold"' + (renderWelcome.open ? " open" : "") + '><summary>✓ Welcomed (' + done.length + ")</summary>" + '<div class="plist">' + done.map(row).join("") + "</div>" + "</details>" : "");
   }
   $("welcomeList").addEventListener("click", function (e) {
+    var f = e.target.closest("[data-wf]"); if (f) { wF = f.getAttribute("data-wf"); renderWelcome(); return; }
     var b = e.target.closest("[data-w]"); if (!b) return;
     var id = b.getAttribute("data-id"), w = bag("welcomed");
     var act = b.getAttribute("data-w");
@@ -139,9 +151,11 @@
     var c = bag("celebrated");
     var list = d.members.filter(function (m) { return !isStaff(m) && m.firstPay && recentUp(m); })
       .sort(function (a, b) { return (upgradedAt(a) || a.joined) < (upgradedAt(b) || b.joined) ? 1 : -1; });
-    var todo = list.filter(function (m) { return !celebrated(m); }), done = list.filter(function (m) { return celebrated(m); });
     if (upAtDirty) { upAtDirty = false; save(); }
-    $("cUpgrades").textContent = todo.length || "";
+    $("cUpgrades").textContent = list.filter(function (m) { return !celebrated(m); }).length || "";
+    var chips = tierChips(list, uF, "data-uf");
+    if (uF !== "all") list = list.filter(function (m) { return tierOf(m) === uF; });
+    var todo = list.filter(function (m) { return !celebrated(m); }), done = list.filter(function (m) { return celebrated(m); });
     function row(m) {
       var price = m.amount ? money(m.amount) + (m.interval === "year" ? " a year" : m.interval === "month" ? " a month" : "") : (m.interval === "year" ? "Yearly" : "Monthly");
       return '<div class="person">' + pic(m) + "<div>" +
@@ -151,12 +165,13 @@
         (c[m.id] ? '<button class="btn small ghost" data-u="undo" data-id="' + esc(m.id) + '">Undo</button>' : '<button class="btn small primary" data-u="done" data-id="' + esc(m.id) + '">Mark celebrated</button>') +
         "</div></div>";
     }
-    box.innerHTML = (todo.length ? (todo.length > 3 ? '<div class="row" style="margin:0 0 10px"><button class="btn small gold" data-u="all">Already celebrated all of these</button></div>' : "") + '<div class="plist">' + todo.map(row).join("") + "</div>"
+    box.innerHTML = chips + (todo.length ? (todo.length > 3 ? '<div class="row" style="margin:0 0 10px"><button class="btn small gold" data-u="all">Already celebrated all of these</button></div>' : "") + '<div class="plist">' + todo.map(row).join("") + "</div>"
       : '<div class="empty">✦ Every new upgrade has been celebrated.</div>') +
       (done.length ? '<details class="fold"' + (renderUpgrades.open ? " open" : "") + '><summary>✓ Celebrated (' + done.length + ")</summary>" + '<div class="plist">' + done.map(row).join("") + "</div>" + "</details>" : "");
     renderUpgrades.todo = todo;
   }
   $("upgradeList").addEventListener("click", function (e) {
+    var f = e.target.closest("[data-uf]"); if (f) { uF = f.getAttribute("data-uf"); renderUpgrades(); return; }
     var b = e.target.closest("[data-u]"); if (!b) return;
     var c = bag("celebrated"), a = b.getAttribute("data-u");
     if (a === "all") { (renderUpgrades.todo || []).forEach(function (m) { c[m.id] = true; }); toast("All marked as celebrated"); }
@@ -936,6 +951,22 @@
       (hasPay ? "" : '<p class="meta">Tap <b>↻ Update payouts</b> in Your Skool deposits below to fill in what landed in your bank.</p>') +
       '<p class="meta" style="margin-top:8px">Coming in every month right now: <b>' + money(tot.mrr) + "</b> (yearly plans spread over 12 months). What Skool charged is worked out from your members' plans. For members who have left, it's worked out from your deposits, so those show as about. Your referral money has its own tab, Referral Earnings.</p>" + miss + "</div>";
   }
+  // "+N since you last looked" on Community Earnings and Referral Earnings
+  var VIEW = {};
+  function seenKey(tab) { return tab === "money" ? "money:" + SM.cur : tab; }
+  function lastLooked(tab) { var k = seenKey(tab); return (SM.tabSeen || {})[k] || SM.prevSeen || 0; }
+  function viewSeen(tab) {
+    var k = seenKey(tab);
+    if (VIEW[k] == null) { VIEW[k] = lastLooked(tab); if (SM.tab === tab) { SM.tabSeen = SM.tabSeen || {}; SM.tabSeen[k] = Date.now(); save(); setTimeout(renderNewNav, 0); } }
+    return VIEW[k];
+  }
+  function plusNew(n) { return n ? '<span class="plus">+' + n + " new since you last looked</span>" : ""; }
+  function renderNewNav() {
+    var now = Date.now();
+    var m = $("cMoneyNew"), e = $("cEarnNew");
+    if (m) { var d = D(), n = 0; if (d && d.isOwner) { var seen = lastLooked("money"); d.members.forEach(function (x) { if (x.paid && !x.trial) payments(x).forEach(function (p) { if (p.t > seen && p.t <= now) n++; }); }); } m.textContent = n ? "+" + n : ""; }
+    if (e) { var n2 = 0; try { var se = lastLooked("earnings"); n2 = ((E().ledger || {}).pays || []).filter(function (p) { return p.t > se && p.t <= now; }).length; } catch (x2) {} e.textContent = n2 ? "+" + n2 : ""; }
+  }
   function renderMoney() {
     var d = D(), box = $("moneyBox");
     if (!d) { box.innerHTML = emptyNoData(); return; }
@@ -949,6 +980,8 @@
       all = all.concat(payments(m));
     });
     function sumSince(ms) { return all.filter(function (p) { return p.t <= now && now - p.t <= ms; }).reduce(function (a, p) { return a + p.a; }, 0); }
+    var seenM = viewSeen("money");
+    function newIn(a, b) { return all.filter(function (p) { return p.t > seenM && p.t <= now && p.t >= a && p.t < b; }).length; }
     var t = new Date(), som = new Date(t.getFullYear(), t.getMonth(), 1).getTime(), sol = new Date(t.getFullYear(), t.getMonth() - 1, 1).getTime();
     var thisM = all.filter(function (p) { return p.t >= som && p.t <= now; }).reduce(function (a, p) { return a + p.a; }, 0);
     var lastM = all.filter(function (p) { return p.t >= sol && p.t < som; }).reduce(function (a, p) { return a + p.a; }, 0);
@@ -965,14 +998,14 @@
         tile("Skool's MRR", money(Math.round(mo + yr / 12)), "Monthly plus yearly spread over 12 months") +
       "</div>" +
       '<div class="card"><h3 class="sec">What came in</h3><div class="tiles five" style="margin:0">' +
-        tile("Last 24 hours", money(sumSince(86400000)), "&nbsp;") +
-        tile("Last 7 days", money(sumSince(7 * 86400000)), "&nbsp;") +
-        tile("Last 30 days", money(sumSince(30 * 86400000)), "&nbsp;") +
-        tile("Last month", money(lastM), esc(lastName)) +
-        tile("This month", money(thisM), esc(monthName) + " so far") +
+        tile("Last 24 hours", money(sumSince(86400000)) + plusNew(newIn(now - 86400000, now + 1)), "&nbsp;") +
+        tile("Last 7 days", money(sumSince(7 * 86400000)) + plusNew(newIn(now - 7 * 86400000, now + 1)), "&nbsp;") +
+        tile("Last 30 days", money(sumSince(30 * 86400000)) + plusNew(newIn(now - 30 * 86400000, now + 1)), "&nbsp;") +
+        tile("Last month", money(lastM) + plusNew(newIn(sol, som)), esc(lastName)) +
+        tile("This month", money(thisM) + plusNew(newIn(som, now + 1)), esc(monthName) + " so far") +
       "</div></div>" +
       '<div class="cols"><div><div class="card"><h3 class="sec">Latest payments</h3>' + (recent.length ? '<table class="list"><tr><th>Who</th><th>Plan</th><th>When</th><th class="r">Amount</th></tr>' + recent.map(function (p) {
-        return "<tr><td>" + esc(full(p.m)) + (p.first ? ' <span class="newdot">New</span>' : "") + "</td><td>" + esc((p.m.tier === "vip" ? "VIP" : p.m.tier.charAt(0).toUpperCase() + p.m.tier.slice(1)) + (p.m.interval === "year" ? " · yearly" : " · monthly")) + "</td><td>" + esc(ago(new Date(p.t).toISOString())) + '</td><td class="r">' + money(p.a) + "</td></tr>";
+        return "<tr><td>" + esc(full(p.m)) + (p.first ? ' <span class="newdot">New</span>' : "") + (p.t > seenM ? ' <span class="plus">just in</span>' : "") + "</td><td>" + esc((p.m.tier === "vip" ? "VIP" : p.m.tier.charAt(0).toUpperCase() + p.m.tier.slice(1)) + (p.m.interval === "year" ? " · yearly" : " · monthly")) + "</td><td>" + esc(ago(new Date(p.t).toISOString())) + '</td><td class="r">' + money(p.a) + "</td></tr>";
       }).join("") + "</table>" : "<p>No payments yet.</p>") + "</div></div>" +
       '<div class="side"><div class="card"><h3 class="sec">Coming up in the next 30 days</h3><div class="bignum">' + money(soonSum) + '</div><p>from ' + soon.length + (soon.length === 1 ? " renewal" : " renewals") + (trial ? " · " + trial + " still in a free trial" : "") + "</p></div>" + depositCard(d) +
       '<div class="card note"><h3>ⓘ About the estimates</h3><p>Latest payments and Coming up are worked out from your members\' plans, before Skool\'s fees. Dates can shift a day or two, and refunds or failed payments aren\'t included. Your deposits above are the real numbers.</p></div></div></div>' +
@@ -1082,7 +1115,8 @@
     if (!r) { box.innerHTML = head + '<div class="empty">' + (earnBusy ? "Reading your earnings from Skool… about a minute." : "Tap ↻ Update earnings to bring them in.") + "</div>"; return; }
     var P = r.payout || {};
     function tile(k, v, sub, hero) { return '<div class="tile' + (hero ? " hero" : "") + '"><div class="k">' + k + '</div><div class="v">' + v + '</div><div class="s">' + sub + "</div></div>"; }
-    var pays = earnSince("all");
+    var pays = earnSince("all"), seenE = viewSeen("earnings"), nowE = Date.now();
+    function newE(l) { return l.filter(function (p) { return p.t > seenE && p.t <= nowE; }).length; }
     function sumOf(l) { return l.reduce(function (a, p) { return a + p.a; }, 0); }
     var since = e.ledger.since ? new Date(e.ledger.since).toLocaleDateString(undefined, { month: "short", day: "numeric" }) : "";
     var groups = (r.groups || []).slice().sort(function (a, b) { return b.total - a.total || (b.refs || []).length - (a.refs || []).length; });
@@ -1091,10 +1125,10 @@
       '<div class="tiles">' + tile("Last 30 days", money(P.last30), "from Skool", true) + tile("Lifetime", money(P.lifetime), "everything you've earned") + tile("Account balance", money(P.payable), "ready now. Tap Payout in Skool to send it to your bank") + tile("Available soon", money(P.pending), "still clearing, then joins your balance") + "</div>" +
       '<p class="meta" style="margin:-4px 0 16px">Referral money doesn\'t go to your bank on its own. When you\'re ready, open <a href="https://www.skool.com/settings?t=affiliates" target="_blank" rel="noopener">your Skool Affiliates page</a> and tap <b>Payout</b>.</p>' +
       '<div class="card"><h3 class="sec">What came in</h3><div class="tiles five" style="margin:0">' +
-        tile("Today", money(sumOf(earnSince("today"))), "&nbsp;") +
-        tile("Last 7 days", money(sumOf(earnSince("7"))), "&nbsp;") +
-        tile("Last 30 days", money(P.last30), "straight from Skool") +
-        tile("Last month", money(sumOf(earnSince("last"))), esc(new Date(new Date().getFullYear(), new Date().getMonth() - 1, 1).toLocaleDateString(undefined, { month: "long" }))) +
+        tile("Today", money(sumOf(earnSince("today"))) + plusNew(newE(earnSince("today"))), "&nbsp;") +
+        tile("Last 7 days", money(sumOf(earnSince("7"))) + plusNew(newE(earnSince("7"))), "&nbsp;") +
+        tile("Last 30 days", money(P.last30) + plusNew(newE(earnSince("30"))), "straight from Skool") +
+        tile("Last month", money(sumOf(earnSince("last"))) + plusNew(newE(earnSince("last"))), esc(new Date(new Date().getFullYear(), new Date().getMonth() - 1, 1).toLocaleDateString(undefined, { month: "long" }))) +
         tile("This month", money(sumOf(earnSince("month"))), esc(new Date().toLocaleDateString(undefined, { month: "long" })) + " so far") +
       "</div>" +
       '<p class="meta" style="margin-top:10px">Skool only shares a 30 day total for referrals, not each payment with a date. So for the other boxes, She Manages checks your totals every time you update and counts what went up. ' + (since ? "It started on " + esc(since) + ", so these fill in as you go." : "These fill in as you go, starting from your next update.") + " New money can take a few days to show while Skool clears it.</p></div>" +
@@ -1525,6 +1559,7 @@
     }
     if (SM.tab !== name) { try { window.scrollTo(0, 0); var ct = document.querySelector(".content"); if (ct) ct.scrollTop = 0; } catch (e) {} }
     SM.tab = name;
+    if (name === "money" || name === "earnings") { delete VIEW[seenKey(name)]; if (name === "money") renderMoney(); else renderEarnings(); renderNewNav(); }
     try { if (location.hash.slice(1) !== name) history.replaceState(null, "", "#" + name); } catch (e) {}
     var inMem = name === "members" || name === "welcome" || name === "upgrades";
     document.querySelectorAll(".tabs [data-tab]").forEach(function (t) { var tb = t.getAttribute("data-tab"); t.classList.toggle("on", tb === name || (inMem && tb === "members")); });
@@ -1553,13 +1588,13 @@
   $("manageBtn").addEventListener("click", function () { show(SM.tab === "settings" && SM.cur ? "welcome" : "settings"); });
   document.querySelector(".tabs").addEventListener("click", function (e) { var b = e.target.closest("[data-tab]"); if (b) show(b.getAttribute("data-tab")); });
 
-  function renderAll() { renderComms(); renderNotify(); renderToday(); renderTodo(); renderWelcome(); renderUpgrades(); renderPerks(); renderReferrals(); renderMoney(); renderGrowth(); renderMonths(); renderContest(); renderEarnings(); renderGoals(); renderInbox(); renderMembers(); if (typeof syncMemCount === "function") syncMemCount(); }
+  function renderAll() { renderComms(); renderNotify(); renderToday(); renderTodo(); renderWelcome(); renderUpgrades(); renderPerks(); renderReferrals(); renderMoney(); renderGrowth(); renderMonths(); renderContest(); renderEarnings(); renderGoals(); renderInbox(); renderMembers(); renderFrom(); renderNewNav(); if (typeof syncMemCount === "function") syncMemCount(); }
   // ---------- Inbox: comments, mentions and messages, answered right here ----------
   var inboxBusy = false, replyOpen = null, threads = {}, ibFilter = "all";
   function IB() { SM.inbox = SM.inbox || { at: 0, notes: [], chats: [] }; SM.inboxDone = SM.inboxDone || {}; return SM.inbox; }
   function inboxItems() {
     var ib = IB(), done = SM.inboxDone, items = [];
-    (ib.notes || []).forEach(function (n) { if (!done["n:" + n.id]) items.push({ k: "n:" + n.id, type: "note", t: Date.parse(n.at) || 0, x: n }); });
+    (ib.notes || []).forEach(function (n) { if (!done["n:" + n.id] && !n.handled) items.push({ k: "n:" + n.id, type: "note", t: Date.parse(n.at) || 0, x: n }); });
     (ib.chats || []).forEach(function (c) { if (c.lastFromThem && !done["c:" + c.id + ":" + c.at]) items.push({ k: "c:" + c.id + ":" + c.at, type: "chat", t: Date.parse(c.at) || 0, x: c }); });
     return items.sort(function (a, b) { return b.t - a.t; });
   }
@@ -1699,16 +1734,52 @@
     if (e.target.id === "restoreYes" && pendingRestore) { SM = Object.assign({ comms: [], cur: "", data: {}, welcomed: {}, celebrated: {}, pts: {}, contests: {}, goals: [] }, pendingRestore); pendingRestore = null; this.innerHTML = ""; save(); renderAll(); show(SM.tab || "welcome"); toast("Restored ✦"); }
   });
 
-  // ---------- Membership lock: She Manages is part of She Promotes VIP ----------
-  var VIP_LINK = "https://www.skool.com/she-promotes/plans";
+  // ---------- Membership lock: She Manages comes with She Promotes VIP, or Embody Wealth Premium and VIP ----------
+  var FROM = {
+    sp: { name: "She Promotes\u2122", about: "https://www.skool.com/she-promotes/about", plans: "https://www.skool.com/she-promotes/plans", level: "VIP" },
+    ew: { name: "Embody Wealth", about: "https://www.skool.com/embody-wealth/about", plans: "https://www.skool.com/embody-wealth/plans", level: "Premium or VIP" }
+  };
+  var ACCESS = null;
   function lockView(a) {
     var st = (a && a.state) || "error", msg;
+    var both = '<p>She Manages comes with She Promotes\u2122 VIP, or Embody Wealth Premium and VIP.</p><p>See your whole Skool community in one place: who\'s new, who upgraded, your inbox, your referral giveaways, your money and your goals.</p>';
+    var btns = function (kind) { return '<div class="row"><a class="btn gold" href="' + FROM.sp[kind] + '" target="_blank" rel="noopener">' + (kind === "plans" ? "Upgrade in She Promotes\u2122" : "Join She Promotes\u2122") + '</a><a class="btn gold" href="' + FROM.ew[kind] + '" target="_blank" rel="noopener">' + (kind === "plans" ? "Upgrade in Embody Wealth" : "Join Embody Wealth") + '</a></div><div class="row"><button class="btn ghost" type="button" data-lk="again">I upgraded. Check again</button></div>'; };
     if (st === "checking") msg = "<p>Checking your membership…</p>";
     else if (st === "signin") msg = '<p>Log in to Skool in this Chrome first, then come back.</p><div class="row"><a class="btn gold" href="https://www.skool.com/login" target="_blank" rel="noopener">Open Skool</a><button class="btn ghost" type="button" data-lk="again">Check again</button></div>';
-    else if (st === "premium" || st === "free") msg = "<p>She Manages is part of She Promotes™ VIP.</p><p>See your whole Skool community in one place: who's new, who upgraded, your referral giveaways, your money and your goals.</p>" + (st === "premium" ? "<p>You're already Premium, so you're one step away.</p>" : "") + '<div class="row"><a class="btn gold" href="' + VIP_LINK + '" target="_blank" rel="noopener">See VIP</a><button class="btn ghost" type="button" data-lk="again">Check again</button></div>';
-    else if (st === "notmember") msg = '<p>She Manages is for She Promotes™ VIP members.</p><div class="row"><a class="btn gold" href="https://www.skool.com/she-promotes/about" target="_blank" rel="noopener">Join She Promotes™</a><button class="btn ghost" type="button" data-lk="again">Check again</button></div>';
-    else msg = '<p>I couldn’t check your membership just now. Make sure you’re logged in to Skool, then try again.</p><div class="row"><button class="btn gold" type="button" data-lk="again">Check again</button></div>';
+    else if (st === "premium" || st === "free") msg = both + (st === "premium" ? "<p>You're already Premium in She Promotes\u2122, so you're one step away.</p>" : "") + btns("plans");
+    else if (st === "notmember") msg = both + btns("about");
+    else msg = '<p>I couldn\u2019t check your membership just now. Make sure you\u2019re logged in to Skool, then try again.</p><div class="row"><button class="btn gold" type="button" data-lk="again">Check again</button></div>';
     $("lockMsg").innerHTML = msg;
+  }
+  // Where did you get She Manages? Only asked when both communities give access. It only decides where reviews and ideas go.
+  function getFrom() { return hasChrome ? chrome.storage.local.get("smFrom").then(function (o) { return o.smFrom || ""; }, function () { return ""; }) : Promise.resolve(""); }
+  function setFrom(k) { if (hasChrome) chrome.storage.local.set({ smFrom: k }); applyFrom(k); }
+  function applyFrom(k) {
+    var f = FROM[k] || FROM.sp, r = $("reviewLink"), idea = $("ideaLink");
+    if (r) { r.href = f.about; var sp = r.querySelector("span:last-child"); if (sp) sp.textContent = "I'd love a review on the " + f.name + " About page."; }
+    if (idea) idea.href = idea.href.replace(/&from=[a-z]+/, "") + "&from=" + (k || "sp");
+    applyFrom.cur = k;
+    if (typeof renderFrom === "function") renderFrom();
+  }
+  function pickFrom(a) {
+    var list = (a && a.from && a.from.length) ? a.from : ["sp"];
+    return getFrom().then(function (cur) {
+      if (list.length === 1) { if (cur !== list[0]) setFrom(list[0]); else applyFrom(cur); return; }
+      if (list.indexOf(cur) > -1) { applyFrom(cur); return; }
+      return new Promise(function (res) {
+        $("lock").hidden = false;
+        $("lockMsg").innerHTML = '<p><b>Where did you get She Manages\u2122?</b></p><div class="row"><button class="btn gold" type="button" data-from="sp">She Promotes\u2122</button><button class="btn gold" type="button" data-from="ew">Embody Wealth</button></div><p class="meta">This just tells us where to send your reviews and ideas. Your communities and numbers stay the same.</p>';
+        pickFrom.done = function (k) { setFrom(k); $("lock").hidden = true; res(); };
+      });
+    });
+  }
+  document.addEventListener("click", function (e) { var b = e.target.closest("[data-from]"); if (!b) return; var k = b.getAttribute("data-from"); if (pickFrom.done && !$("lock").hidden) { var d = pickFrom.done; pickFrom.done = null; d(k); } else { setFrom(k); toast("Saved \u2726"); } });
+  function renderFrom() {
+    var box = $("fromBox"); if (!box) return;
+    var list = (ACCESS && ACCESS.from) || [], k = applyFrom.cur || "sp";
+    box.hidden = !list.length;
+    box.innerHTML = '<h2>Where you got She Manages</h2><p>' + esc((FROM[k] || FROM.sp).name) + ". Your reviews and ideas go there. Your communities and numbers stay the same.</p>" +
+      (list.length > 1 ? '<div class="row">' + list.map(function (x) { return '<button class="btn small ' + (x === k ? "gold" : "ghost") + '" type="button" data-from="' + x + '">' + esc(FROM[x].name) + "</button>"; }).join("") + "</div>" : "");
   }
   function checkAccess(fresh) {
     if (!hasChrome || !chrome.runtime || !chrome.runtime.sendMessage) return Promise.resolve({ ok: true });
@@ -1717,7 +1788,7 @@
   $("lock").addEventListener("click", function (e) {
     var b = e.target.closest("[data-lk]"); if (!b) return;
     lockView({ state: "checking" });
-    checkAccess(true).then(function (a) { if (a.ok) { $("lock").hidden = true; start(); } else lockView(a); });
+    checkAccess(true).then(function (a) { ACCESS = a; if (a.ok) { $("lock").hidden = true; pickFrom(a).then(start); } else lockView(a); });
   });
 
   var started = false;
@@ -2251,6 +2322,6 @@
   }
   if (hasChrome && chrome.runtime && chrome.runtime.sendMessage) {
     $("lock").hidden = false; lockView({ state: "checking" });
-    checkAccess(false).then(function (a) { if (a.ok) { $("lock").hidden = true; start(); } else lockView(a); });
+    checkAccess(false).then(function (a) { ACCESS = a; if (a.ok) { $("lock").hidden = true; pickFrom(a).then(start); } else lockView(a); });
   } else start();
 })();
