@@ -173,6 +173,69 @@
 
   /* Groups */
   .gcard { display: flex; flex-direction: column; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg); }
+  .gcard .grow:has(.gswitch) { grid-template-columns: auto minmax(0, 1fr) minmax(0, 1.4fr) auto; }
+  .gcard.off .grow { grid-template-columns: auto minmax(0, 1fr) auto auto; }
+  @media (max-width: 600px) { .gcard .grow:has(.gswitch) { grid-template-columns: auto minmax(0, 1fr) auto; } .gcard.off .grow { grid-template-columns: auto minmax(0, 1fr) auto; } .gcard.off .grow .hint { display: none; } }
+
+  /* Engage */
+  .engtop { justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: 0 0 14px; }
+  .engtoprow { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  .engstar { border: 0; background: none; font-size: 22px; line-height: 1; color: #b9a3b2; cursor: pointer; padding: 0 2px; }
+  .engstar.on { color: #d4a23a; }
+  .engstar.big { font-size: 26px; }
+  .engsel { display: flex; align-items: center; gap: 10px; font-weight: 600; color: #3a1532; }
+  .engsel select { min-width: 260px; max-width: 100%; font: 500 16px Inter, sans-serif; padding: 10px 36px 10px 14px; border: 1px solid var(--line); border-radius: 12px; background: #fff; color: #3a1532; }
+  @media (max-width: 640px) { .engsel { width: 100%; } .engsel select { flex: 1; min-width: 0; } }
+  .engpick { margin: 0 0 18px; }
+  .engpick input[type=search] { width: 100%; margin: 4px 0 10px; }
+  .englist { display: grid; gap: 6px; max-height: 460px; overflow: auto; padding-right: 4px; }
+  .engrow { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto auto; gap: 10px; align-items: center; padding: 8px 10px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+  .engrow img, .englogo { width: 36px; height: 36px; border-radius: 9px; object-fit: cover; background: #efe6ec; display: block; }
+  .engrow b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  @media (max-width: 640px) { .engrow { grid-template-columns: 36px minmax(0, 1fr); } .engrow .gswitch { grid-column: 2; justify-self: start; } }
+  .warnline { color: #8a4b12; }
+  .engcard { background: #fff; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; cursor: pointer; display: flex; flex-direction: column; transition: box-shadow .15s; }
+  .engcard:hover { box-shadow: 0 8px 22px rgba(58,21,50,.10); }
+  .engimg { aspect-ratio: 16 / 10; background: #f3ece8 center / cover no-repeat; }
+  .engin { padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+  .enggroup { font: 700 12px Inter, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #8a6a2a; }
+  .engwho { display: flex; align-items: center; gap: 8px; font-size: 14px; color: #6b5867; }
+  .engwho .av2 { display: inline-block; background: linear-gradient(135deg,#f2c6d6,#e8c27a); }
+  .engwho img, .engwho .av2 { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; }
+  .engcard h3 { margin: 2px 0 0; font: 600 18px/1.3 "Cormorant Garamond", Georgia, serif; color: #3a1532; }
+  .engtext { margin: 0; color: #4a3a46; font-size: 15px; line-height: 1.5; flex: 1; }
+  .engnums { display: flex; align-items: center; gap: 12px; font-size: 14px; color: #6b5867; margin-top: 6px; }
+  .engnums .grow { flex: 1; }
+  .engmodal { position: fixed; inset: 0; background: rgba(42,15,38,.45); z-index: 60; display: flex; justify-content: center; align-items: flex-start; padding: 40px 16px; overflow: auto; }
+  .engsheet { position: relative; background: #fff; border-radius: 18px; max-width: 720px; width: 100%; padding: 24px 26px; box-shadow: 0 20px 60px rgba(0,0,0,.25); }
+  .engsheet h2 { margin: 8px 0 10px; }
+  .engx { position: absolute; top: 10px; right: 14px; border: 0; background: none; font-size: 28px; color: #6b5867; cursor: pointer; }
+  .engimg { position: relative; }
+  .engmore { position: absolute; right: 10px; bottom: 10px; background: rgba(42,15,38,.78); color: #fff; font: 700 13px Inter, sans-serif; padding: 4px 9px; border-radius: 999px; }
+  .engpics { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin: 8px 0 12px; }
+  .engpics a { display: block; }
+  .engpics img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; display: block; background: #f3ece8; }
+  .engpics.one { grid-template-columns: 1fr; }
+  .engpics.one img { aspect-ratio: auto; max-height: 520px; object-fit: contain; }
+  .engcpics { grid-template-columns: repeat(auto-fill, minmax(110px, 140px)); }
+  .engcpics.one { grid-template-columns: minmax(0, 260px); }
+  .engfull { white-space: pre-wrap; line-height: 1.6; color: #3a2a36; }
+  .engh { margin: 18px 0 8px; font: 600 20px "Cormorant Garamond", Georgia, serif; }
+  .engc { border-top: 1px solid #f0e6ec; padding: 10px 0; }
+  .engc p { margin: 4px 0 0; white-space: pre-wrap; }
+  .engc.deep { margin-left: 22px; }
+  .engc.me b::after { content: " (you)"; color: #8a6a2a; font-weight: 600; }
+  .engreply { margin-top: 14px; display: grid; gap: 8px; }
+  .engreply textarea { width: 100%; font: 400 16px Inter, sans-serif; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; }
+  .gsws { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+  .gcard.off { opacity: .72; }
+  .gcard.off .gname { flex: 1; font-weight: 600; }
+  .gswitch { display: inline-flex; align-items: center; gap: 8px; flex: none; border: 1px solid var(--line); background: #fff; color: #6b5867; border-radius: 999px; padding: 4px 12px 4px 4px; font: 600 14px Inter, sans-serif; cursor: pointer; }
+  .gswitch i { width: 34px; height: 20px; border-radius: 999px; background: #d9cdd5; position: relative; transition: background .2s; }
+  .gswitch i::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.2); transition: left .2s; }
+  .gswitch.on { color: #3a1532; border-color: #e3c98f; }
+  .gswitch.on i { background: #c9a45c; }
+  .gswitch.on i::after { left: 16px; }
   .gdays { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
   .gdl { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--gold); margin-right: 4px; }
   .dchip { font: inherit; font-size: 15px; font-weight: 600; min-width: 52px; padding: 6px 8px; border-radius: 10px; border: 1px solid var(--line-strong); background: transparent; color: var(--faint); cursor: pointer; }
@@ -545,7 +608,7 @@
 </style>
 </head>
 <body>
-<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true"><!-- Icons: Lucide (ISC license) --><symbol id="i-week" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/><path d="M8 18h.01"/><path d="M12 18h.01"/></symbol><symbol id="i-build" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.086 18.412A2 2 0 0 1 12.67 19H5v-7.672a2 2 0 0 1 .586-1.414L11.75 3.75a6 6 0 1 1 8.49 8.49z" /><path d="M16 8 2 22" /><path d="M17.488 15H9" /></symbol><symbol id="i-favs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z" /></symbol><symbol id="i-analytics" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></symbol><symbol id="i-groups" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol><symbol id="i-sync" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" /><path d="M21 3v5h-5" /><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /><path d="M8 16H3v5" /></symbol><symbol id="i-send" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" /><path d="M20 2v4" /><path d="M22 4h-4" /><circle cx="4" cy="20" r="2" /></symbol></svg>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true"><!-- Icons: Lucide (ISC license) --><symbol id="i-engage" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/><path d="M15.8 9.2a2.5 2.5 0 0 0-3.5 0l-.3.4-.35-.3a2.42 2.42 0 1 0-3.2 3.6l3.6 3.5 3.6-3.5c1.2-1.2 1.1-2.7.2-3.7"/></symbol><symbol id="i-week" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/><path d="M8 18h.01"/><path d="M12 18h.01"/></symbol><symbol id="i-build" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.086 18.412A2 2 0 0 1 12.67 19H5v-7.672a2 2 0 0 1 .586-1.414L11.75 3.75a6 6 0 1 1 8.49 8.49z" /><path d="M16 8 2 22" /><path d="M17.488 15H9" /></symbol><symbol id="i-favs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z" /></symbol><symbol id="i-analytics" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></symbol><symbol id="i-groups" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol><symbol id="i-sync" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" /><path d="M21 3v5h-5" /><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /><path d="M8 16H3v5" /></symbol><symbol id="i-send" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" /><path d="M20 2v4" /><path d="M22 4h-4" /><circle cx="4" cy="20" r="2" /></symbol></svg>
 <div class="wrap">
   <header class="top">
     <div class="brand">She <em>Posts</em>&trade; <span class="sync" id="syncBadge">Saved on this device</span></div>
@@ -553,6 +616,7 @@
       <a href="#week" data-nav="week"><svg class="ic" aria-hidden="true"><use href="#i-week"/></svg>My week</a>
       <a href="#build" data-nav="build"><svg class="ic" aria-hidden="true"><use href="#i-build"/></svg>Build a post</a>
       <a href="#favorites" data-nav="favorites"><svg class="ic" aria-hidden="true"><use href="#i-favs"/></svg>Favorites</a>
+      <a href="#engage" data-nav="engage"><svg class="ic" aria-hidden="true"><use href="#i-engage"/></svg>Engage</a>
       <a href="#analytics" data-nav="analytics"><svg class="ic" aria-hidden="true"><use href="#i-analytics"/></svg>Analytics</a>
       <a href="#groups" data-nav="groups"><svg class="ic" aria-hidden="true"><use href="#i-groups"/></svg>Groups &amp; offers</a>
     </nav>
@@ -562,6 +626,7 @@
       <option value="week">&#128197; My week</option>
       <option value="build">&#127908; Build a post</option>
       <option value="favorites">&#9733; Favorites</option>
+      <option value="engage">&#128172; Engage</option>
       <option value="analytics">&#128200; Analytics</option>
       <option value="groups">&#128101; Groups &amp; offers</option>
     </select>
@@ -737,6 +802,13 @@
     <div id="statsBody"></div>
   </section>
 
+  <!-- ENGAGE -->
+  <section id="vEngage" hidden>
+    <h1>Engage</h1>
+    <p class="lede">Show up for the women in your communities. Today's and yesterday's posts from the communities you choose, all in one place.</p>
+    <div id="engBody"></div>
+  </section>
+
   <!-- GROUPS -->
   <section id="vGroups" hidden>
     <h1>Groups &amp; offers</h1>
@@ -864,7 +936,7 @@
   // Each starter group's categories, read from Skool (Nov 30, 2026)
   var STARTER_CATS = {"she-promotes": ["\ud83d\udca1 Share Your Knowledge", "\u26a1\ufe0f Need Feedback?", "\ud83d\udc4b Welcome & Introductions", "\ud83d\udce3 Promote", "\ud83c\udf38 Get Seen & Grow Lessons", "\u2728 Spotlights & Collab Corner", "\ud83d\udce3 Announcements", "\ud83e\udeb7 Weekly threads"], "promotewithconfidence": ["\ud83c\udf93 Show What You Know\u2122", "\ud83d\udecd\ufe0f Affiliates & Digital Mall", "\ud83d\udc4b Welcome New Members", "\ud83d\udce2 Announcements & Community", "\ud83d\ude80 Premium & VIP Promo", "\u2b50\ufe0fFree Members Monday Promote", "\u2b50\ufe0f Free Members Wed Promote", "\ud83c\udf89 Saturday Promotion Party", "\ud83e\udde0 Psychology of Promotion", "\ud83c\udfc6 Spotlights & Challenges"], "thepromolounge": ["\ud83d\udce3 Announcements", "\ud83c\udf89 FREE Promo | TUE & SAT", "\ud83d\udc8e Premium/VIP Promo", "\ud83d\udca1 Share & Learn", "\ud83e\udd1d Connect", "\ud83c\udfc6 Wins & Celebrations", "\ud83d\udcac Questions & Ideas"], "promo-collective-6905": ["\ud83d\udcacGeneral Chat & Questions", "\ud83c\udfd8\ufe0f Skool Communities", "\ud83c\udf81 \ud835\udc05\ud835\udc11\ud835\udc04\ud835\udc04\ud835\udc01\ud835\udc08\ud835\udc04\ud835\udc12", "\ud83d\udce3 Amazing Products", "\ud83d\udce2 Limited Time Offers (SALES)", "\ud83d\udcb8 \ud835\udc14\ud835\udc0d\ud835\udc03\ud835\udc04\ud835\udc11 $\ud835\udfd3 \ud835\udc03\ud835\udc04\ud835\udc00\ud835\udc0b\ud835\udc12", "\ud83d\udcbc Affiliate Offers", "\ud83c\udfc6 \ud835\udc16\ud835\udc08\ud835\udc0d\ud835\udc12 & Milestones", "\ud83e\udde9 Skool \ud835\udc02\ud835\udc11\ud835\udc0e\ud835\udc12\ud835\udc12-\ud835\udc0f\ud835\udc0e\ud835\udc12\ud835\udc13", "\u2705 Welcome & Introductions"], "become-seen-hub-8620": ["\ud83d\udc4b\ud83c\udffc Introductions", "\ud83d\udce3 Promote", "\ud83d\udcac Knowledge & Conversations", "\ud83e\udef1\ud83c\udffd\u200d\ud83e\udef2\ud83c\udffe Collaborations", "\u2753Questions & Support", "\ud83c\udf89 Wins & Milestones", "\ud83d\udcda Start Here/Lessons", "\ud83d\udce2 Announcements"], "the-quiet-ceo-club-8351": ["Introduction", "Free Tuesday and Friday Promo", "Promo & flash sales", "Share your wins\ud83c\udf89", "Quiet CEO Conversations", "Daily AI Avatar Prompts", "Premium business showcase", "VIP Business Showcase", "Announcement"], "classifieds": ["\ud83d\uddde\ufe0fFrom the Editor", "Communities", "Freebies", "Collaborations Wanted", "Entertainment", "Feedback Wanted", "Games", "General Discussion", "VIP Showcase"], "promote-today-1278": ["\ud83c\udf89 Promo Party", "\ud83e\ude77 My Products & Services", "\ud83d\udd17 Affiliate Offers", "\ud83c\udf81 Freebies", "\ud83d\ude80 Launches & Special Offers", "\ud83d\udc65 Communities & Groups", "\ud83d\udcf1 Social Saturday", "\ud83d\udcc5 Events", "\ud83d\udc4b Welcomes & Introductions", "\ud83d\udde3\ufe0f General discussion"], "communityhub": ["\ud83d\udc4b\ud83c\udffd Introduce Yourself", "\ud83d\udd25 Share Your Community \ud83d\udd25", "\ud83c\udd93 Share Your Freebies \ud83c\udd93", "\u2753Ask Your Questions \u2753", "\ud83d\udd11 Teach Us Something/Value \ud83d\udd11", "\ud83c\udfc6 Share Your Wins \ud83c\udfc6", "\u2728Premium - VIP Member Offers\u2728", "Trainings & Spotlight Speakers", "\ud83d\udce3 Admin Announcements \ud83d\udce3", "\u269c\ufe0f Communities I Recommend \u269c\ufe0f"], "the-sellers-circle-1954": ["Introduce: Meet Your Neighbor", "Town Square Chat", "Coffee in the Square", "Promote Here", "Skool Promos", "WINS: Town Crier", "Shout Outs", "Park Bench: Questions"], "the-visibility-vault-1934": ["\ud83d\udcac General Discussion Lounge", "\ud83c\udf93 Skool Community Showcase", "\ud83d\udcf1 Social Media Spotlight", "\ud83c\udfa5 YouTube & Podcasts", "\ud83d\udecd\ufe0f Shops, Products & Services", "\ud83c\udf10 Websites, Blogs & Projects", "\ud83e\udd1d Collaboration Corner", "\ud83c\udf89 Wins & Milestones", "\ud83d\udce2 Vault Announcements"]};
   function starterGroup(x) {
-    return { id: "st-" + x.k, name: x.name, link: "https://www.skool.com/" + x.slug, category: x.own ? x.cat : "", catList: STARTER_CATS[x.slug] || [], days: [], starter: true,
+    return { id: "st-" + x.k, name: x.name, link: "https://www.skool.com/" + x.slug, category: x.own ? x.cat : "", catList: STARTER_CATS[x.slug] || [], days: [], starter: true, off: !x.own,
       join: "https://www.skool.com/" + x.slug + "/about" + (x.own || x.noRef ? "" : REF) };
   }
   function gKey(g) { return String(g.name || "").toLowerCase().replace(/[^a-z0-9]/g, ""); }
@@ -1073,7 +1145,7 @@
   function gDays(g) { return Array.isArray(g.days) ? g.days : [0, 1, 2, 3, 4, 5, 6]; }
   function gLimit(g) { return g.limit === 0 ? 0 : (g.limit || 1); }
   function usedOn(g, d) { return postsFor(d).filter(function (p) { return p.posted && p.posted[g.id]; }).length; }
-  function groupsFor(d) { return S.groups.filter(function (g) { return !g.mine && gDays(g).indexOf(d) !== -1; }); }
+  function groupsFor(d) { return S.groups.filter(function (g) { return !g.mine && !g.off && gDays(g).indexOf(d) !== -1; }); }
   function mineGroups() { return S.groups.filter(function (g) { return g.mine; }); }
   function promoGroups() { return S.groups.filter(function (g) { return !g.mine; }); }
   function isOffer(f) { return (S.offers || []).some(function (o) { return o.id === f; }); }
@@ -1211,8 +1283,8 @@
   /* ---------- views ---------- */
   var curDay = 0, curPost = {};
   function show(view) {
-    ["vWeek", "vDay", "vBuild", "vFavs", "vStats", "vGroups"].forEach(function (id) { $(id).hidden = id !== view; });
-    var nav = view === "vDay" ? "week" : view === "vWeek" ? "week" : view === "vBuild" ? "build" : view === "vFavs" ? "favorites" : view === "vStats" ? "analytics" : "groups";
+    ["vWeek", "vDay", "vBuild", "vFavs", "vStats", "vEngage", "vGroups"].forEach(function (id) { $(id).hidden = id !== view; });
+    var nav = view === "vDay" ? "week" : view === "vWeek" ? "week" : view === "vBuild" ? "build" : view === "vFavs" ? "favorites" : view === "vStats" ? "analytics" : view === "vEngage" ? "engage" : "groups";
     document.querySelectorAll("[data-nav]").forEach(function (a) { a.classList.toggle("on", a.getAttribute("data-nav") === nav); });
     $("navSel").value = nav;
   }
@@ -1229,6 +1301,7 @@
     else if (h === "groups") { show("vGroups"); renderGroups(); }
     else if (h === "favorites") { show("vFavs"); renderFavs(); }
     else if (h === "analytics") { show("vStats"); renderStats(); }
+    else if (h === "engage") { show("vEngage"); renderEngage(true); }
     else { show("vWeek"); renderWeek(); }
     if (keep !== true) window.scrollTo(0, 0);
   }
@@ -1297,6 +1370,163 @@
     $("filePanel").hidden = true; p.hidden = false;
   });
 
+
+  /* ---------- Engage: posts from the communities you choose (read and sent by your Assistant) ---------- */
+  var ENG_WAIT = {}, ENG = { items: [], at: 0, busy: false, tab: "all", filter: "all", mine: null, mineBusy: false, pick: false, q: "", open: null, threads: {}, draft: "", sending: false, err: "" };
+  function engAsk(type, extra) {
+    return new Promise(function (res) {
+      var rid = uid(); ENG_WAIT[rid] = res;
+      window.postMessage(Object.assign({ source: "she-posts", type: type, rid: rid }, extra || {}), location.origin);
+      setTimeout(function () { if (ENG_WAIT[rid]) { delete ENG_WAIT[rid]; res({ ok: false, why: "Your Assistant didn’t answer. Make sure it’s installed, then refresh this page." }); } }, 120000);
+    });
+  }
+  function engList() { S.engage = S.engage || []; return S.engage; }
+  function engIs(slug) { slug = String(slug || "").toLowerCase().replace(/-\d+$/, ""); return engList().some(function (c) { return String(c.slug).toLowerCase().replace(/-\d+$/, "") === slug; }); }
+  function engFollow(c, on) {
+    var l = engList(), k = String(c.slug).toLowerCase().replace(/-\d+$/, ""), at = l.findIndex(function (x) { return String(x.slug).toLowerCase().replace(/-\d+$/, "") === k; });
+    if (on && at === -1) { l.push({ slug: c.slug, name: c.name || c.slug, logo: c.logo || "" }); save(); return true; }
+    if (!on && at !== -1) { l.splice(at, 1); save(); return true; }
+    return false;
+  }
+  function promoGroupFor(slug) { var k = String(slug).toLowerCase().replace(/-\d+$/, ""); return S.groups.find(function (g) { return !g.mine && gSlug(g) === k; }); }
+  function engLoad(force) {
+    var l = engList(); if (!l.length || ENG.busy) return;
+    if (!force && ENG.at && Date.now() - ENG.at < 15 * 60000) return;
+    ENG.busy = true; ENG.err = ""; renderEngage();
+    engAsk("engageFeed", { slugs: l.map(function (c) { return c.slug; }) }).then(function (r) {
+      ENG.busy = false;
+      if (r && r.ok) { ENG.items = r.items || []; ENG.at = r.at || Date.now(); if ((r.errors || []).length) ENG.err = "Couldn’t read " + r.errors.length + (r.errors.length === 1 ? " community" : " communities") + " this time. Make sure you’re still a member."; }
+      else ENG.err = (r && r.why) || "That didn’t work. Try again in a bit.";
+      renderEngage();
+    });
+  }
+  function engMine() {
+    if (ENG.mineBusy) return; ENG.mineBusy = true; renderEngage();
+    engAsk("engageMine").then(function (r) { ENG.mineBusy = false; if (r && r.ok) { ENG.mine = r.list || []; ENG.pick = true; } else toast((r && r.why) || "Couldn’t read your communities. Try again."); renderEngage(); });
+  }
+  function engSavedList() { S.engSaved = S.engSaved || []; return S.engSaved; }
+  function engIsSaved(id) { return engSavedList().some(function (x) { return x.id === id; }); }
+  function engFind(id) { return ENG.items.find(function (x) { return x.id === id; }) || engSavedList().find(function (x) { return x.id === id; }); }
+  function engStar(id) {
+    var l = engSavedList(), at = l.findIndex(function (x) { return x.id === id; });
+    if (at !== -1) { l.splice(at, 1); save(); toast("Removed from Saved."); return; }
+    var it = engFind(id); if (!it) return;
+    var keep = Object.assign({}, it, { savedAt: Date.now() }); l.unshift(keep); if (l.length > 100) l.length = 100;
+    save(); toast("Saved \u2605 Find it under Saved anytime.");
+  }
+  function engStarBtn(id) { var on = engIsSaved(id); return '<button type="button" class="engstar' + (on ? " on" : "") + '" data-estar="' + esc(id) + '" aria-pressed="' + on + '" title="' + (on ? "Remove from Saved" : "Save to come back to") + '">' + (on ? "\u2605" : "\u2606") + "</button>"; }
+  function engAgo(t) { var m = Math.round((Date.now() - t) / 60000); if (m < 2) return "just now"; if (m < 60) return m + " min ago"; var h = Math.round(m / 60); if (h < 24) return h + (h === 1 ? " hour ago" : " hours ago"); var d = Math.round(h / 24); return d <= 1 ? "yesterday" : d + " days ago"; }
+  function engSwitch(on, attr, slug, label) { return '<button type="button" class="gswitch' + (on ? " on" : "") + '" ' + attr + '="' + esc(slug) + '" aria-pressed="' + on + '"><i></i>' + label + "</button>"; }
+  function renderEngage(opening) {
+    var box = $("engBody"); if (!box) return;
+    if (!hasAssistant) {
+      box.innerHTML = '<div class="panel"><h2 style="margin-top:0">Engage works with your She Posts Assistant</h2><p>Your Assistant reads the posts from the communities you choose and sends your replies. Open She Posts in Chrome on your computer with the Assistant installed.</p><p class="hint" style="margin:0">Engage comes with Premium and VIP.</p></div>';
+      return;
+    }
+    if (opening && engList().length) engLoad(false);
+    var l = engList(), h = "";
+    var counts = {}; ENG.items.forEach(function (it) { counts[it.slug] = (counts[it.slug] || 0) + 1; });
+    var showPick = ENG.pick || !l.length;
+    if (ENG.tab !== "all" && !l.some(function (c) { return c.slug === ENG.tab; })) ENG.tab = "all";
+    h += '<div class="row engtop">' + (l.length ? '<label class="engsel"><span>Community</span><select id="engTab">' +
+      [{ slug: "all", name: "All communities" }].concat(l.slice().sort(function (a, b) { return a.name.localeCompare(b.name); })).map(function (c) { var n = c.slug === "all" ? ENG.items.filter(function (x) { return !x.mine; }).length : (counts[c.slug] || 0); return '<option value="' + esc(c.slug) + '"' + (ENG.tab === c.slug ? " selected" : "") + ">" + esc(c.name) + " (" + n + (n === 1 ? " post" : " posts") + ")</option>"; }).join("") + "</select></label>" : "<span></span>") +
+      '<span class="row" style="gap:8px">' + (l.length ? '<button class="btn small" type="button" data-eact="refresh"' + (ENG.busy ? " disabled" : "") + ">" + (ENG.busy ? "Reading…" : "↻ Refresh") + "</button>" : "") +
+      '<button class="btn small' + (showPick ? " primary" : "") + '" type="button" data-eact="pick">' + (showPick && l.length ? "Done choosing" : "Choose communities") + "</button></span></div>";
+    if (showPick) {
+      h += '<div class="panel engpick"><h2 style="margin-top:0">My communities</h2><p class="hint">Turn on <b>Engage here</b> for the communities whose posts you want to see. <b>Promote here</b> puts a group on your days in She Posts. Everything starts off.</p>';
+      if (!ENG.mine) h += '<div class="row"><button class="btn primary" type="button" data-eact="mine"' + (ENG.mineBusy ? " disabled" : "") + ">" + (ENG.mineBusy ? "Reading your communities…" : "Show my communities") + "</button></div>";
+      else {
+        var q = ENG.q.toLowerCase(), list = ENG.mine.filter(function (c) { return !q || c.name.toLowerCase().indexOf(q) !== -1; });
+        h += '<input type="search" id="engQ" placeholder="Search your ' + ENG.mine.length + ' communities" value="' + esc(ENG.q) + '">' +
+          (l.length > 20 ? '<p class="hint warnline">You’re following ' + l.length + " communities. More than 20 can make Engage slow, so pick your favorites.</p>" : "") +
+          '<div class="englist">' + list.slice(0, 200).map(function (c) {
+            var pg = promoGroupFor(c.slug), promo = !!(pg && !pg.off);
+            return '<div class="engrow">' + (c.logo ? '<img src="' + esc(c.logo) + '" alt="">' : '<span class="englogo"></span>') + '<b>' + esc(c.name) + "</b>" +
+              engSwitch(promo, "data-epromo", c.slug, "Promote here") + engSwitch(engIs(c.slug), "data-eeng", c.slug, "Engage here") + "</div>";
+          }).join("") + (list.length ? "" : '<p class="hint">No community matches that.</p>') + "</div>";
+      }
+      h += "</div>";
+    }
+    if (!l.length) { box.innerHTML = h; return; }
+    if (ENG.err) h += '<p class="hint warnline">' + esc(ENG.err) + "</p>";
+    var items = ENG.filter === "saved" ? engSavedList().filter(function (it) { return ENG.tab === "all" || it.slug === ENG.tab; }).map(function (it) { return ENG.items.find(function (x) { return x.id === it.id; }) || it; })
+      : ENG.items.filter(function (it) { return (ENG.tab === "all" || it.slug === ENG.tab) && !it.mine && (ENG.filter === "all" || !it.replied); });
+    h += '<div class="row" style="gap:8px;margin:0 0 12px"><div class="ptabs" role="group" aria-label="Show">' + [["all", "All posts"], ["new", "Not commented yet"], ["saved", "\u2605 Saved" + (engSavedList().length ? " (" + engSavedList().length + ")" : "")]].map(function (f) { return '<button type="button" class="ptab' + (ENG.filter === f[0] ? " on" : "") + '" data-efilter="' + f[0] + '">' + f[1] + "</button>"; }).join("") + "</div>" +
+      (ENG.at ? '<span class="hint" style="margin:0">Updated ' + engAgo(ENG.at) + "</span>" : "") + "</div>";
+    if (ENG.busy && !ENG.items.length && ENG.filter !== "saved") h += '<div class="panel"><p class="updating" style="margin:0"><i class="spin"></i>Reading today’s posts. This can take a minute.</p></div>';
+    else if (!items.length) h += '<div class="panel"><p style="margin:0">' + (ENG.filter === "saved" ? "Nothing saved yet. Tap the \u2606 on any post to keep it here, even after it\u2019s older than two days." : ENG.filter === "new" ? "You’ve shown up everywhere today ✦" : "No new posts in the last two days here.") + "</p></div>";
+    else h += '<div class="cgrid engrid">' + items.map(function (it) {
+      return '<article class="engcard" data-eopen="' + esc(it.id) + '">' + (it.img ? '<div class="engimg" style="background-image:url(\'' + esc(it.img) + '\')">' + ((it.imgs || []).length > 1 ? '<span class="engmore">+' + (it.imgs.length - 1) + "</span>" : "") + "</div>" : "") +
+        '<div class="engin"><div class="engtoprow"><div class="enggroup">' + esc(it.group) + (it.replied ? ' <span class="favon">✓ You commented</span>' : "") + "</div>" + engStarBtn(it.id) + "</div>" +
+        '<div class="engwho">' + (it.who.pic ? '<img src="' + esc(it.who.pic) + '" alt="">' : '<span class="av2"></span>') + "<span><b>" + esc(it.who.name) + "</b> · " + engAgo(it.at) + "</span></div>" +
+        (it.title ? "<h3>" + esc(it.title) + "</h3>" : "") + '<p class="engtext">' + esc(it.text.slice(0, 220)) + (it.text.length > 220 ? "…" : "") + "</p>" +
+        '<div class="engnums"><span>👍 ' + it.likes + "</span><span>💬 " + it.comments + '</span><span class="grow"></span><button class="btn small primary" type="button" data-eopen="' + esc(it.id) + '">Reply</button></div></div></article>';
+    }).join("") + "</div>";
+    var it0 = ENG.open && engFind(ENG.open);
+    if (it0) {
+      var th = ENG.threads[it0.id];
+      function cm(c, deep) { return '<div class="engc' + (deep ? " deep" : "") + (c.me ? " me" : "") + '"><b>' + esc(c.who.name) + "</b> <span class=\"hint\" style=\"margin:0\">" + engAgo(c.at) + "</span>" + (c.text ? "<p>" + esc(c.text) + "</p>" : "") + engPics(c.imgs || [], "engcpics") + "</div>" + (c.kids || []).map(function (k) { return cm(k, true); }).join(""); }
+      h += '<div class="engmodal" data-eclose><div class="engsheet" role="dialog" aria-label="Post"><button class="engx" type="button" data-eclose aria-label="Close">×</button>' +
+        '<div class="enggroup">' + esc(it0.group) + "</div>" + '<div class="engwho">' + (it0.who.pic ? '<img src="' + esc(it0.who.pic) + '" alt="">' : '<span class="av2"></span>') + "<span><b>" + esc(it0.who.name) + "</b> · " + engAgo(it0.at) + "</span></div>" +
+        (it0.title ? "<h2>" + esc(it0.title) + "</h2>" : "") + engPics(it0.imgs && it0.imgs.length ? it0.imgs : it0.img ? [it0.img] : [], "engbig") + '<p class="engfull">' + esc(it0.text) + "</p>" +
+        '<div class="row" style="gap:8px"><a class="btn small" href="' + esc(it0.url) + '" target="_blank" rel="noopener">Open in Skool ↗</a>' + engStarBtn(it0.id).replace('class="engstar', 'class="engstar big') + '<span class="hint" style="margin:0">' + (engIsSaved(it0.id) ? "Saved" : "Save") + '</span><span class="hint" style="margin:0;flex-basis:100%">Like it in Skool with one tap.</span></div>' +
+        '<h3 class="engh">Comments</h3>' + (!th ? '<p class="updating"><i class="spin"></i>Loading comments…</p>' : !th.ok ? '<p class="hint">' + esc(th.why || "Couldn’t load the comments.") + "</p>" : th.comments.length ? th.comments.map(function (c) { return cm(c, false); }).join("") : '<p class="hint">No comments yet. Be the first ✦</p>') +
+        '<div class="engreply"><textarea id="engDraft" rows="3" placeholder="Write something kind and real…">' + esc(ENG.draft) + '</textarea><div class="row" style="gap:8px"><button class="btn primary" type="button" data-eact="send"' + (ENG.sending ? " disabled" : "") + ">" + (ENG.sending ? "Sending…" : "Send") + '</button><span class="hint" style="margin:0">Nothing is sent until you tap Send.</span></div></div></div></div>';
+    }
+    box.innerHTML = h;
+  }
+  function engPics(list, cls) {
+    if (!list.length) return "";
+    return '<div class="engpics ' + cls + (list.length === 1 ? " one" : "") + '">' + list.map(function (u) { return '<a href="' + esc(u) + '" target="_blank" rel="noopener"><img src="' + esc(u) + '" alt="" loading="lazy"></a>'; }).join("") + "</div>";
+  }
+  function engOpen(id) {
+    var it = engFind(id); if (!it) return;
+    ENG.open = id; ENG.draft = ""; renderEngage();
+    if (!ENG.threads[id]) engAsk("engageThread", { postId: id, gid: it.gid }).then(function (r) { ENG.threads[id] = r || { ok: false }; if (ENG.open === id) renderEngage(); });
+  }
+  $("engBody").addEventListener("click", function (e) {
+    var t;
+    if ((t = e.target.closest("[data-estar]"))) { engStar(t.getAttribute("data-estar")); renderEngage(); return; }
+    if ((t = e.target.closest("[data-etab]"))) { ENG.tab = t.getAttribute("data-etab"); renderEngage(); return; }
+    if ((t = e.target.closest("[data-efilter]"))) { ENG.filter = t.getAttribute("data-efilter"); renderEngage(); return; }
+    if ((t = e.target.closest("[data-eeng]"))) {
+      var sl = t.getAttribute("data-eeng"), c = (ENG.mine || []).find(function (x) { return x.slug === sl; }) || { slug: sl, name: sl };
+      engFollow(c, !engIs(sl)); ENG.at = 0; renderEngage(); return;
+    }
+    if ((t = e.target.closest("[data-epromo]"))) {
+      var sp = t.getAttribute("data-epromo"), cc = (ENG.mine || []).find(function (x) { return x.slug === sp; }) || { slug: sp, name: sp }, g = promoGroupFor(sp);
+      if (g) { g.off = !g.off; if (!g.off) delete g.off; }
+      else S.groups.push({ id: uid(), name: cc.name, link: "https://www.skool.com/" + cc.slug, category: "", days: [], catList: [] });
+      save(); renderEngage();
+      g = promoGroupFor(sp); if (g && !g.off) toast(cc.name + " is on your promo list ✦ Set your level, days and category in Groups & offers.");
+      return;
+    }
+    if (e.target.closest("[data-eclose]") && (e.target.hasAttribute("data-eclose") || e.target.closest(".engx"))) { ENG.open = null; renderEngage(); return; }
+    if ((t = e.target.closest("[data-eact]"))) {
+      var a = t.getAttribute("data-eact");
+      if (a === "refresh") engLoad(true);
+      if (a === "pick") { ENG.pick = !(ENG.pick || !engList().length); if (!ENG.pick) engLoad(false); else if (!ENG.mine) engMine(); renderEngage(); }
+      if (a === "mine") engMine();
+      if (a === "send") {
+        var it = engFind(ENG.open), txt = ($("engDraft").value || "").trim();
+        if (!it || !txt) { toast("Write your comment first."); return; }
+        ENG.sending = true; ENG.draft = txt; renderEngage();
+        engAsk("engageReply", { gid: it.gid, rootId: it.id, text: txt }).then(function (r) {
+          ENG.sending = false;
+          if (r && r.ok) { it.replied = true; it.comments++; engSavedList().forEach(function (x) { if (x.id === it.id) x.replied = true; }); save(); ENG.draft = ""; delete ENG.threads[it.id]; toast("Sent ✦ You showed up for " + it.who.name.split(" ")[0] + "."); engOpen(it.id); }
+          else { toast((r && r.why) || "That didn’t send. Open it in Skool and reply there."); renderEngage(); }
+        });
+      }
+      return;
+    }
+    if ((t = e.target.closest("[data-eopen]"))) { engOpen(t.getAttribute("data-eopen")); return; }
+  });
+  $("engBody").addEventListener("change", function (e) { if (e.target.id === "engTab") { ENG.tab = e.target.value; renderEngage(); } });
+  $("engBody").addEventListener("input", function (e) {
+    if (e.target.id === "engQ") { ENG.q = e.target.value; var pos = e.target.selectionStart; renderEngage(); var q = $("engQ"); if (q) { q.focus(); try { q.setSelectionRange(pos, pos); } catch (x) {} } }
+    if (e.target.id === "engDraft") ENG.draft = e.target.value;
+  });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && ENG.open) { ENG.open = null; renderEngage(); } });
 
   /* ---------- Analytics (filled in by She Posts Assistant) ---------- */
   var AKEY = "sp-analytics-v1", hasAssistant = false, CONSENT = null, offAsk = false, SHOWREF = false, UPDATING = 0;
@@ -1675,6 +1905,7 @@
   window.addEventListener("message", function (e) {
     if (!e.data || e.data.source !== "sp-assistant") return;
     if (e.data.type === "access") { VIPOK = !!e.data.ok; ACCESS_STATE = e.data.state || ""; if (!$("vStats").hidden) renderStats(); return; }
+    if (e.data.type === "engageResult") { var cb = ENG_WAIT[e.data.rid]; if (cb) { delete ENG_WAIT[e.data.rid]; cb(e.data.data || { ok: false }); } return; }
     if (e.data.type === "hello") { $("toAssistant").hidden = false; if (!hasAssistant) { hasAssistant = true; autoSend(); if (!$("vStats").hidden) renderStats(); } return; }
     if (e.data.type === "consent") {
       if (e.data.error) { toast("Your Assistant didn\u2019t answer. Refresh this page and try again."); if (!$("vStats").hidden) renderStats(); return; }
@@ -1694,10 +1925,11 @@
     if (e.data.type === "groups" && Array.isArray(e.data.ops)) {
       var added = 0, updated = 0;
       e.data.ops.forEach(function (o) {
+        if (o && o.op === "engage" && o.c && o.c.slug) { if (engFollow(o.c, true)) added++; return; }
         var g = o && o.group; if (!g || !g.link) return;
         var b = gSlug(g);
         var cur = S.groups.find(function (x) { return x.id === g.id; }) || S.groups.find(function (x) { return gSlug(x) && gSlug(x) === b; }) || S.groups.find(function (x) { return gKey(x) && gKey(x) === gKey(g); });
-        if (cur) { ["name", "link", "category", "level", "days", "limit"].forEach(function (k) { if (g[k] !== undefined) cur[k] = g[k]; }); if (g.mine) cur.mine = true; delete cur.starter; updated++; }
+        if (cur) { ["name", "link", "category", "level", "days", "limit"].forEach(function (k) { if (g[k] !== undefined) cur[k] = g[k]; }); if (g.mine) cur.mine = true; delete cur.starter; delete cur.off; updated++; }
         else { S.groups.push(Object.assign({}, g)); added++; }
       });
       if (added || updated) { save(); if (!$("vGroups").hidden) renderGroups(); toast("Your Assistant " + (added ? "added " + added + (added === 1 ? " group" : " groups") : "updated " + updated + (updated === 1 ? " group" : " groups")) + " \u2726"); }
@@ -2284,7 +2516,11 @@
     renderOffers();
     function card(g) {
       var days = gDays(g);
-      return '<div class="gcard" data-g="' + g.id + '"><div class="grow">' +
+      var sw = g.mine ? "" : '<span class="gsws"><button type="button" class="gswitch' + (g.off ? "" : " on") + '" data-gon aria-pressed="' + !g.off + '" title="Promote here"><i></i>' + (g.off ? "Promote off" : "Promote on") + "</button>" +
+        '<button type="button" class="gswitch' + (engIs(gSlug(g)) ? " on" : "") + '" data-geng aria-pressed="' + engIs(gSlug(g)) + '" title="Show its posts in Engage"><i></i>Engage</button></span>';
+      if (!g.mine && g.off) return '<div class="gcard off" data-g="' + g.id + '"><div class="grow">' + sw + '<b class="gname">' + esc(g.name || "Untitled group") + '</b><span class="hint" style="margin:0">Turn it on if you promote here.</span>' +
+        '<button class="btn small danger" type="button" data-gdel>Remove</button></div></div>';
+      return '<div class="gcard" data-g="' + g.id + '"><div class="grow">' + sw +
         '<input type="text" aria-label="Name" data-f="name" value="' + esc(g.name) + '" placeholder="' + (g.mine ? "My community's name" : "Group name") + '">' +
         '<input class="glink" type="url" aria-label="Link" data-f="link" value="' + esc(g.link) + '" placeholder="https://www.skool.com/...">' +
         '<button class="btn small danger" type="button" data-gdel>Remove</button></div>' +
@@ -2303,7 +2539,7 @@
         '<div class="gdays gcat"><span class="gdl">Category</span>' + catField(g) + '</div>' +
         "</div>";
     }
-    var pg = promoGroups(), mg = mineGroups();
+    var pg = promoGroups().slice().sort(function (a, b) { return (a.off ? 1 : 0) - (b.off ? 1 : 0); }), mg = mineGroups();
     var miss = missingStarters().length; $("gStarter").hidden = !miss; $("gStarter").innerHTML = "&#10022; Add the starter groups (" + miss + ")";
     $("gList").innerHTML = pg.length ? pg.map(card).join("") : '<p class="hint">No promo groups yet. Add the groups where you share your offers.</p>';
     $("cList").innerHTML = mg.length ? mg.map(card).join("") : '<p class="hint">None yet.</p>';
@@ -2354,6 +2590,10 @@
       if (at === -1) ds.push(di); else ds.splice(at, 1);
       gg.days = ds.sort(); save(); renderGroups(); return;
     }
+    var ge = e.target.closest("[data-geng]");
+    if (ge) { var gg = S.groups.find(function (x) { return x.id === ge.closest("[data-g]").getAttribute("data-g"); }); if (gg) { var slg = (new URL(gg.link)).pathname.split("/")[1]; var onE = !engIs(slg); engFollow({ slug: slg, name: gg.name }, onE); ENG.at = 0; renderGroups(); toast(onE ? gg.name + "\u2019s posts will show in Engage \u2726" : gg.name + " is out of Engage."); } return; }
+    var sw = e.target.closest("[data-gon]");
+    if (sw) { var gs = S.groups.find(function (x) { return x.id === sw.closest("[data-g]").getAttribute("data-g"); }); if (gs) { gs.off = !gs.off; if (!gs.off) delete gs.off; save(); renderGroups(); toast(gs.off ? gs.name + " is off. It won\u2019t show on your days." : gs.name + " is on \u2726 Set your level, days and category."); } return; }
     var b = e.target.closest("[data-gdel]"); if (!b) return;
     var id = b.closest("[data-g]").getAttribute("data-g");
     arm(b, "Remove", "Tap again", function () { S.groups = S.groups.filter(function (x) { return x.id !== id; }); save(); renderGroups(); });
