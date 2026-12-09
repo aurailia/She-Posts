@@ -189,6 +189,11 @@
   .engpick { margin: 0 0 18px; }
   .engpick input[type=search] { width: 100%; margin: 4px 0 10px; }
   .englist { display: grid; gap: 6px; max-height: 460px; overflow: auto; padding-right: 4px; }
+  #engQ { width: 100%; box-sizing: border-box; background: #fffafc; color: #3b1434; border: 1px solid #e6d3df; border-radius: 12px; padding: 10px 14px; font: 15px Inter, sans-serif; margin: 4px 0 10px; }
+  .engpin { margin-left: auto; font: 600 13px Inter, sans-serif; color: #2f6f45; background: #e8f5ec; border-radius: 999px; padding: 3px 10px; white-space: nowrap; }
+  .engpromo { margin: 0 0 10px; } .engpromo summary { cursor: pointer; font-weight: 600; }
+  .goff { margin-top: 12px; } .goff summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
+  .gengnote { background: #fff6e3; border: 1px solid #e8cf94; border-radius: 12px; padding: 10px 14px; }
   .engrow { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto auto; gap: 10px; align-items: center; padding: 8px 10px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
   .engrow img, .englogo { width: 36px; height: 36px; border-radius: 9px; object-fit: cover; background: #efe6ec; display: block; }
   .engrow b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -622,7 +627,7 @@
       <a href="#favorites" data-nav="favorites"><svg class="ic" aria-hidden="true"><use href="#i-favs"/></svg>Favorites</a>
       <a href="#engage" data-nav="engage"><svg class="ic" aria-hidden="true"><use href="#i-engage"/></svg>Engage</a>
       <a href="#analytics" data-nav="analytics"><svg class="ic" aria-hidden="true"><use href="#i-analytics"/></svg>Analytics <span class="navnew" id="navNew" hidden></span></a>
-      <a href="#groups" data-nav="groups"><svg class="ic" aria-hidden="true"><use href="#i-groups"/></svg>Groups &amp; offers</a>
+      <a href="#groups" data-nav="groups"><svg class="ic" aria-hidden="true"><use href="#i-groups"/></svg>Promo groups</a>
     </nav>
     <div class="sbtools" id="sbTools"></div>
     <label class="sr" for="navSel">Go to</label>
@@ -632,7 +637,7 @@
       <option value="favorites">&#9733; Favorites</option>
       <option value="engage">&#128172; Engage</option>
       <option value="analytics">&#128200; Analytics</option>
-      <option value="groups">&#128101; Groups &amp; offers</option>
+      <option value="groups">&#128101; Promo groups</option>
     </select>
   </header>
 
@@ -742,7 +747,7 @@
           <div id="bForWrap" hidden style="margin-top:10px">
             <label for="bFor">Which community?</label>
             <select id="bFor"></select>
-            <p class="hint" id="bForHint" hidden>Add your own communities in <a href="#groups" style="color:var(--gold)">Groups &amp; offers</a> and they'll show up here.</p>
+            <p class="hint" id="bForHint" hidden>Add your own communities in <a href="#groups" style="color:var(--gold)">Promo groups</a> and they'll show up here.</p>
           </div>
         </div>
         <div class="field">
@@ -815,7 +820,7 @@
 
   <!-- GROUPS -->
   <section id="vGroups" hidden>
-    <h1>Groups &amp; offers</h1>
+    <h1>Promo groups</h1>
     <p class="lede">Set this up once. She Posts uses it to show you where to post each day.</p>
     <div id="grpWrap">
       <div class="gsec">
@@ -1386,6 +1391,14 @@
     });
   }
   function engList() { S.engage = S.engage || []; return S.engage; }
+  // Everything that shows in Engage: the groups you promote in, plus the communities you turned on just for engaging
+  function engAll() {
+    var out = [], seen = {};
+    function add(c) { var k = String(c.slug || "").toLowerCase().replace(/-\d+$/, ""); if (!k || seen[k]) return; seen[k] = 1; out.push(c); }
+    promoGroups().filter(function (g) { return !g.off && g.link; }).forEach(function (g) { var raw = ""; try { raw = new URL(g.link).pathname.split("/")[1]; } catch (e) {} if (raw) add({ slug: raw, name: g.name || raw, promo: true }); });
+    engList().forEach(add);
+    return out;
+  }
   function engIs(slug) { slug = String(slug || "").toLowerCase().replace(/-\d+$/, ""); return engList().some(function (c) { return String(c.slug).toLowerCase().replace(/-\d+$/, "") === slug; }); }
   function engFollow(c, on) {
     var l = engList(), k = String(c.slug).toLowerCase().replace(/-\d+$/, ""), at = l.findIndex(function (x) { return String(x.slug).toLowerCase().replace(/-\d+$/, "") === k; });
@@ -1395,7 +1408,7 @@
   }
   function promoGroupFor(slug) { var k = String(slug).toLowerCase().replace(/-\d+$/, ""); return S.groups.find(function (g) { return !g.mine && gSlug(g) === k; }); }
   function engLoad(force) {
-    var l = engList(); if (!l.length || ENG.busy) return;
+    var l = engAll(); if (!l.length || ENG.busy) return;
     if (!force && ENG.at && Date.now() - ENG.at < 15 * 60000) return;
     ENG.busy = true; ENG.err = ""; renderEngage();
     engAsk("engageFeed", { slugs: l.map(function (c) { return c.slug; }) }).then(function (r) {
@@ -1422,23 +1435,34 @@
   function engStarBtn(id) { var on = engIsSaved(id); return '<button type="button" class="engstar' + (on ? " on" : "") + '" data-estar="' + esc(id) + '" aria-pressed="' + on + '" title="' + (on ? "Remove from Saved" : "Save to come back to") + '">' + (on ? "\u2605" : "\u2606") + "</button>"; }
   function engAgo(t) { var m = Math.round((Date.now() - t) / 60000); if (m < 2) return "just now"; if (m < 60) return m + " min ago"; var h = Math.round(m / 60); if (h < 24) return h + (h === 1 ? " hour ago" : " hours ago"); var d = Math.round(h / 24); return d <= 1 ? "yesterday" : d + " days ago"; }
   function engSwitch(on, attr, slug, label) { return '<button type="button" class="gswitch' + (on ? " on" : "") + '" ' + attr + '="' + esc(slug) + '" aria-pressed="' + on + '"><i></i>' + label + "</button>"; }
+  document.addEventListener("click", function (e) { var a = e.target.closest && e.target.closest("[data-engpick]"); if (!a) return; ENG.pick = true; });
+  // Keep your place when the page redraws: the page scroll and the community list scroll
+  function keepPlace(fn) {
+    var y = window.scrollY, lists = [].map.call(document.querySelectorAll(".englist"), function (x) { return x.scrollTop; }), q = document.activeElement && document.activeElement.id === "engQ" ? document.activeElement.selectionStart : null;
+    fn();
+    [].forEach.call(document.querySelectorAll(".englist"), function (x, i) { if (lists[i] != null) x.scrollTop = lists[i]; });
+    window.scrollTo(0, y);
+    if (q != null) { var f = $("engQ"); if (f) { f.focus(); try { f.setSelectionRange(q, q); } catch (e) {} } }
+  }
   function renderEngage(opening) {
     var box = $("engBody"); if (!box) return;
     if (!hasAssistant) {
       box.innerHTML = '<div class="panel"><h2 style="margin-top:0">Engage works with your She Posts Assistant</h2><p>Your Assistant reads the posts from the communities you choose and sends your replies. Open She Posts in Chrome on your computer with the Assistant installed.</p><p class="hint" style="margin:0">Engage comes with Premium and VIP.</p></div>';
       return;
     }
-    if (opening && engList().length) engLoad(false);
-    var l = engList(), h = "";
+    if (opening && engAll().length) engLoad(false);
+    var l = engAll(), h = "";
     var counts = {}; ENG.items.forEach(function (it) { counts[it.slug] = (counts[it.slug] || 0) + 1; });
     var showPick = ENG.pick || !l.length;
+    if (showPick && !ENG.mine && !ENG.mineBusy && !ENG.mineTried) { ENG.mineTried = true; setTimeout(engMine, 0); } // your communities come in on their own, once
     if (ENG.tab !== "all" && !l.some(function (c) { return c.slug === ENG.tab; })) ENG.tab = "all";
     h += '<div class="row engtop">' + (l.length ? '<label class="engsel"><span>Community</span><select id="engTab">' +
       [{ slug: "all", name: "All communities" }].concat(l.slice().sort(function (a, b) { return a.name.localeCompare(b.name); })).map(function (c) { var n = c.slug === "all" ? ENG.items.filter(function (x) { return !x.mine; }).length : (counts[c.slug] || 0); return '<option value="' + esc(c.slug) + '"' + (ENG.tab === c.slug ? " selected" : "") + ">" + esc(c.name) + " (" + n + (n === 1 ? " post" : " posts") + ")</option>"; }).join("") + "</select></label>" : "<span></span>") +
       '<span class="row" style="gap:8px">' + (l.length ? '<button class="btn small" type="button" data-eact="refresh"' + (ENG.busy ? " disabled" : "") + ">" + (ENG.busy ? "Reading…" : "↻ Refresh") + "</button>" : "") +
       '<button class="btn small' + (showPick ? " primary" : "") + '" type="button" data-eact="pick">' + (showPick && l.length ? "Done choosing" : "Choose communities") + "</button></span></div>";
     if (showPick) {
-      h += '<div class="panel engpick"><h2 style="margin-top:0">My communities</h2><p class="hint">Turn on <b>Engage here</b> for the communities whose posts you want to see. <b>Promote here</b> puts a group on your days in She Posts. Everything starts off.</p>';
+      h += '<div class="panel engpick"><h2 style="margin-top:0">My communities</h2><p class="hint">The groups you promote in are always here. Turn on <b>Engage here</b> for any other community whose posts you want to see and comment on. Want to promote somewhere new? Add it in <a href="#groups">Promo groups</a>.</p>' +
+        (function () { var pr = engAll().filter(function (c) { return c.promo; }); return pr.length ? '<details class="engpromo"><summary>Your promo groups (' + pr.length + ") are always in Engage</summary><p class=\"hint\" style=\"margin:6px 0 0\">" + pr.map(function (c) { return esc(c.name); }).join(" \u00b7 ") + "</p></details>" : ""; })();
       if (!ENG.mine) h += '<div class="row"><button class="btn primary" type="button" data-eact="mine"' + (ENG.mineBusy ? " disabled" : "") + ">" + (ENG.mineBusy ? "Reading your communities…" : "Show my communities") + "</button></div>";
       else {
         var q = ENG.q.toLowerCase(), list = ENG.mine.filter(function (c) { return !q || c.name.toLowerCase().indexOf(q) !== -1; });
@@ -1447,7 +1471,7 @@
           '<div class="englist">' + list.slice(0, 200).map(function (c) {
             var pg = promoGroupFor(c.slug), promo = !!(pg && !pg.off);
             return '<div class="engrow">' + (c.logo ? '<img src="' + esc(c.logo) + '" alt="">' : '<span class="englogo"></span>') + '<b>' + esc(c.name) + "</b>" +
-              engSwitch(promo, "data-epromo", c.slug, "Promote here") + engSwitch(engIs(c.slug), "data-eeng", c.slug, "Engage here") + "</div>";
+              (promo ? '<span class="engpin">\u2713 Promo group</span>' : engSwitch(engIs(c.slug), "data-eeng", c.slug, "Engage here")) + "</div>";
           }).join("") + (list.length ? "" : '<p class="hint">No community matches that.</p>') + "</div>";
       }
       h += "</div>";
@@ -1496,21 +1520,21 @@
     if ((t = e.target.closest("[data-efilter]"))) { ENG.filter = t.getAttribute("data-efilter"); renderEngage(); return; }
     if ((t = e.target.closest("[data-eeng]"))) {
       var sl = t.getAttribute("data-eeng"), c = (ENG.mine || []).find(function (x) { return x.slug === sl; }) || { slug: sl, name: sl };
-      engFollow(c, !engIs(sl)); ENG.at = 0; renderEngage(); return;
+      engFollow(c, !engIs(sl)); ENG.at = 0; keepPlace(renderEngage); return;
     }
     if ((t = e.target.closest("[data-epromo]"))) {
       var sp = t.getAttribute("data-epromo"), cc = (ENG.mine || []).find(function (x) { return x.slug === sp; }) || { slug: sp, name: sp }, g = promoGroupFor(sp);
       if (g) { g.off = !g.off; if (!g.off) delete g.off; }
       else S.groups.push({ id: uid(), name: cc.name, link: "https://www.skool.com/" + cc.slug, category: "", days: [], catList: [] });
-      save(); renderEngage();
-      g = promoGroupFor(sp); if (g && !g.off) toast(cc.name + " is on your promo list ✦ Set your level, days and category in Groups & offers.");
+      save(); keepPlace(renderEngage);
+      g = promoGroupFor(sp); if (g && !g.off) toast(cc.name + " is on your promo list ✦ Set your level, days and category in Promo groups.");
       return;
     }
     if (e.target.closest("[data-eclose]") && (e.target.hasAttribute("data-eclose") || e.target.closest(".engx"))) { ENG.open = null; renderEngage(); return; }
     if ((t = e.target.closest("[data-eact]"))) {
       var a = t.getAttribute("data-eact");
       if (a === "refresh") engLoad(true);
-      if (a === "pick") { ENG.pick = !(ENG.pick || !engList().length); if (!ENG.pick) engLoad(false); else if (!ENG.mine) engMine(); renderEngage(); }
+      if (a === "pick") { ENG.pick = !(ENG.pick || !engAll().length); if (!ENG.pick) engLoad(false); else if (!ENG.mine) engMine(); renderEngage(); }
       if (a === "mine") engMine();
       if (a === "send") {
         var it = engFind(ENG.open), txt = ($("engDraft").value || "").trim();
@@ -1968,7 +1992,7 @@
         var g = o && o.group; if (!g || !g.link) return;
         var b = gSlug(g);
         var cur = S.groups.find(function (x) { return x.id === g.id; }) || S.groups.find(function (x) { return gSlug(x) && gSlug(x) === b; }) || S.groups.find(function (x) { return gKey(x) && gKey(x) === gKey(g); });
-        if (cur) { ["name", "link", "category", "level", "days", "limit"].forEach(function (k) { if (g[k] !== undefined) cur[k] = g[k]; }); if (g.mine) cur.mine = true; delete cur.starter; delete cur.off; updated++; }
+        if (cur) { ["name", "link", "category", "level", "days", "limit"].forEach(function (k) { if (g[k] !== undefined) cur[k] = g[k]; }); if (g.mine) cur.mine = true; delete cur.starter; if (g.off === true) cur.off = true; else delete cur.off; updated++; }
         else { S.groups.push(Object.assign({}, g)); added++; }
       });
       if (added || updated) { save(); if (!$("vGroups").hidden) renderGroups(); toast("Your Assistant " + (added ? "added " + added + (added === 1 ? " group" : " groups") : "updated " + updated + (updated === 1 ? " group" : " groups")) + " \u2726"); }
@@ -2003,11 +2027,11 @@
     clearTimeout(AUTO_T);
     AUTO_T = setTimeout(function () {
       QUIET_AT = Date.now();
-      window.postMessage({ source: "she-posts", type: "week", data: { posts: S.posts, groups: S.groups } }, location.origin);
+      window.postMessage({ source: "she-posts", type: "week", data: { posts: S.posts, groups: S.groups, engage: (S.engage || []).map(function (c) { return c.slug; }) } }, location.origin);
     }, 2500);
   }
   $("toAssistant").addEventListener("click", function () {
-    window.postMessage({ source: "she-posts", type: "week", data: { posts: S.posts, groups: S.groups } }, location.origin);
+    window.postMessage({ source: "she-posts", type: "week", data: { posts: S.posts, groups: S.groups, engage: (S.engage || []).map(function (c) { return c.slug; }) } }, location.origin);
   });
   $("marksCopy").addEventListener("click", function () {
     packMarks().then(function (code) { copy(code, "Copied. Send it to yourself, then paste it on your other device."); }, function () { toast("Something went wrong. Try again."); });
@@ -2160,7 +2184,7 @@
         '<div class="panel thispost"><span class="label">Move this post</span><div class="tpgrid">' +
           '<label for="moveDay">Day<select id="moveDay">' + dayOptions(d) + '</select></label>' +
           '<label for="moveFor">It\u2019s for<select id="moveFor">' + forOptions(cf) + '</select></label></div>' +
-          (mineGroups().length || (S.offers || []).length ? "" : '<p class="hint" style="margin:8px 0 0">Add your offers or your own community in <a href="#groups" style="color:var(--gold)">Groups &amp; offers</a> and they show up here.</p>') +
+          (mineGroups().length || (S.offers || []).length ? "" : '<p class="hint" style="margin:8px 0 0">Add your offers or your own community in <a href="#groups" style="color:var(--gold)">Promo groups</a> and they show up here.</p>') +
           '<div class="row" style="margin-top:12px"><button class="btn small danger" type="button" data-act="delete">Delete this post</button></div></div>' +
         '<div class="panel"><span class="label">Copy</span><div class="row">' +
           '<button class="btn primary small" type="button" data-act="copy-title">Copy title</button>' +
@@ -2180,7 +2204,7 @@
               (function () { var vs = []; ps.forEach(function (pp, ii) { if (pp.posted && pp.posted[g.id]) vs.push(ii + 1); }); return vs.length ? '<span class="gvers">' + vs.map(function (n) { return '<span class="vtag' + (ps[n - 1].id === cur.id ? " me" : "") + '">Post ' + n + "</span>"; }).join("") + "</span>" : ""; })() +
               "</span>" +
               '<button class="tick' + (mine ? " on" : "") + (full ? " full" : "") + '" type="button" data-tick="' + g.id + '"' + (full ? " disabled" : "") + ">" + (mine ? "\u2713 Post " + (ps.indexOf(cur) + 1) + " posted" : full ? "Full today" : "Mark Post " + (ps.indexOf(cur) + 1) + " posted") + "</button></div>";
-          }).join("") + "</div>" : cf === "social" ? '<p class="hint">A social media post. Copy it and share it wherever you like.</p>' : '<p class="hint">' + (promoGroups().length ? "None of your promo groups take promos on " + DAYS[d] + "." : "Add your promo groups in") +  ' <a href="#groups" style="color:var(--gold)">Groups &amp; offers</a>' + (promoGroups().length ? " to change their days." : ".") + "</p>") +
+          }).join("") + "</div>" : cf === "social" ? '<p class="hint">A social media post. Copy it and share it wherever you like.</p>' : '<p class="hint">' + (promoGroups().length ? "None of your promo groups take promos on " + DAYS[d] + "." : "Add your promo groups in") +  ' <a href="#groups" style="color:var(--gold)">Promo groups</a>' + (promoGroups().length ? " to change their days." : ".") + "</p>") +
           (today.length && off ? '<p class="hint">' + off + (off === 1 ? " group doesn\u2019t" : " groups don\u2019t") + " take promos on " + DAYS[d] + '. <a href="#groups" style="color:var(--gold)">Change days</a></p>' : "") +
         "</details>" +
 
@@ -2555,9 +2579,8 @@
     renderOffers();
     function card(g) {
       var days = gDays(g);
-      var sw = g.mine ? "" : '<span class="gsws"><button type="button" class="gswitch' + (g.off ? "" : " on") + '" data-gon aria-pressed="' + !g.off + '" title="Promote here"><i></i>' + (g.off ? "Promote off" : "Promote on") + "</button>" +
-        '<button type="button" class="gswitch' + (engIs(gSlug(g)) ? " on" : "") + '" data-geng aria-pressed="' + engIs(gSlug(g)) + '" title="Show its posts in Engage"><i></i>Engage</button></span>';
-      if (!g.mine && g.off) return '<div class="gcard off" data-g="' + g.id + '"><div class="grow">' + sw + '<b class="gname">' + esc(g.name || "Untitled group") + '</b><span class="hint" style="margin:0">Turn it on if you promote here.</span>' +
+      var sw = "";
+      if (!g.mine && g.off) return '<div class="gcard off" data-g="' + g.id + '"><div class="grow"><b class="gname">' + esc(g.name || "Untitled group") + '</b><button class="btn small" type="button" data-gon>Promote here</button>' +
         '<button class="btn small danger" type="button" data-gdel>Remove</button></div></div>';
       return '<div class="gcard" data-g="' + g.id + '"><div class="grow">' + sw +
         '<input type="text" aria-label="Name" data-f="name" value="' + esc(g.name) + '" placeholder="' + (g.mine ? "My community's name" : "Group name") + '">' +
@@ -2578,9 +2601,11 @@
         '<div class="gdays gcat"><span class="gdl">Category</span>' + catField(g) + '</div>' +
         "</div>";
     }
-    var pg = promoGroups().slice().sort(function (a, b) { return (a.off ? 1 : 0) - (b.off ? 1 : 0); }), mg = mineGroups();
+    var allPg = promoGroups(), pg = allPg.filter(function (g) { return !g.off; }), offN = allPg.length - pg.length, mg = mineGroups();
     var miss = missingStarters().length; $("gStarter").hidden = !miss; $("gStarter").innerHTML = "&#10022; Add the starter groups (" + miss + ")";
-    $("gList").innerHTML = pg.length ? pg.map(card).join("") : '<p class="hint">No promo groups yet. Add the groups where you share your offers.</p>';
+    $("gList").innerHTML = '<p class="hint gengnote">These are the groups you promote in. They show up in Engage on their own. To engage in a community you don\u2019t promote in, go to <a href="#engage" data-engpick>Engage, then Choose communities</a>.</p>' +
+      (pg.length ? pg.map(card).join("") : '<p class="hint">No promo groups yet. Add the groups where you share your offers.</p>') +
+      (offN ? '<details class="goff"><summary>Not promoting here (' + offN + ")</summary>" + allPg.filter(function (g) { return g.off; }).map(card).join("") + "</details>" : "");
     $("cList").innerHTML = mg.length ? mg.map(card).join("") : '<p class="hint">None yet.</p>';
   }
   $("cAdd").addEventListener("click", function () {
