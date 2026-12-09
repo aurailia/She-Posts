@@ -190,6 +190,7 @@
   .engpick input[type=search] { width: 100%; margin: 4px 0 10px; }
   .englist { display: grid; gap: 6px; max-height: 460px; overflow: auto; padding-right: 4px; }
   #engQ { width: 100%; box-sizing: border-box; background: #fffafc; color: #3b1434; border: 1px solid #e6d3df; border-radius: 12px; padding: 10px 14px; font: 15px Inter, sans-serif; margin: 4px 0 10px; }
+  .engcat { text-transform: none; letter-spacing: 0; font-weight: 500; color: #8a6a80; }
   .engpin { margin-left: auto; font: 600 13px Inter, sans-serif; color: #2f6f45; background: #e8f5ec; border-radius: 999px; padding: 3px 10px; white-space: nowrap; }
   .engpromo { margin: 0 0 10px; } .engpromo summary { cursor: pointer; font-weight: 600; }
   .goff { margin-top: 12px; } .goff summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
@@ -1479,14 +1480,31 @@
     if (!l.length) { box.innerHTML = h; return; }
     if (ENG.err) h += '<p class="hint warnline">' + esc(ENG.err) + "</p>";
     var items = ENG.filter === "saved" ? engSavedList().filter(function (it) { return ENG.tab === "all" || it.slug === ENG.tab; }).map(function (it) { return ENG.items.find(function (x) { return x.id === it.id; }) || it; })
-      : ENG.items.filter(function (it) { return (ENG.tab === "all" || it.slug === ENG.tab) && !it.mine && (ENG.filter === "all" || !it.replied); });
-    h += '<div class="row" style="gap:8px;margin:0 0 12px"><div class="ptabs" role="group" aria-label="Show">' + [["all", "All posts"], ["new", "Not commented yet"], ["saved", "\u2605 Saved" + (engSavedList().length ? " (" + engSavedList().length + ")" : "")]].map(function (f) { return '<button type="button" class="ptab' + (ENG.filter === f[0] ? " on" : "") + '" data-efilter="' + f[0] + '">' + f[1] + "</button>"; }).join("") + "</div>" +
+      : ENG.items.filter(function (it) {
+          if (!(ENG.tab === "all" || it.slug === ENG.tab)) return false;
+          if (ENG.filter === "mine") return !!it.mine;
+          if (it.mine) return false;
+          if (ENG.filter === "new") return !it.replied;
+          if (ENG.filter === "mention") return !!it.mentioned;
+          return true;
+        });
+    // Today or yesterday, and one category at a time
+    var d0 = new Date(); d0.setHours(0, 0, 0, 0); var t0 = d0.getTime(), y0 = t0 - 86400000;
+    if (ENG.day === "today") items = items.filter(function (it) { return it.at >= t0; });
+    else if (ENG.day === "yday") items = items.filter(function (it) { return it.at >= y0 && it.at < t0; });
+    var catsHere = {}; if (ENG.tab !== "all") ENG.items.forEach(function (it) { if (it.slug === ENG.tab && it.cat) catsHere[it.cat] = (catsHere[it.cat] || 0) + 1; });
+    if (ENG.cat && (ENG.tab === "all" || !catsHere[ENG.cat])) ENG.cat = "";
+    if (ENG.cat) items = items.filter(function (it) { return it.cat === ENG.cat; });
+    var mentN = ENG.items.filter(function (it) { return it.mentioned && !it.mine && (ENG.tab === "all" || it.slug === ENG.tab); }).length;
+    h += '<div class="row" style="gap:8px;margin:0 0 8px;flex-wrap:wrap"><div class="ptabs" role="group" aria-label="When">' + [["all", "Today and yesterday"], ["today", "Today"], ["yday", "Yesterday"]].map(function (f) { return '<button type="button" class="ptab' + ((ENG.day || "all") === f[0] ? " on" : "") + '" data-eday="' + f[0] + '">' + f[1] + "</button>"; }).join("") + "</div>" +
+      (Object.keys(catsHere).length ? '<label class="engsel"><span>Category</span><select id="engCat"><option value="">All categories</option>' + Object.keys(catsHere).sort().map(function (c) { return '<option value="' + esc(c) + '"' + (ENG.cat === c ? " selected" : "") + ">" + esc(c) + " (" + catsHere[c] + ")</option>"; }).join("") + "</select></label>" : "") + "</div>";
+    h += '<div class="row" style="gap:8px;margin:0 0 12px"><div class="ptabs" role="group" aria-label="Show">' + [["all", "All posts"], ["new", "Not commented yet"], ["mention", "Mentions me" + (mentN ? " (" + mentN + ")" : "")], ["mine", "My posts"], ["saved", "\u2605 Saved" + (engSavedList().length ? " (" + engSavedList().length + ")" : "")]].map(function (f) { return '<button type="button" class="ptab' + (ENG.filter === f[0] ? " on" : "") + '" data-efilter="' + f[0] + '">' + f[1] + "</button>"; }).join("") + "</div>" +
       (ENG.at ? '<span class="hint" style="margin:0">Updated ' + engAgo(ENG.at) + "</span>" : "") + "</div>";
     if (ENG.busy && !ENG.items.length && ENG.filter !== "saved") h += '<div class="panel"><p class="updating" style="margin:0"><i class="spin"></i>Reading today’s posts. This can take a minute.</p></div>';
-    else if (!items.length) h += '<div class="panel"><p style="margin:0">' + (ENG.filter === "saved" ? "Nothing saved yet. Tap the \u2606 on any post to keep it here, even after it\u2019s older than two days." : ENG.filter === "new" ? "You’ve shown up everywhere today ✦" : "No new posts in the last two days here.") + "</p></div>";
+    else if (!items.length) h += '<div class="panel"><p style="margin:0">' + (ENG.filter === "saved" ? "Nothing saved yet. Tap the \u2606 on any post to keep it here, even after it\u2019s older than two days." : ENG.filter === "new" ? "You’ve shown up everywhere today ✦" : ENG.filter === "mention" ? "Nobody mentioned you in the last two days." : ENG.filter === "mine" ? "None of your own posts from the last two days are here. Your posts in your promo groups and Engage communities show up here, with their comments." : "No new posts in the last two days here.") + "</p></div>";
     else h += '<div class="cgrid engrid">' + items.map(function (it) {
       return '<article class="engcard" data-eopen="' + esc(it.id) + '">' + (it.img ? '<div class="engimg" style="background-image:url(\'' + esc(it.img) + '\')">' + ((it.imgs || []).length > 1 ? '<span class="engmore">+' + (it.imgs.length - 1) + "</span>" : "") + "</div>" : "") +
-        '<div class="engin"><div class="engtoprow"><div class="enggroup">' + esc(it.group) + (it.replied ? ' <span class="favon">✓ You commented</span>' : "") + "</div>" + engStarBtn(it.id) + "</div>" +
+        '<div class="engin"><div class="engtoprow"><div class="enggroup">' + esc(it.group) + (it.cat ? ' <span class="engcat">\u00b7 ' + esc(it.cat) + "</span>" : "") + (it.mentioned ? ' <span class="favon">@ mentions you</span>' : "") + (it.replied ? ' <span class="favon">✓ You commented</span>' : "") + "</div>" + engStarBtn(it.id) + "</div>" +
         '<div class="engwho">' + (it.who.pic ? '<img src="' + esc(it.who.pic) + '" alt="">' : '<span class="av2"></span>') + "<span><b>" + esc(it.who.name) + "</b> · " + engAgo(it.at) + "</span></div>" +
         (it.title ? "<h3>" + esc(it.title) + "</h3>" : "") + '<p class="engtext">' + esc(it.text.slice(0, 220)) + (it.text.length > 220 ? "…" : "") + "</p>" +
         '<div class="engnums"><span>👍 ' + it.likes + "</span><span>💬 " + it.comments + '</span><span class="grow"></span><button class="btn small primary" type="button" data-eopen="' + esc(it.id) + '">Reply</button></div></div></article>';
@@ -1517,7 +1535,8 @@
     var t;
     if ((t = e.target.closest("[data-estar]"))) { engStar(t.getAttribute("data-estar")); renderEngage(); return; }
     if ((t = e.target.closest("[data-etab]"))) { ENG.tab = t.getAttribute("data-etab"); renderEngage(); return; }
-    if ((t = e.target.closest("[data-efilter]"))) { ENG.filter = t.getAttribute("data-efilter"); renderEngage(); return; }
+    if ((t = e.target.closest("[data-efilter]"))) { ENG.filter = t.getAttribute("data-efilter"); keepPlace(renderEngage); return; }
+    if ((t = e.target.closest("[data-eday]"))) { ENG.day = t.getAttribute("data-eday"); keepPlace(renderEngage); return; }
     if ((t = e.target.closest("[data-eeng]"))) {
       var sl = t.getAttribute("data-eeng"), c = (ENG.mine || []).find(function (x) { return x.slug === sl; }) || { slug: sl, name: sl };
       engFollow(c, !engIs(sl)); ENG.at = 0; keepPlace(renderEngage); return;
@@ -1550,7 +1569,7 @@
     }
     if ((t = e.target.closest("[data-eopen]"))) { engOpen(t.getAttribute("data-eopen")); return; }
   });
-  $("engBody").addEventListener("change", function (e) { if (e.target.id === "engTab") { ENG.tab = e.target.value; renderEngage(); } });
+  $("engBody").addEventListener("change", function (e) { if (e.target.id === "engTab") { ENG.tab = e.target.value; ENG.cat = ""; renderEngage(); } if (e.target.id === "engCat") { ENG.cat = e.target.value; keepPlace(renderEngage); } });
   $("engBody").addEventListener("input", function (e) {
     if (e.target.id === "engQ") { ENG.q = e.target.value; var pos = e.target.selectionStart; renderEngage(); var q = $("engQ"); if (q) { q.focus(); try { q.setSelectionRange(pos, pos); } catch (x) {} } }
     if (e.target.id === "engDraft") ENG.draft = e.target.value;
