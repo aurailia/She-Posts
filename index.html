@@ -1519,11 +1519,25 @@
       h += '<div class="engmodal" data-eclose><div class="engsheet" role="dialog" aria-label="Post"><button class="engx" type="button" data-eclose aria-label="Close">×</button>' +
         '<div class="enggroup">' + esc(it0.group) + "</div>" + '<div class="engwho">' + (it0.who.pic ? '<img src="' + esc(it0.who.pic) + '" alt="">' : '<span class="av2"></span>') + "<span><b>" + esc(it0.who.name) + "</b> · " + engAgo(it0.at) + "</span></div>" +
         (it0.title ? "<h2>" + esc(it0.title) + "</h2>" : "") + engPics(it0.imgs && it0.imgs.length ? it0.imgs : it0.img ? [it0.img] : [], "engbig") + '<p class="engfull">' + esc(it0.text) + "</p>" +
-        '<div class="row" style="gap:8px"><a class="btn small" href="' + esc(it0.url) + '" target="_blank" rel="noopener">Open in Skool ↗</a>' + engStarBtn(it0.id).replace('class="engstar', 'class="engstar big') + '<span class="hint" style="margin:0">' + (engIsSaved(it0.id) ? "Saved" : "Save") + '</span><span class="hint" style="margin:0;flex-basis:100%">Like it in Skool with one tap.</span></div>' +
-        '<h3 class="engh">Comments</h3>' + (!th ? '<p class="updating"><i class="spin"></i>Loading comments…</p>' : !th.ok ? '<p class="hint">' + esc(th.why || "Couldn’t load the comments.") + "</p>" : th.comments.length ? th.comments.map(function (c) { return cm(c, false); }).join("") : '<p class="hint">No comments yet. Be the first ✦</p>') +
-        '<div class="engreply"><textarea id="engDraft" rows="3" placeholder="Write something kind and real…">' + esc(ENG.draft) + '</textarea><div class="row" style="gap:8px"><button class="btn primary" type="button" data-eact="send"' + (ENG.sending ? " disabled" : "") + ">" + (ENG.sending ? "Sending…" : "Send") + '</button><span class="hint" style="margin:0">Nothing is sent until you tap Send.</span></div></div></div></div>';
+        '<div class="row" style="gap:8px"><a class="btn small primary" href="' + esc(it0.url) + '" target="_blank" rel="noopener">Reply in Skool ↗</a>' + engStarBtn(it0.id).replace('class="engstar', 'class="engstar big') + '<span class="hint" style="margin:0">' + (engIsSaved(it0.id) ? "Saved" : "Save") + '</span><span class="hint" style="margin:0;flex-basis:100%">Want to add a picture, GIF or voice note? Reply in Skool. For a quick note, write it here.</span></div>' +
+        // Quick reply sits right under the post, so a busy post never means scrolling to the bottom
+        '<div class="engreply"><textarea id="engDraft" rows="2" placeholder="Quick reply, something kind and real…">' + esc(ENG.draft) + '</textarea><div class="row" style="gap:8px"><button class="btn small" type="button" data-eact="send"' + (ENG.sending ? " disabled" : "") + ">" + (ENG.sending ? "Sending…" : "Send") + '</button><span class="hint" style="margin:0">Nothing is sent until you tap Send.</span></div></div>' +
+        engComments(th, cm) + "</div></div>";
     }
     box.innerHTML = h;
+  }
+  // Busy posts show the newest few comments, plus yours and any that mention you. Tap to see the rest.
+  function engComments(th, cm) {
+    if (!th) return '<h3 class="engh">Comments</h3><p class="updating"><i class="spin"></i>Loading comments…</p>';
+    if (!th.ok) return '<h3 class="engh">Comments</h3><p class="hint">' + esc(th.why || "Couldn’t load the comments.") + "</p>";
+    var all = th.comments.slice().sort(function (a, b) { return b.at - a.at; });
+    if (!all.length) return '<h3 class="engh">Comments</h3><p class="hint">No comments yet. Be the first ✦</p>';
+    var it = engFind(ENG.open), total = Math.max(all.length, (it && it.comments) || 0);
+    var show = ENG.allc ? all : all.filter(function (c, i) { return i < 5 || c.me || c.mentioned || (c.kids || []).some(function (k) { return k.me || k.mentioned; }); });
+    var more = total - show.length;
+    return '<h3 class="engh">Comments <span class="hint" style="margin:0;font:400 14px Inter,sans-serif">' + total + (ENG.allc ? "" : " · newest first") + "</span></h3>" +
+      show.map(function (c) { return cm(c, false); }).join("") +
+      (more > 0 ? '<div class="row"><button class="btn small" type="button" data-eact="allc">Show ' + (all.length > show.length ? "all " + all.length : "more") + " comments</button>" + (total > all.length ? '<a class="hint" style="margin:0" href="' + esc(it.url) + '" target="_blank" rel="noopener">See all ' + total + " in Skool ↗</a>" : "") + "</div>" : "");
   }
   function engPics(list, cls) {
     if (!list.length) return "";
@@ -1531,7 +1545,7 @@
   }
   function engOpen(id) {
     var it = engFind(id); if (!it) return;
-    ENG.open = id; ENG.draft = ""; renderEngage();
+    ENG.open = id; ENG.draft = ""; ENG.allc = false; renderEngage();
     if (!ENG.threads[id]) engAsk("engageThread", { postId: id, gid: it.gid }).then(function (r) { ENG.threads[id] = r || { ok: false }; if (ENG.open === id) renderEngage(); });
   }
   $("engBody").addEventListener("click", function (e) {
@@ -1558,6 +1572,7 @@
       if (a === "refresh") engLoad(true);
       if (a === "pick") { ENG.pick = !(ENG.pick || !engAll().length); if (!ENG.pick) engLoad(false); else if (!ENG.mine) engMine(); renderEngage(); }
       if (a === "mine") engMine();
+      if (a === "allc") { ENG.allc = true; var sh = document.querySelector(".engsheet"), y = sh ? sh.scrollTop : 0; renderEngage(); sh = document.querySelector(".engsheet"); if (sh) sh.scrollTop = y; }
       if (a === "send") {
         var it = engFind(ENG.open), txt = ($("engDraft").value || "").trim();
         if (!it || !txt) { toast("Write your comment first."); return; }
