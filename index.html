@@ -425,6 +425,10 @@
   .sgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 10px; }
   .sgrid .srow { margin: 0; }
   #vStats .hint { font-size: 16px; }
+  .sincenew { background: #fff6e3; border: 1px solid #e8cf94; border-radius: 14px; padding: 12px 16px; margin: 0 0 16px; font-size: 16px; line-height: 1.7; }
+  .sincenew .plus { display: inline-block; background: #e8f5ec; color: #2f6f45; font-weight: 700; border-radius: 999px; padding: 1px 10px; margin: 2px 4px 2px 0; font-size: 14.5px; }
+  .newtag { display: inline-block; background: #fbe3ea; color: #9b2f5a; font: 700 11.5px Inter, sans-serif; letter-spacing: .04em; text-transform: uppercase; border-radius: 999px; padding: 1px 8px; vertical-align: 2px; }
+  .navnew { display: inline-block; background: #e8f5ec; color: #2f6f45; font: 700 12px Inter, sans-serif; border-radius: 999px; padding: 1px 7px; margin-left: 4px; }
   .srow .nm { font-size: 17px; }
   .srow .sub { font-size: 15.5px; color: var(--muted); }
   .srow .q { font-size: 16px; }
@@ -617,7 +621,7 @@
       <a href="#build" data-nav="build"><svg class="ic" aria-hidden="true"><use href="#i-build"/></svg>Build a post</a>
       <a href="#favorites" data-nav="favorites"><svg class="ic" aria-hidden="true"><use href="#i-favs"/></svg>Favorites</a>
       <a href="#engage" data-nav="engage"><svg class="ic" aria-hidden="true"><use href="#i-engage"/></svg>Engage</a>
-      <a href="#analytics" data-nav="analytics"><svg class="ic" aria-hidden="true"><use href="#i-analytics"/></svg>Analytics</a>
+      <a href="#analytics" data-nav="analytics"><svg class="ic" aria-hidden="true"><use href="#i-analytics"/></svg>Analytics <span class="navnew" id="navNew" hidden></span></a>
       <a href="#groups" data-nav="groups"><svg class="ic" aria-hidden="true"><use href="#i-groups"/></svg>Groups &amp; offers</a>
     </nav>
     <div class="sbtools" id="sbTools"></div>
@@ -1300,9 +1304,10 @@
     else if (h === "build") { show("vBuild"); renderBuild(); }
     else if (h === "groups") { show("vGroups"); renderGroups(); }
     else if (h === "favorites") { show("vFavs"); renderFavs(); }
-    else if (h === "analytics") { show("vStats"); renderStats(); }
+    else if (h === "analytics") { show("vStats"); statsOpen(); renderStats(); }
     else if (h === "engage") { show("vEngage"); renderEngage(true); }
     else { show("vWeek"); renderWeek(); }
+    navNew();
     if (keep !== true) window.scrollTo(0, 0);
   }
   window.addEventListener("hashchange", function () { route(); });
@@ -1588,6 +1593,31 @@
       '<div class="row"><a class="btn primary" href="' + VIP_LINK + '" target="_blank" rel="noopener">See Premium</a></div>' +
       '<p class="hint" style="margin:12px 0 0">Already Premium or VIP? Install She Posts Assistant in Chrome, open it next to Skool, and your numbers show up here.</p></div>';
   }
+  // "+ new since you last looked": the time you last opened Analytics, kept on this device
+  var STATSEEN = null;
+  function statsSeenStored() { try { return Number(localStorage.getItem("sp-stats-seen") || 0); } catch (e) { return 0; } }
+  function statsOpen() { STATSEEN = statsSeenStored(); try { localStorage.setItem("sp-stats-seen", String(Date.now())); } catch (e) {} navNew(); }
+  // What came in since a moment in time, across everything (not just the chosen range)
+  function sinceNew(A, t) {
+    var out = { likes: 0, comments: 0, members: 0, waiting: 0, money: 0, pays: 0 }; if (!A || !t) return out;
+    (A.posts || []).forEach(function (p) { (p.groups || []).forEach(function (g) {
+      if (g.postedAt >= t) { out.likes += g.likes || 0; out.comments += g.comments || 0; return; }
+      var pts = (g.s || []).slice().sort(function (a, b) { return a[0] - b[0]; }), base = null;
+      pts.forEach(function (x) { if (x[0] <= t) base = x; }); if (!base) return;
+      out.likes += Math.max(0, (g.likes || 0) - base[1]); out.comments += Math.max(0, (g.comments || 0) - base[2]);
+    }); });
+    var seenM = {}; (A.newMembers || []).forEach(function (n) { if (n.joinedAt > t && !seenM[n.id]) { seenM[n.id] = 1; out.members++; } });
+    out.waiting = (A.waiting || []).filter(function (w) { return w.at > t; }).length;
+    ((A.referrals && A.referrals.pays) || []).forEach(function (p) { if (p.t > t) { out.money += p.a || 0; out.pays++; } });
+    return out;
+  }
+  function navNew() {
+    var el = $("navNew"); if (!el) return;
+    var A = null; try { A = loadA(); } catch (e) {}
+    var onStats = !$("vStats").hidden, n = onStats ? null : sinceNew(A && !A.off ? A : null, statsSeenStored());
+    var k = n ? n.comments + n.members + n.pays : 0;
+    el.hidden = !k; el.textContent = k ? "+" + k : "";
+  }
   function renderStats() {
     var A = loadA(), box = $("statsBody");
     if (hasAssistant && VIPOK === false) { box.innerHTML = vipCard(ACCESS_STATE === "premium"); return; }
@@ -1610,6 +1640,14 @@
       '<span class="row" style="gap:10px">' + (UPDATING
         ? '<span class="updating"><i class="spin"></i>Updating your numbers now. This can take a few minutes.</span>'
         : '<span class="hint" style="margin:0">Updated ' + ago(A.at) + "</span>" + (hasAssistant ? '<button class="btn small" type="button" data-sact="refresh">Update now</button>' : "")) + "</span></div>";
+    var SN = sinceNew(CK ? (function () { var B = JSON.parse(JSON.stringify(A)); B.posts = B.posts.filter(function (p) { return (p.comms || []).indexOf(CK) !== -1; }); B.waiting = (B.waiting || []).filter(function (w) { return (w.comms || []).indexOf(CK) !== -1; }); B.newMembers = (B.newMembers || []).filter(function (n) { return n.community === CK; }); return B; })() : A, STATSEEN);
+    var snBits = [];
+    if (SN.comments) snBits.push("+" + SN.comments + (SN.comments === 1 ? " comment" : " comments"));
+    if (SN.likes) snBits.push("+" + SN.likes + (SN.likes === 1 ? " like" : " likes"));
+    if (SN.members) snBits.push("+" + SN.members + (SN.members === 1 ? " new member" : " new members"));
+    if (SN.waiting) snBits.push(SN.waiting + (SN.waiting === 1 ? " new comment waiting on you" : " new comments waiting on you"));
+    if (SN.pays && !CK) snBits.push("+" + money(SN.money) + " referral money");
+    if (STATSEEN) html += '<div class="sincenew">' + (snBits.length ? '<b>Since you last looked ' + esc(ago(STATSEEN)) + ":</b> " + snBits.map(function (x) { return '<span class="plus">' + esc(x) + "</span>"; }).join(" ") : "Nothing new since you last looked " + esc(ago(STATSEEN)) + ". Your numbers are all caught up.") + "</div>";
     if (A.referrals) html += '<div class="row" style="margin:-4px 0 16px"><button class="btn small refbtn" type="button" data-sact="showRefs">&#128176; Your referral earnings' + (A.referrals.payout ? " \u00b7 " + money(A.referrals.payout.lifetime) : "") + "</button></div>";
     // Only what happened in the chosen time, for the chosen community
     A = JSON.parse(JSON.stringify(A));
@@ -1656,7 +1694,7 @@
     var W = A.waiting || [];
     html += '<div class="sblock"><h2>&#128172; Comments waiting on you</h2><p class="hint">Replying fast keeps your post showing up for more people.</p>' +
       (W.length ? W.slice(0, 20).map(function (w) {
-        return '<div class="srow">' + avatar(w.pic) + '<div class="grow"><div class="nm">' + prof({ name: w.who, handle: w.handle }) + '</div><div class="sub">' + ago(w.at) + " · " + esc(w.group || "") + " · " + esc((w.title || "").slice(0, 60)) + '</div>' +
+        return '<div class="srow">' + avatar(w.pic) + '<div class="grow"><div class="nm">' + prof({ name: w.who, handle: w.handle }) + (STATSEEN && w.at > STATSEEN ? ' <span class="newtag">New</span>' : "") + '</div><div class="sub">' + ago(w.at) + " · " + esc(w.group || "") + " · " + esc((w.title || "").slice(0, 60)) + '</div>' +
           (w.text ? '<div class="q">“' + esc(w.text) + '”</div>' : "") + '</div><div class="row" style="flex-direction:column;gap:6px">' +
           '<a class="btn small primary" href="' + esc(w.url) + '" target="_blank" rel="noopener">Reply &#8599;</a><button class="btn small" type="button" data-sact="done" data-id="' + esc(w.id) + '">Done</button></div></div>';
       }).join("") : '<div class="panel"><p style="margin:0">You’re all caught up ✦</p></div>') + "</div>";
@@ -1767,7 +1805,7 @@
           var badge = n.tier && TL[n.tier] ? '<span class="tier ' + n.tier + '">' + TL[n.tier] + (n.interval === "year" ? " yearly" : "") + "</span>" : n.tier ? '<span class="tier premium">Paid</span>' : "";
           var up = n.upgradedAt ? '<div class="msub">Upgraded about ' + fmtD(n.upgradedAt) + "</div>" : n.gifted ? '<div class="msub">Given free access</div>' : "";
           var also = n.alsoIn === null || n.alsoIn === undefined ? "Still checking where else they hang out." : n.alsoIn.length ? "Also in " + esc(n.alsoIn.join(", ")) + ". A hint about where they found you, not proof." : "Not in any of your promo groups.";
-          return '<div class="mcard"><div class="mhead">' + avatar(n.pic) + '<div class="grow"><div class="nm">' + prof(n) + '</div><div class="msub">Joined ' + fmtD(n.joinedAt) +
+          return '<div class="mcard"><div class="mhead">' + avatar(n.pic) + '<div class="grow"><div class="nm">' + prof(n) + (STATSEEN && n.joinedAt > STATSEEN ? ' <span class="newtag">New</span>' : "") + '</div><div class="msub">Joined ' + fmtD(n.joinedAt) +
             (!CK && CM.length > 1 ? " \u00b7 " + esc((CM.find(function (x) { return x.slug === n.community; }) || {}).name || "") : "") + "</div>" + up + "</div></div>" + badge +
             '<details class="more"><summary>More</summary><p class="hint" style="margin:6px 0 0">' + also + "</p></details></div>";
         }).join("") + "</div>" : '<div class="panel"><p style="margin:0">' + (NM.length ? "No one in this group yet." : "New members show up here as they join.") + "</p></div>") + "</div>";
@@ -1920,6 +1958,7 @@
       try { localStorage.setItem(AKEY, JSON.stringify(e.data.data)); }
       catch (err) { var lite = JSON.parse(JSON.stringify(e.data.data)); lite.posts.forEach(function (p) { p.thumb = ""; }); try { localStorage.setItem(AKEY, JSON.stringify(lite)); } catch (err2) {} }
       if (!$("vStats").hidden) renderStats();
+      navNew();
       return;
     }
     if (e.data.type === "groups" && Array.isArray(e.data.ops)) {
