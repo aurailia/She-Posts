@@ -388,6 +388,8 @@
   @keyframes spspin { to { transform: rotate(360deg); } }
   @media (prefers-reduced-motion: reduce) { .spin { animation-duration: 2.4s; } }
   .vipcard p { margin: 0 0 12px; }
+  .gcatsrow { align-items: center; gap: 12px; margin: 0 0 14px; }
+  .gcatfix { color: var(--blush, #e8a5b8); margin: 6px 0 0; font-size: 14px; }
   .gcatedit { background: none; border: 0; padding: 6px 0; color: var(--gold, #c9a24e); font: inherit; font-size: 14px; text-decoration: underline; cursor: pointer; }
   .gcatbox { flex-basis: 100%; display: grid; gap: 6px; }
   .gcatbox textarea { width: 100%; min-height: 110px; font: inherit; font-size: 16px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface, #2a1226); color: inherit; box-sizing: border-box; }
@@ -823,6 +825,7 @@
   <section id="vGroups" hidden>
     <h1>Promo groups</h1>
     <p class="lede">Set this up once. She Posts uses it to show you where to post each day.</p>
+    <div class="row gcatsrow"><button class="btn small" type="button" id="gCatsUp">&#8635; Update categories</button><span class="hint" id="gCatsNote" style="margin:0"></span></div>
     <div id="grpWrap">
       <div class="gsec">
         <h2>&#128227; Where I promote</h2>
@@ -1987,7 +1990,7 @@
     if (!e.data || e.data.source !== "sp-assistant") return;
     if (e.data.type === "access") { VIPOK = !!e.data.ok; ACCESS_STATE = e.data.state || ""; if (!$("vStats").hidden) renderStats(); return; }
     if (e.data.type === "engageResult") { var cb = ENG_WAIT[e.data.rid]; if (cb) { delete ENG_WAIT[e.data.rid]; cb(e.data.data || { ok: false }); } return; }
-    if (e.data.type === "hello") { $("toAssistant").hidden = false; if (!hasAssistant) { hasAssistant = true; autoSend(); if (!$("vStats").hidden) renderStats(); } return; }
+    if (e.data.type === "hello") { $("toAssistant").hidden = false; if (!hasAssistant) { hasAssistant = true; autoSend(); if (!$("vStats").hidden) renderStats(); if (!S.catsAt || Date.now() - S.catsAt > 43200000) setTimeout(function () { catsUpdate(true); }, 4000); } return; }
     if (e.data.type === "consent") {
       if (e.data.error) { toast("Your Assistant didn\u2019t answer. Refresh this page and try again."); if (!$("vStats").hidden) renderStats(); return; }
       var was = CONSENT;
@@ -2024,6 +2027,7 @@
       S.groups.forEach(function (g) {
         var m = e.data.map[g.id]; if (!m) return;
         if (m.l && m.l.length && JSON.stringify(m.l) !== JSON.stringify(g.catList || [])) { g.catList = m.l; cch++; }
+        if (fixCat(g)) cch++;
         if (!g.category && m.c) { g.category = m.c; cch++; }
       });
       if (cch) { save(); if (!$("vGroups").hidden) renderGroups(); }
@@ -2577,6 +2581,43 @@
   });
 
   /* ---------- groups ---------- */
+  // Update categories: your Assistant reads each group's categories from Skool
+  var CATFIX = {}, CATBUSY = false;
+  function fixCat(g) {
+    var l = g.catList || [];
+    if (!g.category || !l.length || l.indexOf(g.category) >= 0) return false;
+    var promos = l.filter(function (c) { return /promo/i.test(c); });
+    CATFIX[g.id] = { from: g.category, to: promos.length === 1 ? promos[0] : "" };
+    g.category = CATFIX[g.id].to;
+    return true;
+  }
+  function catsUpdate(quiet) {
+    if (CATBUSY) return;
+    if (!hasAssistant) { if (!quiet) toast("Install She Posts Assistant in Chrome, then refresh this page."); return; }
+    var list = S.groups.filter(function (g) { return !g.starter || !g.off; }).map(function (g) { return { id: g.id, slug: gSlug(g), name: g.name }; }).filter(function (x) { return x.slug; });
+    if (!list.length) { if (!quiet) toast("Add a group first."); return; }
+    CATBUSY = true; catsBtn();
+    engAsk("engageCats", { groups: list }).then(function (r) {
+      CATBUSY = false;
+      if (!r || !r.ok) { catsBtn(); if (!quiet) toast((r && r.why) || "That didn\u2019t work. Try again in a bit."); return; }
+      var ch = 0, moved = 0;
+      S.groups.forEach(function (g) {
+        var l = r.map && r.map[g.id]; if (!l || !l.length) return;
+        if (JSON.stringify(l) !== JSON.stringify(g.catList || [])) { g.catList = l; ch++; }
+        if (fixCat(g)) moved++;
+      });
+      S.catsAt = Date.now(); save(); renderGroups(); catsBtn();
+      var miss = (r.failed || []).length;
+      if (!quiet || ch || moved) toast(moved ? moved + (moved === 1 ? " group changed its categories. Check the note on it." : " groups changed their categories. Check the notes on them.") : ch ? "Categories updated \u2726" : "Your categories are already up to date \u2726");
+      if (miss && !quiet) setTimeout(function () { toast("I couldn\u2019t read " + r.failed.slice(0, 3).join(", ") + ". Make sure you\u2019ve joined and you\u2019re logged in to Skool."); }, 2800);
+    });
+  }
+  function catsBtn() {
+    var b = $("gCatsUp"), n = $("gCatsNote"); if (!b) return;
+    b.disabled = CATBUSY; b.innerHTML = CATBUSY ? "Reading your groups\u2026" : "&#8635; Update categories";
+    n.textContent = CATBUSY ? "This takes a few seconds for each group." : S.catsAt ? "Updated " + ago(S.catsAt) : "";
+  }
+  document.addEventListener("click", function (e) { if (e.target && e.target.id === "gCatsUp") catsUpdate(false); });
   // A dropdown of the group's own categories once the Assistant has read them from Skool
   var catOpen = {};
   function catField(g) {
@@ -2590,11 +2631,14 @@
   function catPick(g) {
     var list = (g.catList || []).slice(), cur = g.category || "";
     if (!list.length) return '<input type="text" aria-label="Category to post in" data-f="category" value="' + esc(cur) + '" placeholder="Where you post here, like \ud83d\udce3 Promote">';
-    if (cur && list.indexOf(cur) === -1) list.unshift(cur);
-    return '<select aria-label="Category to post in" data-f="category">' + (cur ? "" : '<option value="">Pick a category</option>') +
-      list.map(function (c) { return "<option" + (c === cur ? " selected" : "") + ">" + esc(c) + "</option>"; }).join("") + "</select>";
+    var gone = cur && list.indexOf(cur) === -1;
+    var fx = CATFIX[g.id], note = fx && (fx.to || "") === cur ? '<p class="hint gcatfix">\u201c' + esc(CATFIX[g.id].from) + '\u201d isn\u2019t in this group anymore' + (CATFIX[g.id].to ? ', so I switched to \u201c' + esc(CATFIX[g.id].to) + '\u201d. Change it if you need to.' : '. Pick a new one.') + '</p>' : "";
+    return '<select aria-label="Category to post in" data-f="category">' + (cur && !gone ? "" : '<option value="" selected>Pick a category</option>') +
+      list.map(function (c) { return "<option" + (c === cur ? " selected" : "") + ">" + esc(c) + "</option>"; }).join("") + "</select>" + note;
   }
   function renderGroups() {
+    if (S.groups.filter(fixCat).length) save();
+    catsBtn();
     renderOffers();
     function card(g) {
       var days = gDays(g);
