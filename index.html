@@ -1417,10 +1417,21 @@
     ENG.busy = true; ENG.err = ""; renderEngage();
     engAsk("engageFeed", { slugs: l.map(function (c) { return c.slug; }) }).then(function (r) {
       ENG.busy = false;
-      if (r && r.ok) { ENG.items = r.items || []; ENG.at = r.at || Date.now(); if ((r.errors || []).length) ENG.err = "Couldn’t read " + r.errors.length + (r.errors.length === 1 ? " community" : " communities") + " this time. Make sure you’re still a member."; }
+      if (r && r.ok) { ENG.items = engDedupe(r.items || []); ENG.at = r.at || Date.now(); if ((r.errors || []).length) ENG.err = "Couldn’t read " + r.errors.length + (r.errors.length === 1 ? " community" : " communities") + " this time. Make sure you’re still a member."; }
       else ENG.err = (r && r.why) || "That didn’t work. Try again in a bit.";
       renderEngage();
     });
+  }
+  // The same post can come back twice (a community saved under two links, or a pinned post that also sits in the feed). Keep one card per post.
+  function engDedupe(list) {
+    var out = [], seen = {};
+    list.forEach(function (it) {
+      if (!it) return;
+      var k1 = it.id ? "id:" + it.id : "", k2 = "p:" + String(it.group || "").toLowerCase() + "|" + String((it.who && it.who.name) || "").toLowerCase() + "|" + String(it.title || "").toLowerCase() + "|" + String(it.text || "").slice(0, 80).toLowerCase();
+      if ((k1 && seen[k1]) || seen[k2]) return;
+      if (k1) seen[k1] = 1; seen[k2] = 1; out.push(it);
+    });
+    return out;
   }
   function engMine() {
     if (ENG.mineBusy) return; ENG.mineBusy = true; renderEngage();
