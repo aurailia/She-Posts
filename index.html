@@ -388,6 +388,10 @@
   @keyframes spspin { to { transform: rotate(360deg); } }
   @media (prefers-reduced-motion: reduce) { .spin { animation-duration: 2.4s; } }
   .vipcard p { margin: 0 0 12px; }
+  .mentcard .engwho span { white-space: normal; }
+  .mentcard.isdone { opacity: .7; }
+  .mentdone { margin-top: 14px; }
+  .mentdone summary { cursor: pointer; font-weight: 600; color: var(--plum, #3b1d33); padding: 6px 0; }
   .gcatsrow { align-items: center; gap: 12px; margin: 0 0 14px; }
   .gcatfix { color: var(--blush, #e8a5b8); margin: 6px 0 0; font-size: 14px; }
   .gcatedit { background: none; border: 0; padding: 6px 0; color: var(--gold, #c9a24e); font: inherit; font-size: 14px; text-decoration: underline; cursor: pointer; }
@@ -601,6 +605,12 @@
   .dayctl .showbar select { max-width: 210px; }
   .dayctl { flex-wrap: wrap; }
   .imgpanel { padding: 14px; }
+  .vidadd { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+  .vidadd input { flex: 1 1 200px; min-width: 0; }
+  .vidthumb { position: relative; display: block; margin: 6px 0 8px; border-radius: 10px; overflow: hidden; }
+  .vidthumb img { display: block; width: 100%; aspect-ratio: 16/9; object-fit: cover; }
+  .vidthumb span { position: absolute; inset: 0; margin: auto; width: 52px; height: 52px; border-radius: 50%; background: rgba(0,0,0,.6); color: #fff; font-size: 22px; display: flex; align-items: center; justify-content: center; }
+  .vidlink { display: block; font-size: 14px; color: #7a2a6b; font-weight: 600; word-break: break-all; margin-bottom: 8px; }
   .imgpanel .simg { margin: 0; border-radius: 12px; overflow: hidden; }
   .imgpanel .simg img { display: block; width: 100%; height: auto; }
   .imgpanel .sthumbs { margin-top: 10px; }
@@ -1060,8 +1070,11 @@
   function b64u(bytes) { var s = ""; for (var i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
   function unb64u(str) { str = str.replace(/-/g, "+").replace(/_/g, "/"); while (str.length % 4) str += "="; var bin = atob(str), a = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i); return a; }
   function streamBytes(bytes, stream) { return new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer().then(function (b) { return new Uint8Array(b); }); }
+  // Video links: only the kinds Skool's Add video button takes
+  function okVideo(u) { return /^https:\/\/([\w-]+\.)*(youtube\.com|youtu\.be|loom\.com|vimeo\.com|wistia\.com|wistia\.net)\/\S+$/i.test(String(u || "")); }
+  function ytId(u) { var m = String(u || "").match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{11})/i); return m ? m[1] : ""; }
   function packWeek() {
-    var data = { posts: S.posts.map(function (p) { return { id: p.id, day: p.day, for: p.for || "promo", title: p.title, body: p.body, imgPrompt: p.imgPrompt || "", posted: p.posted || {} }; }), groups: S.groups, offers: S.offers, favs: (S.favs || []).map(function (x) { return Object.assign({}, x, { img: "" }); }), build: S.build, updatedAt: S.updatedAt || Date.now() };
+    var data = { posts: S.posts.map(function (p) { return { id: p.id, day: p.day, for: p.for || "promo", title: p.title, body: p.body, video: p.video || "", imgPrompt: p.imgPrompt || "", posted: p.posted || {} }; }), groups: S.groups, offers: S.offers, favs: (S.favs || []).map(function (x) { return Object.assign({}, x, { img: "" }); }), build: S.build, updatedAt: S.updatedAt || Date.now() };
     var bytes = new TextEncoder().encode(JSON.stringify(data));
     if (typeof CompressionStream === "function") return streamBytes(bytes, new CompressionStream("deflate-raw")).then(function (z) { return "import-z" + b64u(z); });
     return Promise.resolve("import-p" + b64u(bytes));
@@ -1414,24 +1427,50 @@
   function engLoad(force) {
     var l = engAll(); if (!l.length || ENG.busy) return;
     if (!force && ENG.at && Date.now() - ENG.at < 15 * 60000) return;
-    ENG.busy = true; ENG.err = ""; renderEngage();
+    ENG.busy = true; ENG.err = ""; renderEngage(); engMentLoad(force);
     engAsk("engageFeed", { slugs: l.map(function (c) { return c.slug; }) }).then(function (r) {
       ENG.busy = false;
-      if (r && r.ok) { ENG.items = engDedupe(r.items || []); ENG.at = r.at || Date.now(); if ((r.errors || []).length) ENG.err = "Couldn’t read " + r.errors.length + (r.errors.length === 1 ? " community" : " communities") + " this time. Make sure you’re still a member."; }
+      if (r && r.ok) { ENG.items = r.items || []; ENG.at = r.at || Date.now(); if ((r.errors || []).length) ENG.err = "Couldn’t read " + r.errors.length + (r.errors.length === 1 ? " community" : " communities") + " this time. Make sure you’re still a member."; }
       else ENG.err = (r && r.why) || "That didn’t work. Try again in a bit.";
       renderEngage();
     });
   }
-  // The same post can come back twice (a community saved under two links, or a pinned post that also sits in the feed). Keep one card per post.
-  function engDedupe(list) {
-    var out = [], seen = {};
-    list.forEach(function (it) {
-      if (!it) return;
-      var k1 = it.id ? "id:" + it.id : "", k2 = "p:" + String(it.group || "").toLowerCase() + "|" + String((it.who && it.who.name) || "").toLowerCase() + "|" + String(it.title || "").toLowerCase() + "|" + String(it.text || "").slice(0, 80).toLowerCase();
-      if ((k1 && seen[k1]) || seen[k2]) return;
-      if (k1) seen[k1] = 1; seen[k2] = 1; out.push(it);
+  // Mentions me: every @mention in a post or comment from the last 7 days, read from your Skool notifications
+  function engMentLoad(force) {
+    if (!hasAssistant || ENG.mentBusy) return;
+    if (!force && ENG.ment && Date.now() - ENG.ment.at < 5 * 60000) return;
+    ENG.mentBusy = true;
+    engAsk("engageMentions").then(function (r) {
+      ENG.mentBusy = false;
+      if (r && r.ok) ENG.ment = r; else if (!ENG.ment) ENG.ment = { ok: false, why: (r && r.why) || "Couldn\u2019t read your mentions. Try again in a bit.", items: [], at: Date.now() };
+      renderEngage();
     });
-    return out;
+  }
+  function mentDone() { S.mentDone = S.mentDone || {}; return S.mentDone; }
+  // Follows the same Today / Yesterday choice as the rest of Engage
+  function mentList() {
+    var d0 = new Date(); d0.setHours(0, 0, 0, 0); var t0 = d0.getTime(), y0 = t0 - 86400000;
+    return ((ENG.ment && ENG.ment.items) || []).filter(function (m) {
+      if (ENG.day === "today" && m.at < t0) return false;
+      if (ENG.day === "yday" && (m.at < y0 || m.at >= t0)) return false;
+      return m.at >= y0 && (ENG.tab === "all" || String(m.slug).toLowerCase().replace(/-\d+$/, "") === String(ENG.tab).toLowerCase().replace(/-\d+$/, ""));
+    });
+  }
+  function mentHtml() {
+    if (!ENG.ment) return '<div class="panel"><p class="updating" style="margin:0"><i class="spin"></i>Reading your mentions…</p></div>';
+    if (!ENG.ment.ok) return '<div class="panel"><p style="margin:0">' + esc(ENG.ment.why) + "</p></div>";
+    var all = mentList(), dn = mentDone(), open = all.filter(function (m) { return !dn[m.id]; }), done = all.filter(function (m) { return dn[m.id]; });
+    var card = function (m) {
+      return '<article class="engcard mentcard' + (dn[m.id] ? " isdone" : "") + '"><div class="engin"><div class="enggroup">' + esc(m.group) + "</div>" +
+        '<div class="engwho">' + (m.who.pic ? '<img src="' + esc(m.who.pic) + '" alt="">' : '<span class="av2"></span>') + "<span><b>" + esc(m.who.name) + "</b> " + esc(m.what || (m.comment ? "mentioned you in a comment" : "mentioned you in a post")) + " \u00b7 " + engAgo(m.at) + "</span></div>" +
+        '<p class="engtext">' + esc(m.text.slice(0, 260)) + (m.text.length > 260 ? "\u2026" : "") + "</p>" +
+        '<div class="row" style="gap:8px"><a class="btn small primary" href="' + esc(m.url) + '" target="_blank" rel="noopener" data-mgo="' + esc(m.id) + '">Reply in Skool \u2197</a>' +
+        '<button class="btn small" type="button" data-mdone="' + esc(m.id) + '">' + (dn[m.id] ? "Move back" : "\u2713 Done") + "</button></div></div></article>";
+    };
+    var h = '<p class="hint" style="margin:0 0 10px">Every time someone @mentioned you, in a post or a comment, in any community. Reply in Skool opens right on that spot.</p>';
+    h += open.length ? '<div class="cgrid engrid">' + open.map(card).join("") + "</div>" : '<div class="panel"><p style="margin:0">' + (all.length ? "You\u2019re all caught up on your mentions \u2726" : ENG.day === "today" ? "Nobody mentioned you today." : ENG.day === "yday" ? "Nobody mentioned you yesterday." : "Nobody mentioned you today or yesterday.") + "</p></div>";
+    if (done.length) h += '<details class="mentdone"><summary>Done (' + done.length + ")</summary>" + '<div class="cgrid engrid">' + done.map(card).join("") + "</div></details>";
+    return h;
   }
   function engMine() {
     if (ENG.mineBusy) return; ENG.mineBusy = true; renderEngage();
@@ -1509,11 +1548,12 @@
     var catsHere = {}; if (ENG.tab !== "all") ENG.items.forEach(function (it) { if (it.slug === ENG.tab && it.cat) catsHere[it.cat] = (catsHere[it.cat] || 0) + 1; });
     if (ENG.cat && (ENG.tab === "all" || !catsHere[ENG.cat])) ENG.cat = "";
     if (ENG.cat) items = items.filter(function (it) { return it.cat === ENG.cat; });
-    var mentN = ENG.items.filter(function (it) { return it.mentioned && !it.mine && (ENG.tab === "all" || it.slug === ENG.tab); }).length;
+    var mentN = ENG.ment && ENG.ment.ok ? mentList().filter(function (m) { return !mentDone()[m.id]; }).length : ENG.items.filter(function (it) { return it.mentioned && !it.mine && (ENG.tab === "all" || it.slug === ENG.tab); }).length;
     h += '<div class="row" style="gap:8px;margin:0 0 8px;flex-wrap:wrap"><div class="ptabs" role="group" aria-label="When">' + [["all", "Today and yesterday"], ["today", "Today"], ["yday", "Yesterday"]].map(function (f) { return '<button type="button" class="ptab' + ((ENG.day || "all") === f[0] ? " on" : "") + '" data-eday="' + f[0] + '">' + f[1] + "</button>"; }).join("") + "</div>" +
       (Object.keys(catsHere).length ? '<label class="engsel"><span>Category</span><select id="engCat"><option value="">All categories</option>' + Object.keys(catsHere).sort().map(function (c) { return '<option value="' + esc(c) + '"' + (ENG.cat === c ? " selected" : "") + ">" + esc(c) + " (" + catsHere[c] + ")</option>"; }).join("") + "</select></label>" : "") + "</div>";
     h += '<div class="row" style="gap:8px;margin:0 0 12px"><div class="ptabs" role="group" aria-label="Show">' + [["all", "All posts"], ["new", "Not commented yet"], ["mention", "Mentions me" + (mentN ? " (" + mentN + ")" : "")], ["mine", "My posts"], ["saved", "\u2605 Saved" + (engSavedList().length ? " (" + engSavedList().length + ")" : "")]].map(function (f) { return '<button type="button" class="ptab' + (ENG.filter === f[0] ? " on" : "") + '" data-efilter="' + f[0] + '">' + f[1] + "</button>"; }).join("") + "</div>" +
       (ENG.at ? '<span class="hint" style="margin:0">Updated ' + engAgo(ENG.at) + "</span>" : "") + "</div>";
+    if (ENG.filter === "mention") { engMentLoad(false); box.innerHTML = h + mentHtml(); return; }
     if (ENG.busy && !ENG.items.length && ENG.filter !== "saved") h += '<div class="panel"><p class="updating" style="margin:0"><i class="spin"></i>Reading today’s posts. This can take a minute.</p></div>';
     else if (!items.length) h += '<div class="panel"><p style="margin:0">' + (ENG.filter === "saved" ? "Nothing saved yet. Tap the \u2606 on any post to keep it here, even after it\u2019s older than two days." : ENG.filter === "new" ? "You’ve shown up everywhere today ✦" : ENG.filter === "mention" ? "Nobody mentioned you in the last two days." : ENG.filter === "mine" ? "None of your own posts from the last two days are here. Your posts in your promo groups and Engage communities show up here, with their comments." : "No new posts in the last two days here.") + "</p></div>";
     else h += '<div class="cgrid engrid">' + items.map(function (it) {
@@ -1564,6 +1604,7 @@
     if ((t = e.target.closest("[data-estar]"))) { engStar(t.getAttribute("data-estar")); renderEngage(); return; }
     if ((t = e.target.closest("[data-etab]"))) { ENG.tab = t.getAttribute("data-etab"); renderEngage(); return; }
     if ((t = e.target.closest("[data-efilter]"))) { ENG.filter = t.getAttribute("data-efilter"); keepPlace(renderEngage); return; }
+    if ((t = e.target.closest("[data-mdone]"))) { var mid = t.getAttribute("data-mdone"), dn = mentDone(); if (dn[mid]) delete dn[mid]; else dn[mid] = Date.now(); Object.keys(dn).forEach(function (k) { if (Date.now() - dn[k] > 30 * 86400000) delete dn[k]; }); save(); keepPlace(renderEngage); return; }
     if ((t = e.target.closest("[data-eday]"))) { ENG.day = t.getAttribute("data-eday"); keepPlace(renderEngage); return; }
     if ((t = e.target.closest("[data-eeng]"))) {
       var sl = t.getAttribute("data-eeng"), c = (ENG.mine || []).find(function (x) { return x.slug === sl; }) || { slug: sl, name: sl };
@@ -1580,7 +1621,7 @@
     if (e.target.closest("[data-eclose]") && (e.target.hasAttribute("data-eclose") || e.target.closest(".engx"))) { ENG.open = null; renderEngage(); return; }
     if ((t = e.target.closest("[data-eact]"))) {
       var a = t.getAttribute("data-eact");
-      if (a === "refresh") engLoad(true);
+      if (a === "refresh") { engLoad(true); engMentLoad(true); }
       if (a === "pick") { ENG.pick = !(ENG.pick || !engAll().length); if (!ENG.pick) engLoad(false); else if (!ENG.mine) engMine(); renderEngage(); }
       if (a === "mine") engMine();
       if (a === "allc") { ENG.allc = true; var sh = document.querySelector(".engsheet"), y = sh ? sh.scrollTop : 0; renderEngage(); sh = document.querySelector(".engsheet"); if (sh) sh.scrollTop = y; }
@@ -2230,6 +2271,12 @@
           '<div class="sthumbs">' + (cur.imgs || []).map(function (x, i) { return '<div class="sth"><img alt="Image ' + (i + 2) + '" src="' + esc(x) + '"><button type="button" class="sthx" data-act="img-x" data-i="' + i + '" aria-label="Remove image ' + (i + 2) + '">&times;</button></div>'; }).join("") +
           (imgCount(cur) < MAX_IMGS ? '<button type="button" class="sth add" data-act="img-more" aria-label="Add more images">+<span>Add more</span></button>' : "") + "</div>"
           : '<div class="noimg" data-act="img" role="button" tabindex="0">&#128247; Add images</div>') + '</div>' +
+        '<div class="panel vidpanel"><span class="label">&#127916; Video</span>' + (cur.video
+          ? (ytId(cur.video) ? '<a class="vidthumb" href="' + esc(cur.video) + '" target="_blank" rel="noopener"><img alt="Video" onerror="this.parentNode.remove()" src="https://i.ytimg.com/vi/' + ytId(cur.video) + '/hqdefault.jpg"><span>&#9654;</span></a>' : "") +
+            '<a class="vidlink" href="' + esc(cur.video) + '" target="_blank" rel="noopener">' + esc(cur.video.replace(/^https:\/\/(www\.)?/, "")) + ' &#8599;</a>' +
+            '<div class="row"><button class="btn small" type="button" data-act="vid-copy">Copy video link</button><button class="btn small" type="button" data-act="vid-remove">Remove video</button></div>' +
+            '<p class="hint" style="margin:8px 0 0">The Assistant adds it to your post in Skool. Posting by hand? Tap the video button in Skool and paste the link.</p>'
+          : '<div class="vidadd"><label class="sr" for="vidUrl">Video link</label><input id="vidUrl" type="url" placeholder="Paste a YouTube, Loom, Vimeo or Wistia link"><button class="btn small primary" type="button" data-act="vid-add">Add video</button></div>') + '</div>' +
         '<div class="panel thispost"><span class="label">Move this post</span><div class="tpgrid">' +
           '<label for="moveDay">Day<select id="moveDay">' + dayOptions(d) + '</select></label>' +
           '<label for="moveFor">It\u2019s for<select id="moveFor">' + forOptions(cf) + '</select></label></div>' +
@@ -2479,6 +2526,14 @@
     }
     if (act === "img-save") saveImage(p);
     if (act === "img-copy") copyImage(p);
+    if (act === "vid-add") {
+      var vu = String(($("vidUrl") || {}).value || "").trim(); if (vu && !/^https?:\/\//i.test(vu)) vu = "https://" + vu;
+      vu = vu.replace(/^http:\/\//i, "https://");
+      if (!okVideo(vu)) { toast("That link won\u2019t work in Skool. Use a YouTube, Loom, Vimeo or Wistia link."); return; }
+      p.video = vu.slice(0, 500); save(); renderDay(curDay); toast("Video added \u2726"); return;
+    }
+    if (act === "vid-remove") { p.video = ""; save(); renderDay(curDay); toast("Video removed"); return; }
+    if (act === "vid-copy") { copy(p.video || "", "Video link copied"); return; }
     if (act === "img-remove") { var nx = (p.imgs || []).shift(); p.img = nx || ""; p.imgId = ""; save(); renderDay(curDay); }
     if (act === "delete") arm(a, "Delete this post", "Tap again to delete", function () { S.posts = S.posts.filter(function (x) { return x.id !== p.id; }); delete curPost[curDay]; save(); toast("Post deleted"); renderDay(curDay); });
   });
