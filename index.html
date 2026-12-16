@@ -670,6 +670,29 @@
   .svrow.isdone b { color: #8a7480; }
   .savedp .svmore { margin-top: 10px; width: auto; display: inline-flex; }
   .svdonel summary { cursor: pointer; font-weight: 600; color: #7a2a6b; margin-top: 8px; }
+
+  .favref { margin-top: 10px; padding: 12px; border-radius: 12px; background: #fbf3e3; }
+  .favref label { display: block; font-weight: 600; margin-bottom: 6px; }
+  .favref input { width: 100%; box-sizing: border-box; }
+
+  .reflinks { margin-bottom: 16px; }
+  .rlhead { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; margin-bottom: 8px; font-size: 17px; }
+  .reflinks #rlSel { width: 100%; max-width: 560px; font-size: 16px; }
+  .rlpick { border-top: 0; margin-top: 6px; }
+  .reflinks summary { cursor: pointer; font-size: 17px; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+  .reflinks #rlQ { width: 100%; box-sizing: border-box; margin: 6px 0 4px; }
+  .rlrow { display: grid; grid-template-columns: minmax(180px, 1.1fr) 2fr auto; gap: 10px; align-items: center; padding: 10px 0; border-top: 1px solid #f0e6ec; }
+  .rlrow .row { margin: 0; flex-wrap: nowrap; }
+  .rlname { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .rlrow input { width: 100%; box-sizing: border-box; }
+  .rladd { grid-template-columns: 1.1fr 2fr auto; }
+  @media (max-width: 760px) { .rlrow, .rladd { grid-template-columns: 1fr; } }
+
+  .rlrate { display: inline-flex; align-items: center; gap: 4px; }
+  .rlrate input { width: 64px !important; padding: 4px 6px; background: #fff !important; color: #2b1a27 !important; border: 1px solid #e0d2da !important; border-radius: 8px; font: 600 14px Inter, sans-serif; }
+  .rladdbox { margin-top: 12px; padding: 12px; border-radius: 12px; background: #fbf3e3; display: flex; flex-direction: column; gap: 4px; }
+  .rladdbox .rlrow { border-top: 0; grid-template-columns: 1.1fr 2fr auto auto; }
+  @media (max-width: 760px) { .rladdbox .rlrow { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -681,7 +704,7 @@
       <a href="#week" data-nav="week"><svg class="ic" aria-hidden="true"><use href="#i-week"/></svg>My week</a>
       <a href="#build" data-nav="build"><svg class="ic" aria-hidden="true"><use href="#i-build"/></svg>Build a post</a>
       <a href="#favorites" data-nav="favorites"><svg class="ic" aria-hidden="true"><use href="#i-favs"/></svg>Favorites</a>
-      <a href="#referrals" data-nav="referrals"><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg>Referrals</a>
+      <a href="#referrals" data-nav="referrals"><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg>Referral posts</a>
       <a href="#engage" data-nav="engage"><svg class="ic" aria-hidden="true"><use href="#i-engage"/></svg>Engage</a>
       <a href="#analytics" data-nav="analytics"><svg class="ic" aria-hidden="true"><use href="#i-analytics"/></svg>Analytics <span class="navnew" id="navNew" hidden></span></a>
       <a href="#groups" data-nav="groups"><svg class="ic" aria-hidden="true"><use href="#i-groups"/></svg>Promo groups</a>
@@ -692,7 +715,7 @@
       <option value="week">&#128197; My week</option>
       <option value="build">&#127908; Build a post</option>
       <option value="favorites">&#9733; Favorites</option>
-      <option value="referrals">&#128279; Referrals</option>
+      <option value="referrals">&#128279; Referral posts</option>
       <option value="engage">&#128172; Engage</option>
       <option value="analytics">&#128200; Analytics</option>
       <option value="groups">&#128101; Promo groups</option>
@@ -866,6 +889,7 @@
   <section id="vRefs" hidden>
     <h1>Referral posts</h1>
     <p class="lede">Keep your posts for the communities and products you refer people to. Pick the ones you want, add them to a day, and choose which promo groups each one can go in.</p>
+    <div class="row" style="margin:-6px 0 14px"><a class="btn small" href="#analytics" data-gorefs>&#128176; See your referral earnings</a></div>
     <div id="refBody"></div>
   </section>
 
@@ -1029,7 +1053,7 @@
     try { var raw = localStorage.getItem(KEY); if (raw) { S = JSON.parse(raw); } } catch (e) {}
     if (!S || !S.posts) S = JSON.parse(JSON.stringify(SEED));
     S.build = Object.assign({}, SEED.build, S.build || {});
-    S.groups = S.groups || []; S.offers = S.offers || []; S.favs = S.favs || []; S.refPosts = S.refPosts || [];
+    S.groups = S.groups || []; S.offers = S.offers || []; S.favs = S.favs || []; S.refPosts = S.refPosts || []; S.refLinks = S.refLinks || [];
     // Give starter groups their category dropdowns, even for weeks saved before we had them
     S.groups.forEach(function (g) {
       if (g.catList && g.catList.length) return;
@@ -1127,7 +1151,7 @@
   function okVideo(u) { return /^https:\/\/([\w-]+\.)*(youtube\.com|youtu\.be|loom\.com|vimeo\.com|wistia\.com|wistia\.net)\/\S+$/i.test(String(u || "")); }
   function ytId(u) { var m = String(u || "").match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{11})/i); return m ? m[1] : ""; }
   function packWeek() {
-    var data = { posts: S.posts.map(function (p) { return { id: p.id, day: p.day, for: p.for || "promo", title: p.title, body: p.body, video: p.video || "", imgPrompt: p.imgPrompt || "", posted: p.posted || {} }; }), groups: S.groups, offers: S.offers, favs: (S.favs || []).map(function (x) { return Object.assign({}, x, { img: "" }); }), refPosts: S.refPosts || [], build: S.build, updatedAt: S.updatedAt || Date.now() };
+    var data = { posts: S.posts.map(function (p) { return { id: p.id, day: p.day, for: p.for || "promo", title: p.title, body: p.body, video: p.video || "", imgPrompt: p.imgPrompt || "", posted: p.posted || {} }; }), groups: S.groups, offers: S.offers, favs: (S.favs || []).map(function (x) { return Object.assign({}, x, { img: "" }); }), refPosts: S.refPosts || [], refLinks: S.refLinks || [], build: S.build, updatedAt: S.updatedAt || Date.now() };
     var bytes = new TextEncoder().encode(JSON.stringify(data));
     if (typeof CompressionStream === "function") return streamBytes(bytes, new CompressionStream("deflate-raw")).then(function (z) { return "import-z" + b64u(z); });
     return Promise.resolve("import-p" + b64u(bytes));
@@ -1161,7 +1185,7 @@
   function applyWeek(data) {
     var localImg = {}; S.posts.forEach(function (p) { if (p.img || p.imgId || (p.imgs || []).length) localImg[p.id] = { img: p.img, imgId: p.imgId, imgs: p.imgs || [] }; });
     S.posts = (data.posts || []).map(function (p) { var li = localImg[p.id] || {}; var q = Object.assign({ img: li.img || "", imgId: li.imgId || "" }, p, { posted: p.posted || {} }); if (!(q.imgs || []).some(Boolean)) q.imgs = li.imgs || []; return q; });
-    S.groups = data.groups || S.groups; S.offers = data.offers || S.offers; S.favs = mergeFavs(S.favs, data.favs); if (Array.isArray(data.refPosts)) { var rpIds = {}; S.refPosts.forEach(function (x) { rpIds[x.id] = 1; }); data.refPosts.forEach(function (x) { if (!rpIds[x.id]) S.refPosts.push(x); }); } S.build = Object.assign({}, SEED.build, data.build || {});
+    S.groups = data.groups || S.groups; S.offers = data.offers || S.offers; S.favs = mergeFavs(S.favs, data.favs); if (Array.isArray(data.refLinks) && !S.refLinks.length) S.refLinks = data.refLinks; if (Array.isArray(data.refPosts)) { var rpIds = {}; S.refPosts.forEach(function (x) { rpIds[x.id] = 1; }); data.refPosts.forEach(function (x) { if (!rpIds[x.id]) S.refPosts.push(x); }); } S.build = Object.assign({}, SEED.build, data.build || {});
     save();
   }
 
@@ -2361,8 +2385,9 @@
           '<button class="btn primary small" type="button" data-act="copy-title">Copy title</button>' +
           '<button class="btn primary small" type="button" data-act="copy-body">Copy post</button>' +
           '<button class="btn small' + (favOf(cur) ? " faved" : "") + '" type="button" data-act="fav" aria-pressed="' + !!favOf(cur) + '">' + (favOf(cur) ? "&#9733; Favorite" : "&#9734; Add to favorites") + "</button>" +
+          (refOfPost(cur) ? '<a class="btn small" href="#referrals">&#10003; In Referral posts</a>' : '<button class="btn small" type="button" data-act="ref">&#128279; Save as referral post</button>') +
           (cur.imgPrompt ? '<button class="btn small" type="button" data-act="copy-img">Copy image prompt</button>' : "") +
-        '</div><div class="row">' +
+        "</div>" + (DAYREF === cur.id ? '<div class="favref"><label for="drFor">Which community or product is it for?</label><input type="text" id="drFor" list="drForList" placeholder="Start typing a community name"><datalist id="drForList">' + refLinks().map(function (c) { return '<option value="' + esc(c.name) + '"></option>'; }).join("") + '</datalist><div class="row"><button class="btn primary small" type="button" data-act="ref-save">Add to Referral posts</button><button class="btn small" type="button" data-act="ref-cancel">Cancel</button></div></div>' : "") + '<div class="row">' +
           '<button class="btn small" type="button" data-act="img">' + (imgSrc(cur) ? "Change main image" : "Add images") + "</button>" +
           (imgSrc(cur) && imgCount(cur) < MAX_IMGS ? '<button class="btn small" type="button" data-act="img-more">+ Add more images</button>' : "") +
           (imgSrc(cur) ? '<button class="btn primary small" type="button" data-act="img-save">&#11015; Download image</button><button class="btn small" type="button" data-act="img-copy">Copy image</button><button class="btn small" type="button" data-act="img-remove">Remove image</button>' : "") +
@@ -2589,6 +2614,15 @@
     if (act === "img") { pickFor = p.id; pickMore = false; picker.multiple = !imgSrc(p); picker.click(); }
     if (act === "img-more") { pickFor = p.id; pickMore = true; picker.multiple = true; picker.click(); }
     if (act === "img-x") { var xi = +a.getAttribute("data-i"); (p.imgs || []).splice(xi, 1); save(); renderDay(curDay); toast("Image removed"); }
+    if (act === "ref") { DAYREF = p.id; renderDay(curDay); var di = $("drFor"); if (di) di.focus(); return; }
+    if (act === "ref-cancel") { DAYREF = null; renderDay(curDay); return; }
+    if (act === "ref-save") {
+      var dn = ($("drFor").value || "").trim(); if (!dn) { toast("Type which community or product it\u2019s for."); return; }
+      var dm = refComms().find(function (c) { return c.name.toLowerCase() === dn.toLowerCase(); });
+      S.refPosts = S.refPosts || [];
+      S.refPosts.unshift({ id: "r" + uid(), src: p.id, forName: dn, forSlug: dm ? dm.slug : "", link: "", title: p.title || "", body: p.body || "", savedAt: Date.now(), lastAt: Date.now(), only: null });
+      p.ref = S.refPosts[0].id; DAYREF = null; save(); renderDay(curDay); toast("Saved to Referral posts \u2726"); return;
+    }
     if (act === "fav") {
       var fv = favOf(p);
       if (fv) { S.favs = S.favs.filter(function (x) { return x !== fv; }); save(); toast("Removed from favorites"); }
@@ -2949,13 +2983,27 @@
         '<div class="fb">' + esc(toPlain(x.body || "")) + "</div>" +
         '<div class="fm">' + esc(forLabel(validFor(x.for) ? x.for : "promo")) + " \u00b7 saved " + when + "</div>" +
         '<div class="row"><select data-fday aria-label="Which day">' + dayOptions(todayIdx()) + '</select><button class="btn primary small" type="button" data-fuse>Use again</button></div>' +
-        '<div class="row"><button class="btn small" type="button" data-fcopy>Copy post</button><button class="btn small danger" type="button" data-fdel>Remove</button></div>' +
+        '<div class="row"><button class="btn small" type="button" data-fcopy>Copy post</button>' + (favRef(x) ? '<a class="btn small" href="#referrals">&#10003; In Referral posts</a>' : '<button class="btn small" type="button" data-fref>&#128279; Make it a referral post</button>') + '<button class="btn small danger" type="button" data-fdel>Remove</button></div>' +
+        (FAVREF === x.id ? '<div class="favref"><label for="frFor">Which community or product is it for?</label><input type="text" id="frFor" list="frForList" placeholder="Start typing a community name"><datalist id="frForList">' + refLinks().map(function (c) { return '<option value="' + esc(c.name) + '"></option>'; }).join("") + '</datalist><div class="row"><button class="btn primary small" type="button" data-frsave>Add to Referral posts</button><button class="btn small" type="button" data-frcancel>Cancel</button></div></div>' : "") +
         "</div>";
     }).join("") : '<div class="empty-day"><p>No favorites yet.</p><p class="hint" style="margin:0">When a post does well, open it on its day and tap &#9734; Add to favorites.</p></div>';
   }
+  // A favorite can also live in Referral posts, tied to the community or product it's for
+  var FAVREF = null, DAYREF = null;
+  function refOfPost(p) { return (S.refPosts || []).some(function (r) { return r.src === p.id || (p.ref && r.id === p.ref); }); }
+  function favRef(x) { return (S.refPosts || []).some(function (r) { return r.fav === x.id; }); }
   $("favList").addEventListener("click", function (e) {
     var card = e.target.closest("[data-fav]"); if (!card) return;
     var x = S.favs.find(function (f) { return f.id === card.getAttribute("data-fav"); }); if (!x) return;
+    if (e.target.closest("[data-fref]")) { FAVREF = x.id; renderFavs(); var fi = $("frFor"); if (fi) fi.focus(); return; }
+    if (e.target.closest("[data-frcancel]")) { FAVREF = null; renderFavs(); return; }
+    if (e.target.closest("[data-frsave]")) {
+      var nm = ($("frFor").value || "").trim(); if (!nm) { toast("Type which community or product it\u2019s for."); return; }
+      var m = refComms().find(function (c) { return c.name.toLowerCase() === nm.toLowerCase(); });
+      S.refPosts = S.refPosts || [];
+      S.refPosts.unshift({ id: "r" + uid(), fav: x.id, forName: nm, forSlug: m ? m.slug : "", link: "", title: x.title || "", body: x.body || "", savedAt: Date.now(), lastAt: 0, only: null });
+      FAVREF = null; save(); renderFavs(); toast("Added to Referral posts \u2726"); return;
+    }
     if (e.target.closest("[data-fuse]")) {
       var d = +card.querySelector("[data-fday]").value;
       var np = { id: uid(), day: d, for: validFor(x.for) ? x.for : "promo", title: x.title, body: x.body, img: x.img || "", imgPrompt: x.imgPrompt || "", posted: {} };
@@ -3002,6 +3050,7 @@
     if (b.hasAttribute("data-svrm")) arm(b, "Remove", "Tap again to remove", function () { SAVED = SAVED.filter(function (y) { return y !== x; }); tell({ remove: true }); renderEngage(); });
     try { localStorage.setItem("sp-saved-v1", JSON.stringify(SAVED)); } catch (e2) {}
   }
+  document.addEventListener("click", function (e) { if (e.target.closest && e.target.closest("[data-gorefs]")) { SHOWREF = true; } });
   /* ---------- Referral posts: ready-to-go posts for the communities and products you refer people to ---------- */
   // A referral post only goes to the promo groups you picked for it, and never to a group marked No referrals
   function refOk(p, gs) {
@@ -3015,14 +3064,51 @@
     var n = String(x.forName || "").toLowerCase().trim(), sl = String(x.forSlug || "").toLowerCase();
     return RF.groups.find(function (g) { return (sl && String(g.slug || "").toLowerCase() === sl) || (n && String(g.name || "").toLowerCase().trim() === n); }) || null;
   }
-  function refComms() { var A = loadA(), RF = A && A.referrals; return ((RF && RF.groups) || []).map(function (g) { return { name: g.name, slug: g.slug }; }); }
+  // Communities that pay you referrals, with your own referral link built from your Skool referral code
+  function refComms() { var A = loadA(), RF = A && A.referrals, code = RF && RF.acct; return ((RF && RF.groups) || []).map(function (g) { return { name: g.name, slug: g.slug, rate: g.rate, total: g.total || 0, n: (g.refs || []).length, auto: code && g.slug ? "https://www.skool.com/" + g.slug + "/about?ref=" + code : "" }; }); }
+  // Your referral links: every community that pays you referrals, plus anything you add yourself
+  function refLinks() {
+    S.refLinks = S.refLinks || [];
+    var out = refComms().map(function (c) { var mine = S.refLinks.find(function (x) { return (c.slug && x.slug === c.slug) || x.name.toLowerCase() === c.name.toLowerCase(); }); return Object.assign({}, c, { link: (mine && mine.link) || c.auto }); });
+    S.refLinks.forEach(function (x) { if (x.custom && !out.some(function (o) { return o.name.toLowerCase() === x.name.toLowerCase(); })) out.push({ name: x.name, slug: x.slug || "", link: x.link || "", rate: x.rate || "", custom: true, total: 0, n: 0 }); });
+    out.sort(function (a, b) { return (b.total || 0) - (a.total || 0) || a.name.localeCompare(b.name); });
+    return out;
+  }
+  function setRefLink(name, slug, link, custom, rate) {
+    S.refLinks = S.refLinks || [];
+    var x = S.refLinks.find(function (y) { return (slug && y.slug === slug) || y.name.toLowerCase() === name.toLowerCase(); });
+    if (x) { x.link = link; if (rate !== undefined) x.rate = rate; } else S.refLinks.push({ name: name, slug: slug || "", link: link, custom: !!custom, rate: rate || "" });
+    save();
+  }
+  function linkFor(name) { var n = String(name || "").toLowerCase().trim(); var x = refLinks().find(function (r) { return r.name.toLowerCase() === n; }); return x ? x.link : ""; }
+  function refLinksHtml() {
+    var L = refLinks(), sel = REF.lsel || "";
+    var r = L.find(function (x) { return x.name === sel; });
+    var opt = function (x) { return '<option value="' + esc(x.name) + '"' + (x.name === sel ? " selected" : "") + ">" + esc(x.name) + (x.rate ? " · " + x.rate + "%" : "") + "</option>"; };
+    var h = '<div class="panel reflinks"><div class="rlhead"><b>&#128279; Your referral links</b><span class="hint" style="margin:0">' + L.length + (L.length === 1 ? " referral" : " referrals") + "</span></div>" +
+      '<select id="rlSel" aria-label="Choose a referral"><option value="">Choose a community or offer…</option>' +
+      (L.some(function (x) { return !x.custom; }) ? '<optgroup label="Skool communities">' + L.filter(function (x) { return !x.custom; }).map(opt).join("") + "</optgroup>" : "") +
+      (L.some(function (x) { return x.custom; }) ? '<optgroup label="Your other offers">' + L.filter(function (x) { return x.custom; }).map(opt).join("") + "</optgroup>" : "") +
+      '<option value="__add"' + (sel === "__add" ? " selected" : "") + ">➕ Add a referral offer from another website</option></select>";
+    if (r) {
+      h += '<div class="rlrow rlpick" data-rl="' + esc(r.name) + '" data-rls="' + esc(r.slug || "") + '"' + (r.custom ? " data-rlc" : "") + '><div class="rlname"><b>' + esc(r.name) + "</b>" +
+        '<span class="hint" style="margin:0">' + (r.custom ? '<label class="rlrate">Pays <input type="number" class="rlpct" min="0" max="100" step="1" value="' + esc(r.rate || "") + '" aria-label="Percent you earn">%</label> · your offer' : (r.rate ? "Pays " + r.rate + "%" : "") + (r.total ? " · " + money(r.total) + " earned from " + r.n + (r.n === 1 ? " referral" : " referrals") : "")) + "</span></div>" +
+        '<input type="url" class="rlin" placeholder="Paste your referral link" value="' + esc(r.link || "") + '">' +
+        '<div class="row"><button class="btn small" type="button" data-rlcopy' + (r.link ? "" : " disabled") + '>Copy link</button><button class="btn small primary" type="button" data-rlwrite>Write a post</button></div></div>';
+    } else if (sel === "__add") {
+      h += '<div class="rladdbox"><span class="hint" style="margin:0">For a product, course or community from another website.</span>' +
+        '<div class="rlrow rladd"><input type="text" id="rlNewName" placeholder="Offer name"><input type="url" id="rlNewLink" placeholder="Your referral link"><label class="rlrate">Pays <input type="number" id="rlNewPct" min="0" max="100" step="1" placeholder="30">%</label><button class="btn small primary" type="button" data-rladd>Add</button></div></div>';
+    } else h += '<p class="hint" style="margin:8px 0 0">Your Skool referral links fill in on their own, with what each one pays you. Pick one to copy your link or write a post for it.</p>';
+    return h + "</div>";
+  }
+
   function agoDays(t) { if (!t) return "Not added to a day yet"; var d = Math.floor((Date.now() - t) / 86400000); return d <= 0 ? "Added to a day today" : d === 1 ? "Last added yesterday" : "Last added " + d + " days ago"; }
   function refGroupsLine(x) {
     var pg = promoGroups().filter(function (g) { return !g.off; }), ok = pg.filter(function (g) { return !g.noRefs && (!x.only || !x.only.length || x.only.indexOf(g.id) !== -1); });
     return ok.length === pg.length ? "All your promo groups" : ok.length ? ok.length + " of " + pg.length + " promo groups" : "No groups picked yet";
   }
   function refForm(x) {
-    x = x || {}; var cl = refComms();
+    x = x || {}; var cl = refLinks();
     return '<div class="panel refform" data-rform="' + esc(x.id || "") + '">' +
       '<div class="row"><input type="text" id="rfFor" list="rfForList" placeholder="Which community or product is this for?" value="' + esc(x.forName || "") + '">' +
       '<datalist id="rfForList">' + cl.map(function (c) { return '<option value="' + esc(c.name) + '"></option>'; }).join("") + "</datalist></div>" +
@@ -3034,9 +3120,10 @@
   function renderRefs() {
     var L = S.refPosts || [], h = "";
     var picked = L.filter(function (x) { return REF.pick[x.id]; });
+    h += refLinksHtml();
     h += '<div class="row refbar">' + (REF.add || REF.open === "new" ? "" : '<button class="btn" type="button" data-rnew>&#10133; Add a referral post</button>') +
       (L.length ? '<span class="hint" style="margin:0">' + (picked.length ? picked.length + " picked" : "Tick the posts you want, then add them to a day.") + "</span>" : "") + "</div>";
-    if (REF.open === "new") h += refForm(null);
+    if (REF.open === "new") h += refForm(REF.pre || null);
     if (!L.length && REF.open !== "new") h += '<div class="empty-day"><p>No referral posts yet.</p><p class="hint" style="margin:0">Add one for each community or product you refer people to. Write it once, use it whenever you want.</p></div>';
     // Grouped by what they're for
     var byFor = {}, order = [];
@@ -3066,20 +3153,33 @@
     if (picked.length) h += '<div class="refgo"><b>' + picked.length + (picked.length === 1 ? " post" : " posts") + ' picked</b><select id="rDay" aria-label="Which day">' + dayOptions(REF.day === null ? todayIdx() : REF.day) + '</select><button class="btn primary" type="button" data-radd>Add to the day</button><button class="btn small" type="button" data-rclear>Clear</button></div>';
     $("refBody").innerHTML = h;
   }
+  $("refBody").addEventListener("input", function (e) {
+    if (e.target.id === "rlQ") { REF.lq = e.target.value; var pos = e.target.selectionStart; renderRefs(); var q2 = $("rlQ"); if (q2) { q2.focus(); try { q2.setSelectionRange(pos, pos); } catch (e3) {} } return; }
+    if (e.target.id === "rfFor") { var lf = $("rfLink"); var got = linkFor(e.target.value); if (lf && got && !lf.value) lf.value = got; }
+  });
+  $("refBody").addEventListener("toggle", function (e) { if (e.target.classList && e.target.classList.contains("reflinks")) REF.lopen = e.target.open; }, true);
   $("refBody").addEventListener("change", function (e) {
+    if (e.target.id === "rlSel") { REF.lsel = e.target.value; renderRefs(); if (REF.lsel === "__add") { var nn0 = $("rlNewName"); if (nn0) nn0.focus(); } return; }
+    if (e.target.classList.contains("rlpct")) { var rp = e.target.closest("[data-rl]"); var cur = refLinks().find(function (r) { return r.name === rp.getAttribute("data-rl"); }); setRefLink(rp.getAttribute("data-rl"), "", cur ? cur.link : "", true, e.target.value.trim()); toast("Saved"); return; }
+    if (e.target.classList.contains("rlin")) { var r0 = e.target.closest("[data-rl]"); setRefLink(r0.getAttribute("data-rl"), r0.getAttribute("data-rls"), e.target.value.trim(), r0.hasAttribute("data-rlc")); var cb = r0.querySelector("[data-rlcopy]"); if (cb) cb.disabled = !e.target.value.trim(); toast("Link saved"); return; }
     if (e.target.id === "rDay") { REF.day = +e.target.value; return; }
     var c = e.target.closest("[data-ref]"); if (c && e.target.hasAttribute("data-rpick")) { if (e.target.checked) REF.pick[c.getAttribute("data-ref")] = 1; else delete REF.pick[c.getAttribute("data-ref")]; renderRefs(); }
   });
   $("refBody").addEventListener("click", function (e) {
     var b = e.target.closest("button"); if (!b) return;
     var card = b.closest("[data-ref]"), x = card && (S.refPosts || []).find(function (r) { return r.id === card.getAttribute("data-ref"); });
-    if (b.hasAttribute("data-rnew")) { REF.open = "new"; renderRefs(); var f = $("rfFor"); if (f) f.focus(); return; }
+    if (b.hasAttribute("data-rnew")) { REF.open = "new"; REF.pre = null; renderRefs(); var f = $("rfFor"); if (f) f.focus(); return; }
+    var rl = b.closest("[data-rl]");
+    if (rl && b.hasAttribute("data-rlcopy")) { var lk = rl.querySelector(".rlin").value.trim(); if (lk) { navigator.clipboard.writeText(lk).then(function () { toast("Link copied \u2726"); }, function () { toast("Couldn\u2019t copy. Select it and copy instead."); }); } return; }
+    if (rl && b.hasAttribute("data-rlwrite")) { REF.open = "new"; REF.pre = { forName: rl.getAttribute("data-rl"), link: rl.querySelector(".rlin").value.trim() }; renderRefs(); var bd = $("rfTitle"); if (bd) { bd.scrollIntoView({ block: "center" }); bd.focus(); } return; }
+    if (b.hasAttribute("data-rladd")) { var nn = $("rlNewName").value.trim(), nl = $("rlNewLink").value.trim(), np = $("rlNewPct").value.trim(); if (!nn) { toast("Type the offer name first."); return; } setRefLink(nn, "", nl, true, np); REF.lsel = nn; renderRefs(); toast("Added \u2726"); return; }
     if (b.hasAttribute("data-rcancel")) { REF.open = null; renderRefs(); return; }
     if (b.hasAttribute("data-rsave")) {
       var fm = b.closest("[data-rform]"), id = fm.getAttribute("data-rform");
       var v = { forName: $("rfFor").value.trim(), link: $("rfLink").value.trim(), title: $("rfTitle").value.trim(), body: $("rfBody").value.trim() };
       if (!v.body) { toast("Write the post first."); return; }
       var match = refComms().find(function (c) { return c.name.toLowerCase() === v.forName.toLowerCase(); }); v.forSlug = match ? match.slug : "";
+      if (v.forName && v.link && !linkFor(v.forName)) setRefLink(v.forName, v.forSlug, v.link, !match);
       if (id) { var ex = S.refPosts.find(function (r) { return r.id === id; }); Object.assign(ex, v); }
       else S.refPosts.unshift(Object.assign({ id: "r" + uid(), savedAt: Date.now(), lastAt: 0, only: null }, v));
       REF.open = null; save(); renderRefs(); toast("Referral post saved ✦"); return;
