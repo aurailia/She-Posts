@@ -668,6 +668,7 @@
   .svtxt b { font-size: 16px; }
   .svrow .svnote { font-size: 14px; color: #6b4a10; background: #fbf3e3; border-radius: 8px; padding: 3px 8px; align-self: flex-start; }
   .svrow.isdone b { color: #8a7480; }
+  .savedp .svmore { margin-top: 10px; width: auto; display: inline-flex; }
   .svdonel summary { cursor: pointer; font-weight: 600; color: #7a2a6b; margin-top: 8px; }
 </style>
 </head>
@@ -1380,7 +1381,7 @@
     else if (h === "favorites") { show("vFavs"); renderFavs(); }
     else if (h === "referrals") { show("vRefs"); renderRefs(); }
     else if (h === "analytics") { show("vStats"); statsOpen(); renderStats(); }
-    else if (h === "engage") { show("vEngage"); renderSaved(); renderEngage(true); }
+    else if (h === "engage") { show("vEngage"); renderEngage(true); }
     else { show("vWeek"); renderWeek(); }
     navNew();
     if (keep !== true) window.scrollTo(0, 0);
@@ -1452,7 +1453,7 @@
 
 
   /* ---------- Engage: posts from the communities you choose (read and sent by your Assistant) ---------- */
-  var ENG_WAIT = {}, ENG = { items: [], at: 0, busy: false, tab: "all", filter: "all", mine: null, mineBusy: false, pick: false, q: "", open: null, threads: {}, draft: "", sending: false, err: "" };
+  var ENG_WAIT = {}, ENG = { items: [], at: 0, busy: false, day: "today", tab: "all", filter: "all", mine: null, mineBusy: false, pick: false, q: "", open: null, threads: {}, draft: "", sending: false, err: "" };
   function engAsk(type, extra) {
     return new Promise(function (res) {
       var rid = uid(); ENG_WAIT[rid] = res;
@@ -1477,15 +1478,33 @@
     return false;
   }
   function promoGroupFor(slug) { var k = String(slug).toLowerCase().replace(/-\d+$/, ""); return S.groups.find(function (g) { return !g.mine && gSlug(g) === k; }); }
+  // Reads your communities two at a time, and shows each one's posts as soon as they come in
   function engLoad(force) {
     var l = engAll(); if (!l.length || ENG.busy) return;
     if (!force && ENG.at && Date.now() - ENG.at < 15 * 60000) return;
-    ENG.busy = true; ENG.err = ""; renderEngage(); engMentLoad(force);
-    engAsk("engageFeed", { slugs: l.map(function (c) { return c.slug; }) }).then(function (r) {
-      ENG.busy = false;
-      if (r && r.ok) { ENG.items = r.items || []; ENG.at = r.at || Date.now(); if ((r.errors || []).length) ENG.err = "Couldn’t read " + r.errors.length + (r.errors.length === 1 ? " community" : " communities") + " this time. Make sure you’re still a member."; }
-      else ENG.err = (r && r.why) || "That didn’t work. Try again in a bit.";
-      renderEngage();
+    var slugs = l.map(function (c) { return c.slug; }), next = 0, done = 0, errs = 0, fresh = {}, firstPaint = true;
+    ENG.busy = true; ENG.err = ""; ENG.prog = { done: 0, all: slugs.length }; renderEngage(); engMentLoad(force);
+    function merge(list) {
+      if (firstPaint) { ENG.items = []; firstPaint = false; } // keep the old posts on screen until the first new ones arrive
+      list.forEach(function (it) { var k = it.id || it.url; if (fresh[k]) return; fresh[k] = 1; ENG.items.push(it); });
+      ENG.items.sort(function (x, y) { return y.at - x.at; });
+    }
+    function one() {
+      if (next >= slugs.length) return Promise.resolve();
+      var sl = slugs[next++];
+      return engAsk("engageFeed", { slugs: [sl] }).then(function (r) {
+        if (r && r.ok) { merge(r.items || []); if ((r.errors || []).length) errs++; }
+        else { errs++; if (r && /Log in/.test(r.why || "")) ENG.err = r.why; }
+        done++; ENG.prog = { done: done, all: slugs.length };
+        if (!$("vEngage").hidden) keepPlace(renderEngage);
+        return one();
+      });
+    }
+    Promise.all([one(), one()]).then(function () {
+      ENG.busy = false; ENG.prog = null; ENG.at = Date.now();
+      if (firstPaint) ENG.items = [];
+      if (errs && !ENG.err) ENG.err = "Couldn\u2019t read " + errs + (errs === 1 ? " community" : " communities") + " this time. Make sure you\u2019re still a member.";
+      if (!$("vEngage").hidden) keepPlace(renderEngage);
     });
   }
   // Mentions me: every @mention in a post or comment from the last 7 days, read from your Skool notifications
@@ -1551,7 +1570,8 @@
     window.scrollTo(0, y);
     if (q != null) { var f = $("engQ"); if (f) { f.focus(); try { f.setSelectionRange(q, q); } catch (e) {} } }
   }
-  function renderEngage(opening) {
+  function renderEngage(opening) { renderEngage0(opening); renderSaved(); }
+  function renderEngage0(opening) {
     var box = $("engBody"); if (!box) return;
     if (!hasAssistant) {
       box.innerHTML = '<div class="panel"><h2 style="margin-top:0">Engage works with your She Posts Assistant</h2><p>Your Assistant reads the posts from the communities you choose and sends your replies. Open She Posts in Chrome on your computer with the Assistant installed.</p><p class="hint" style="margin:0">Engage comes with Premium and VIP.</p></div>';
@@ -1607,7 +1627,8 @@
     h += '<div class="row" style="gap:8px;margin:0 0 12px"><div class="ptabs" role="group" aria-label="Show">' + [["all", "All posts"], ["new", "Not commented yet"], ["mention", "Mentions me" + (mentN ? " (" + mentN + ")" : "")], ["mine", "My posts"], ["saved", "\u2605 Saved" + (engSavedList().length ? " (" + engSavedList().length + ")" : "")]].map(function (f) { return '<button type="button" class="ptab' + (ENG.filter === f[0] ? " on" : "") + '" data-efilter="' + f[0] + '">' + f[1] + "</button>"; }).join("") + "</div>" +
       (ENG.at ? '<span class="hint" style="margin:0">Updated ' + engAgo(ENG.at) + "</span>" : "") + "</div>";
     if (ENG.filter === "mention") { engMentLoad(false); box.innerHTML = h + mentHtml(); return; }
-    if (ENG.busy && !ENG.items.length && ENG.filter !== "saved") h += '<div class="panel"><p class="updating" style="margin:0"><i class="spin"></i>Reading today’s posts. This can take a minute.</p></div>';
+    if (ENG.busy && ENG.prog && ENG.filter !== "saved") h += '<p class="updating engprog"><i class="spin"></i>Reading your communities: ' + ENG.prog.done + " of " + ENG.prog.all + (ENG.items.length ? ". Posts show up as they come in." : "") + "</p>";
+    if (ENG.busy && !ENG.items.length && ENG.filter !== "saved") h += '<div class="panel"><p class="updating" style="margin:0"><i class="spin"></i>Reading today\u2019s posts. The first ones show up in a few seconds.</p></div>';
     else if (!items.length) h += '<div class="panel"><p style="margin:0">' + (ENG.filter === "saved" ? "Nothing saved yet. Tap the \u2606 on any post to keep it here, even after it\u2019s older than two days." : ENG.filter === "new" ? "You’ve shown up everywhere today ✦" : ENG.filter === "mention" ? "Nobody mentioned you in the last two days." : ENG.filter === "mine" ? "None of your own posts from the last two days are here. Your posts in your promo groups and Engage communities show up here, with their comments." : "No new posts in the last two days here.") + "</p></div>";
     else h += '<div class="cgrid engrid">' + items.map(function (it) {
       return '<article class="engcard" data-eopen="' + esc(it.id) + '">' + (it.img ? '<div class="engimg" style="background-image:url(\'' + esc(it.img) + '\')">' + ((it.imgs || []).length > 1 ? '<span class="engmore">+' + (it.imgs.length - 1) + "</span>" : "") + "</div>" : "") +
@@ -2142,7 +2163,7 @@
     }
     if (e.data.type === "refreshed") { UPDATING = 0; clearTimeout(window.__spUpd); toast(e.data.ok ? "Your numbers are up to date ✦" : (e.data.why || "That didn’t work. Try again in a bit.")); if (!$("vStats").hidden) renderStats(); return; }
     if (e.data.type === "got") { if (Date.now() - QUIET_AT < 8000) return; toast("Sent to your Assistant \u2726 " + e.data.count + (e.data.count === 1 ? " post" : " posts")); return; }
-    if (e.data.type === "saved" && Array.isArray(e.data.list)) { SAVED = e.data.list; try { localStorage.setItem("sp-saved-v1", JSON.stringify(SAVED)); } catch (e2) {} renderSaved(); return; }
+    if (e.data.type === "saved" && Array.isArray(e.data.list)) { SAVED = e.data.list; try { localStorage.setItem("sp-saved-v1", JSON.stringify(SAVED)); } catch (e2) {} if (!$("vEngage").hidden) renderEngage(); return; }
     if (e.data.type === "cats" && e.data.map) {
       var cch = 0;
       S.groups.forEach(function (g) {
@@ -2947,8 +2968,11 @@
     if (del) arm(del, "Remove", "Tap again to remove", function () { S.favs = S.favs.filter(function (f) { return f !== x; }); save(); renderFavs(); toast("Removed from favorites"); });
   });
   /* ---------- Saved for later: posts you saved from Skool in your Assistant ---------- */
+  var SAVEDALL = false;
   var SAVED = (function () { try { return JSON.parse(localStorage.getItem("sp-saved-v1") || "[]") || []; } catch (e) { return []; } })(), SAVEDOPEN = false;
   function savedAgo(t) { var d = Math.floor((Date.now() - t) / 86400000); return d <= 0 ? "today" : d === 1 ? "yesterday" : d + " days ago"; }
+  function asstOpen() { var ids = {}; engSavedList().forEach(function (x) { ids[x.id] = 1; }); return SAVED.filter(function (x) { return !x.done && !ids[x.id]; }); }
+  function savedCount() { return engSavedList().length + asstOpen().length; }
   function renderSaved() {
     var box = $("savedBox"); if (!box) return;
     var open = SAVED.filter(function (x) { return !x.done; }), done = SAVED.filter(function (x) { return x.done; });
@@ -2959,21 +2983,25 @@
         '<div class="row"><a class="btn small primary" href="' + esc(x.url) + '" target="_blank" rel="noopener">Open in Skool &#8599;</a>' +
         (x.done ? '<button class="btn small" type="button" data-svback>Back to my list</button><button class="btn small danger" type="button" data-svrm>Remove</button>' : '<button class="btn small" type="button" data-svdone>&#10003; Done</button>') + "</div></div>";
     }
+    var shown = SAVEDALL ? open : open.slice(0, 2);
     box.innerHTML = '<div class="panel savedp"><h2>&#9734; Saved for later <span class="hint" style="margin:0;font-weight:400">' + open.length + " waiting</span></h2>" +
-      (open.length ? open.map(row).join("") : '<p class="hint" style="margin:0">All caught up. Nice.</p>') +
+      (open.length ? shown.map(row).join("") : '<p class="hint" style="margin:0">All caught up. Nice.</p>') +
+      (open.length > 2 ? '<button class="btn small svmore" type="button" data-svmore>' + (SAVEDALL ? "Show less" : "Show " + (open.length - 2) + " more") + "</button>" : "") +
       (done.length ? '<details class="svdonel"' + (SAVEDOPEN ? " open" : "") + '><summary>Done (' + done.length + ")</summary>" + done.map(row).join("") + "</details>" : "") + "</div>";
   }
-  $("savedBox").addEventListener("toggle", function (e) { if (e.target.classList && e.target.classList.contains("svdonel")) SAVEDOPEN = e.target.open; }, true);
-  $("savedBox").addEventListener("click", function (e) {
+  document.addEventListener("toggle", function (e) { if (e.target.classList && e.target.classList.contains("svdonel")) SAVEDOPEN = e.target.open; }, true);
+  $("savedBox").addEventListener("click", savedClick);
+  function savedClick(e) {
     var b = e.target.closest("button"); if (!b) return;
+    if (b.hasAttribute("data-svmore")) { SAVEDALL = !SAVEDALL; renderSaved(); return; }
     var r = b.closest("[data-svu]"); if (!r) return;
     var url = r.getAttribute("data-svu"), x = SAVED.find(function (y) { return y.url === url; }); if (!x) return;
     function tell(m) { m.source = "she-posts"; m.type = "savedSet"; m.url = url; window.postMessage(m, location.origin); }
-    if (b.hasAttribute("data-svdone")) { x.done = true; tell({ done: true }); renderSaved(); }
-    if (b.hasAttribute("data-svback")) { x.done = false; tell({ done: false }); renderSaved(); }
-    if (b.hasAttribute("data-svrm")) arm(b, "Remove", "Tap again to remove", function () { SAVED = SAVED.filter(function (y) { return y !== x; }); tell({ remove: true }); renderSaved(); });
+    if (b.hasAttribute("data-svdone")) { x.done = true; tell({ done: true }); renderEngage(); }
+    if (b.hasAttribute("data-svback")) { x.done = false; tell({ done: false }); renderEngage(); }
+    if (b.hasAttribute("data-svrm")) arm(b, "Remove", "Tap again to remove", function () { SAVED = SAVED.filter(function (y) { return y !== x; }); tell({ remove: true }); renderEngage(); });
     try { localStorage.setItem("sp-saved-v1", JSON.stringify(SAVED)); } catch (e2) {}
-  });
+  }
   /* ---------- Referral posts: ready-to-go posts for the communities and products you refer people to ---------- */
   // A referral post only goes to the promo groups you picked for it, and never to a group marked No referrals
   function refOk(p, gs) {
