@@ -676,6 +676,7 @@
   .favref input { width: 100%; box-sizing: border-box; }
 
   .reflinks { margin-bottom: 16px; }
+  .refshow { justify-content: space-between; align-items: center; margin: 4px 0 6px; }
   .rlhead { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; margin-bottom: 8px; font-size: 17px; }
   .reflinks #rlSel { width: 100%; max-width: 560px; font-size: 16px; }
   .rlpick { border-top: 0; margin-top: 6px; }
@@ -2179,7 +2180,7 @@
         var g = o && o.group; if (!g || !g.link) return;
         var b = gSlug(g);
         var cur = S.groups.find(function (x) { return x.id === g.id; }) || S.groups.find(function (x) { return gSlug(x) && gSlug(x) === b; }) || S.groups.find(function (x) { return gKey(x) && gKey(x) === gKey(g); });
-        if (cur) { ["name", "link", "category", "level", "days", "limit"].forEach(function (k) { if (g[k] !== undefined) cur[k] = g[k]; }); if (g.mine) cur.mine = true; delete cur.starter; if (g.off === true) cur.off = true; else delete cur.off; updated++; }
+        if (cur) { ["name", "link", "category", "level", "days", "limit"].forEach(function (k) { if (g[k] === undefined || g[k] === null || g[k] === "") return; if (k === "category" && cur.catList && cur.catList.length && cur.catList.indexOf(g[k]) < 0) return; cur[k] = g[k]; });   /* never blank out what you set here */ if (g.mine) cur.mine = true; delete cur.starter; if (g.off === true) cur.off = true; else delete cur.off; updated++; }
         else { S.groups.push(Object.assign({}, g)); added++; }
       });
       if (added || updated) { save(); if (!$("vGroups").hidden) renderGroups(); toast("Your Assistant " + (added ? "added " + added + (added === 1 ? " group" : " groups") : "updated " + updated + (updated === 1 ? " group" : " groups")) + " \u2726"); }
@@ -2798,8 +2799,8 @@
       });
       S.catsAt = Date.now(); save(); renderGroups(); catsBtn();
       var miss = (r.failed || []).length;
-      if (!quiet || ch || moved) toast(moved ? moved + (moved === 1 ? " group changed its categories. Check the note on it." : " groups changed their categories. Check the notes on them.") : ch ? "Categories updated \u2726" : "Your categories are already up to date \u2726");
-      if (miss && !quiet) setTimeout(function () { toast("I couldn\u2019t read " + r.failed.slice(0, 3).join(", ") + ". Make sure you\u2019ve joined and you\u2019re logged in to Skool."); }, 2800);
+      if (miss && !quiet) toast("I couldn\u2019t read " + miss + (miss === 1 ? " group: " : " groups: ") + r.failed.slice(0, 3).join(", ") + (miss > 3 ? " and " + (miss - 3) + " more" : "") + ". Open it in Skool to check you\u2019ve joined, or tap + Add more categories and type them in yourself.");
+      else if (!quiet || ch || moved) toast(moved ? moved + (moved === 1 ? " group changed its categories. Check the note on it." : " groups changed their categories. Check the notes on them.") : ch ? "Categories updated \u2726" : "Your categories are already up to date \u2726");
     });
   }
   // ---------- Each promo group's plans page: are you in, your tier, what you get, the days it names (read by your Assistant) ----------
@@ -3086,7 +3087,7 @@
     var r = L.find(function (x) { return x.name === sel; });
     var opt = function (x) { return '<option value="' + esc(x.name) + '"' + (x.name === sel ? " selected" : "") + ">" + esc(x.name) + (x.rate ? " · " + x.rate + "%" : "") + "</option>"; };
     var h = '<div class="panel reflinks"><div class="rlhead"><b>&#128279; Your referral links</b><span class="hint" style="margin:0">' + L.length + (L.length === 1 ? " referral" : " referrals") + "</span></div>" +
-      '<select id="rlSel" aria-label="Choose a referral"><option value="">Choose a community or offer…</option>' +
+      '<select id="rlSel" aria-label="Choose a referral"><option value="">All referrals (pick one to see its link and posts)</option>' +
       (L.some(function (x) { return !x.custom; }) ? '<optgroup label="Skool communities">' + L.filter(function (x) { return !x.custom; }).map(opt).join("") + "</optgroup>" : "") +
       (L.some(function (x) { return x.custom; }) ? '<optgroup label="Your other offers">' + L.filter(function (x) { return x.custom; }).map(opt).join("") + "</optgroup>" : "") +
       '<option value="__add"' + (sel === "__add" ? " selected" : "") + ">➕ Add a referral offer from another website</option></select>";
@@ -3125,9 +3126,12 @@
       (L.length ? '<span class="hint" style="margin:0">' + (picked.length ? picked.length + " picked" : "Tick the posts you want, then add them to a day.") + "</span>" : "") + "</div>";
     if (REF.open === "new") h += refForm(REF.pre || null);
     if (!L.length && REF.open !== "new") h += '<div class="empty-day"><p>No referral posts yet.</p><p class="hint" style="margin:0">Add one for each community or product you refer people to. Write it once, use it whenever you want.</p></div>';
-    // Grouped by what they're for
-    var byFor = {}, order = [];
-    L.forEach(function (x) { var k = (x.forName || "Other").trim() || "Other"; if (!byFor[k]) { byFor[k] = []; order.push(k); } byFor[k].push(x); });
+    // Grouped by what they're for. Picking one in the dropdown shows just its posts.
+    var selRef = REF.lsel && REF.lsel !== "__add" ? REF.lsel : "", byFor = {}, order = [];
+    var LV = selRef ? L.filter(function (x) { return (x.forName || "").trim().toLowerCase() === selRef.toLowerCase(); }) : L;
+    if (selRef) h += '<div class="row refshow"><span><b>' + LV.length + (LV.length === 1 ? " post" : " posts") + "</b> for " + esc(selRef) + '</span>' + (L.length > LV.length ? '<button class="btn small" type="button" data-rall>Show all ' + L.length + " posts</button>" : "") + "</div>" +
+      (!LV.length ? '<div class="empty-day"><p>No posts for ' + esc(selRef) + ' yet.</p><p class="hint" style="margin:0">Tap Write a post above and it\u2019s saved right here.</p></div>' : "");
+    LV.forEach(function (x) { var k = (x.forName || "Other").trim() || "Other"; if (!byFor[k]) { byFor[k] = []; order.push(k); } byFor[k].push(x); });
     order.sort(function (a, b) { return a.localeCompare(b); });
     var pg = promoGroups().filter(function (g) { return !g.off; });
     order.forEach(function (k) {
@@ -3168,7 +3172,7 @@
   $("refBody").addEventListener("click", function (e) {
     var b = e.target.closest("button"); if (!b) return;
     var card = b.closest("[data-ref]"), x = card && (S.refPosts || []).find(function (r) { return r.id === card.getAttribute("data-ref"); });
-    if (b.hasAttribute("data-rnew")) { REF.open = "new"; REF.pre = null; renderRefs(); var f = $("rfFor"); if (f) f.focus(); return; }
+    if (b.hasAttribute("data-rnew")) { REF.open = "new"; var sr = REF.lsel && REF.lsel !== "__add" ? REF.lsel : ""; REF.pre = sr ? { forName: sr, link: linkFor(sr) } : null; renderRefs(); var f = $("rfFor"); if (f) f.focus(); return; }
     var rl = b.closest("[data-rl]");
     if (rl && b.hasAttribute("data-rlcopy")) { var lk = rl.querySelector(".rlin").value.trim(); if (lk) { navigator.clipboard.writeText(lk).then(function () { toast("Link copied \u2726"); }, function () { toast("Couldn\u2019t copy. Select it and copy instead."); }); } return; }
     if (rl && b.hasAttribute("data-rlwrite")) { REF.open = "new"; REF.pre = { forName: rl.getAttribute("data-rl"), link: rl.querySelector(".rlin").value.trim() }; renderRefs(); var bd = $("rfTitle"); if (bd) { bd.scrollIntoView({ block: "center" }); bd.focus(); } return; }
@@ -3194,6 +3198,7 @@
       REF.pick = {}; save(); renderRefs(); toast("Added " + n + (n === 1 ? " referral post" : " referral posts") + " to " + DAYS[d] + " ✦"); return;
     }
     if (b.hasAttribute("data-rclear")) { REF.pick = {}; renderRefs(); return; }
+    if (b.hasAttribute("data-rall")) { REF.lsel = ""; renderRefs(); return; }
     if (!x) return;
     if (b.hasAttribute("data-rgroups")) { REF.gopen = REF.gopen === x.id ? null : x.id; renderRefs(); return; }
     if (b.hasAttribute("data-redit")) { REF.open = x.id; renderRefs(); return; }
