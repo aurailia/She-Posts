@@ -1926,8 +1926,8 @@
     if (hasAssistant && CONSENT && !CONSENT.analytics) { box.innerHTML = consentCard(); return; }
     if (A && A.off) A = null;
     if (!A) {
-      box.innerHTML = '<div class="panel"><p style="margin:0">' + (hasAssistant ? "Post with your Assistant and your numbers show up here within a few hours. Want them now? Tap Update now." : "Install She Posts Assistant in Chrome and post with it. Your numbers show up here on their own.") + "</p>" +
-        (hasAssistant ? (UPDATING ? '<p class="updating" style="margin-top:12px"><i class="spin"></i>Updating your numbers now. This can take a few minutes.</p>' : '<div class="row"><button class="btn primary" type="button" data-sact="refresh">Update now</button></div>') : "") + "</div>";
+      box.innerHTML = '<div class="panel"><p style="margin:0">' + (hasAssistant ? "Post with your Assistant and your numbers show up here within a few hours. Want them now? Tap Update my numbers." : "Install She Posts Assistant in Chrome and post with it. Your numbers show up here on their own.") + "</p>" +
+        (hasAssistant ? (UPDATING ? '<p class="updating" style="margin-top:12px"><i class="spin"></i>Updating your numbers now. This can take a few minutes.</p>' : '<div class="row"><button class="btn primary" type="button" data-sact="refresh">&#8635; Update my numbers</button></div>') : "") + "</div>";
       return;
     }
     var now = Date.now(), RK = rangeKey(), R = RANGES[RK], html = "";
@@ -1940,7 +1940,7 @@
       '<div class="ptabs" role="group" aria-label="Time range" style="margin:0">' + ["24h", "7d", "30d"].map(function (k) { return '<button type="button" class="ptab' + (k === RK ? " on" : "") + '" data-srange="' + k + '" aria-pressed="' + (k === RK) + '">' + RANGES[k].label + "</button>"; }).join("") + "</div>" +
       '<span class="row" style="gap:10px">' + (UPDATING
         ? '<span class="updating"><i class="spin"></i>Updating your numbers now. This can take a few minutes.</span>'
-        : '<span class="hint" style="margin:0">Updated ' + ago(A.at) + "</span>" + (hasAssistant ? '<button class="btn small" type="button" data-sact="refresh">Update now</button>' : "")) + "</span></div>";
+        : '<span class="hint" style="margin:0">Updated ' + ago(A.at) + "</span>" + (hasAssistant ? '<button class="btn primary small" type="button" data-sact="refresh">&#8635; Update my numbers</button>' : "")) + "</span></div>";
     var SN = sinceNew(CK ? (function () { var B = JSON.parse(JSON.stringify(A)); B.posts = B.posts.filter(function (p) { return (p.comms || []).indexOf(CK) !== -1; }); B.waiting = (B.waiting || []).filter(function (w) { return (w.comms || []).indexOf(CK) !== -1; }); B.newMembers = (B.newMembers || []).filter(function (n) { return n.community === CK; }); return B; })() : A, STATSEEN);
     var snBits = [];
     if (SN.comments) snBits.push("+" + SN.comments + (SN.comments === 1 ? " comment" : " comments"));
@@ -2132,7 +2132,9 @@
       var withRefs = (RF.groups || []).filter(function (g) { return (g.refs || []).length; }).sort(function (a, b) { return b.total - a.total || b.refs.length - a.refs.length; });
       var noRefs = (RF.groups || []).filter(function (g) { return !(g.refs || []).length; });
       var hostTotal = (RF.hosting || []).reduce(function (a, h) { return a + h.total; }, 0);
-      rh += '<div class="sblock"><h2>&#128176; Your referral earnings</h2><p class="hint">From your Skool Affiliates page. Updated ' + ago(RF.at) + "." + (RF.partial ? " A few groups will fill in on the next update." : "") + (RF.err ? ' <span style="opacity:.7">(Note for Aurailia: ' + esc(RF.err) + ")</span>" : "") + "</p>" +
+      rh += '<div class="sblock"><h2>&#128176; Your referral earnings</h2>' +
+        (hasAssistant ? '<div class="row" style="margin:0 0 8px">' + (UPDATING ? '<span class="updating"><i class="spin"></i>Updating your numbers now. This can take a few minutes.</span>' : '<button class="btn primary small" type="button" data-sact="refresh">&#8635; Update my numbers</button>') + "</div>" : "") +
+        '<p class="hint">From your Skool Affiliates page. Updated ' + ago(RF.at) + "." + (RF.partial ? " A few groups will fill in on the next update." : "") + (RF.err ? ' <span style="opacity:.7">(Note for Aurailia: ' + esc(RF.err) + ")</span>" : "") + "</p>" +
         '<div class="stat-row">' +
         '<div class="stat"><b>' + money(RF.payout.lifetime) + '</b><span>earned all time</span></div>' +
         '<div class="stat"><b>' + money(RF.payout.last30) + '</b><span>earned, last 30 days</span></div>' +
@@ -3263,7 +3265,12 @@
       "What I need: " + want + "\n\n" +
       "How to write it: like a real person talking to a friend. Short sentences. Speak to one person and the moment they're in. No hashtags, no em dashes, no hype words. Don't make up results, numbers, prices or testimonials. Only use what you read or what I told you. Plain text only, because Skool doesn't show markdown. A few emojis are fine. Put the link at the end." + sample;
   }
-  function aiUrl(where, pr) { return (where === "claude" ? "https://claude.ai/new?q=" : "https://chatgpt.com/?q=") + encodeURIComponent(String(pr || "").slice(0, 6000)); }
+  function aiUrl(where, pr) {
+    // Cut by whole characters, so an emoji is never split in half
+    var s = Array.from(String(pr || "")).slice(0, 5000).join("").replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(^|[^\uD800-\uDBFF])[\uDC00-\uDFFF]/g, "$1");
+    var enc = ""; try { enc = encodeURIComponent(s); } catch (e) { enc = ""; }
+    return (where === "claude" ? "https://claude.ai/new?q=" : "https://chatgpt.com/?q=") + enc;
+  }
   function aiPanel(id) {
     var el = $(id); if (!el) return;
     var st = AI[id], A = tcAbouts();
