@@ -3242,6 +3242,7 @@
       "What I need: " + want + "\n\n" +
       "How to write it: like a real person talking to a friend. Short sentences. Speak to one person and the moment they're in. No hashtags, no em dashes, no hype words. Don't make up results, numbers, prices or testimonials. Only use what you read or what I told you. Plain text only, because Skool doesn't show markdown. A few emojis are fine. Put the link at the end." + sample;
   }
+  function aiUrl(where, pr) { return (where === "claude" ? "https://claude.ai/new?q=" : "https://chatgpt.com/?q=") + encodeURIComponent(String(pr || "").slice(0, 6000)); }
   function aiPanel(id) {
     var el = $(id); if (!el) return;
     var st = AI[id], A = tcAbouts();
@@ -3250,13 +3251,13 @@
     var open = el.querySelector("details") && el.querySelector("details").open;
     var pr = aiPrompt(st);
     el.innerHTML = '<details class="panel aipanel"' + (open ? " open" : "") + '><summary>\u2728 Write it with Claude or ChatGPT</summary>' +
-      '<p class="hint">Pick what you\u2019re promoting. You\u2019ll get a ready prompt with the name, your link and the About page. Claude with SkoolKit or Claude in Chrome can read the About page and plans for you.</p>' +
+      '<p class="hint">Pick what you\u2019re promoting. You\u2019ll get a ready prompt with the name, your link and the About page. Claude can read it for you: with SkoolKit for your own communities and ones you\u2019ve starred as a Favorite, or with Claude in Chrome for any community you\u2019re in.</p>' +
       '<label class="label" for="' + id + 'K">What are you promoting?</label><select id="' + id + 'K" data-ai="k">' + tcOpts(st.k).replace('<option value="">Pick what it promotes</option>', "") + "</select>" +
       '<label class="label" for="' + id + 'W" style="margin-top:10px">What do you want?</label><select id="' + id + 'W" data-ai="what">' +
       [["post", "A feed post"], ["comments", "3 thread comments"], ["both", "Both"]].map(function (o) { return '<option value="' + o[0] + '"' + (st.what === o[0] ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select>" +
       '<label class="label" for="' + id + 'S" style="margin-top:10px">Anything special going on? (optional)</label><textarea id="' + id + 'S" data-ai="sp" placeholder="Like a free week, a live workshop on Friday, or a holiday price">' + esc(st.sp) + "</textarea>" +
       '<label class="ccheck"><input type="checkbox" data-ai="voice"' + (st.voice ? " checked" : "") + "> Include one of my posts so it sounds like me</label>" +
-      '<div class="row"><button class="btn primary small" type="button" data-aigo="claude">Open in Claude</button><button class="btn small" type="button" data-aigo="chatgpt">Open in ChatGPT</button><button class="btn small" type="button" data-aigo="copy">Copy prompt</button></div>' +
+      '<div class="row"><a class="btn primary small" target="_blank" rel="noopener" data-aigo="claude" href="' + esc(aiUrl("claude", pr)) + '">Open in Claude</a><a class="btn small" target="_blank" rel="noopener" data-aigo="chatgpt" href="' + esc(aiUrl("chatgpt", pr)) + '">Open in ChatGPT</a><button class="btn small" type="button" data-aigo="copy">Copy prompt</button></div>' +
       '<div class="aiprev">' + esc(pr) + "</div>" +
       '<p class="hint">When it\u2019s written, paste it into a new post here, or save the comments under Thread comments.</p></details>';
   }
@@ -3266,14 +3267,14 @@
       var f = e.target.getAttribute("data-ai"); if (!f) return;
       AI[id][f] = f === "voice" ? e.target.checked : e.target.value; aiPanel(id);
     });
-    el.addEventListener("input", function (e) { if (e.target.getAttribute("data-ai") === "sp") { AI[id].sp = e.target.value; var pv = el.querySelector(".aiprev"); if (pv) pv.textContent = aiPrompt(AI[id]); } });
+    el.addEventListener("input", function (e) { if (e.target.getAttribute("data-ai") === "sp") { AI[id].sp = e.target.value; var np = aiPrompt(AI[id]), pv = el.querySelector(".aiprev"); if (pv) pv.textContent = np;
+      el.querySelectorAll("a[data-aigo]").forEach(function (a) { a.href = aiUrl(a.getAttribute("data-aigo"), np); }); } });
     el.addEventListener("click", function (e) {
       var b = e.target.closest("[data-aigo]"); if (!b) return;
       var pr = aiPrompt(AI[id]), go = b.getAttribute("data-aigo");
       if (!pr) return;
-      copy(pr, go === "copy" ? "Prompt copied \u2726" : "Prompt copied. If it isn\u2019t filled in, paste it \u2726", el.querySelector(".aiprev"));
-      if (go === "claude") window.open("https://claude.ai/new?q=" + encodeURIComponent(pr.slice(0, 6000)), "_blank", "noopener");
-      if (go === "chatgpt") window.open("https://chatgpt.com/?q=" + encodeURIComponent(pr.slice(0, 6000)), "_blank", "noopener");
+      // The Open buttons are real links, so the new tab always opens. This copies the prompt too, in case it doesn't fill in.
+      copy(pr, go === "copy" ? "Prompt copied \u2726" : "Prompt copied too. If it isn\u2019t filled in, paste it \u2726", el.querySelector(".aiprev"));
     });
   });
   /* ---------- GIFs from GIPHY ---------- */
