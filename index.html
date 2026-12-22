@@ -648,17 +648,26 @@
   .refhead h2 { margin: 0; }
   .gifwrap { position: fixed; inset: 0; background: rgba(42,15,38,.55); z-index: 80; display: flex; align-items: center; justify-content: center; padding: 16px; }
   .gifwrap[hidden] { display: none; }
-  .gifbox { background: #fff; border-radius: 18px; width: min(560px, 100%); max-height: 86vh; display: flex; flex-direction: column; padding: 16px; gap: 10px; }
+  .gifbox { background: #fff; border-radius: 18px; width: min(760px, 100%); max-height: 86vh; display: flex; flex-direction: column; padding: 16px; gap: 10px; }
   .gifhead { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
   .gifhead h2 { margin: 0; font-size: 26px; }
   .gifbox input[type=search] { width: 100%; background: #fff; color: #2a0f26; border: 1px solid #dcc7d3; border-radius: 12px; padding: 11px 14px; font: 16px Inter, sans-serif; outline-offset: 2px; }
-  .gifgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; overflow: auto; min-height: 160px; }
-  .gifgrid button { border: 0; padding: 0; background: #f3ece8; border-radius: 10px; overflow: hidden; cursor: pointer; aspect-ratio: 1; }
-  .gifgrid img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .gifscroll { overflow-y: auto; flex: 1 1 auto; min-height: 0; }
+  .gifgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; align-content: start; }
+  .gifgrid button { position: relative; display: block; width: 100%; height: 0; padding: 0 0 100% 0; border: 0; background: #f3ece8; border-radius: 10px; overflow: hidden; cursor: pointer; }
+  .gifgrid button:hover, .gifgrid button:focus-visible { outline: 3px solid var(--gold, #d4a94a); outline-offset: 1px; }
+  .gifgrid img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  .gifmore { display: block; margin: 12px auto 4px; }
+  @media (max-width: 560px) { .gifgrid { grid-template-columns: repeat(3, 1fr); } }
   .gifgrid p { grid-column: 1 / -1; text-align: center; color: var(--muted); }
   .gifby { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .04em; color: #8a7480; text-align: right; }
   .tcgif { display: flex; align-items: center; gap: 10px; margin-top: 8px; flex-wrap: wrap; }
   .tcgif img { height: 72px; border-radius: 10px; }
+  .aipanel summary { cursor: pointer; font: 600 17px Inter, sans-serif; color: var(--plum); list-style: none; display: flex; align-items: center; gap: 8px; }
+  .aipanel summary::-webkit-details-marker { display: none; }
+  .aipanel select, .aipanel textarea { width: 100%; }
+  .aipanel textarea { min-height: 70px; }
+  .aipanel .aiprev { white-space: pre-wrap; font-size: 13.5px; background: #fbf8f6; border: 1px solid #eadde5; border-radius: 12px; padding: 10px 12px; max-height: 220px; overflow: auto; margin-top: 10px; }
   .tcwho { margin: 22px 0 8px; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
   .tcwho h2 { font-size: 24px; margin: 0; }
   .tcwho .hint { margin: 0; }
@@ -914,6 +923,7 @@
     <h1>Referral posts</h1>
     <p class="lede">Keep your posts for the communities and products you refer people to. Pick the ones you want, add them to a day, and choose which promo groups each one can go in.</p>
     <div class="row" style="margin:-6px 0 14px"><a class="btn small" href="#earnings" data-gorefs>&#128176; See your referral earnings</a></div>
+    <div id="aiRefs"></div>
     <div id="refBody"></div>
   </section>
 
@@ -921,6 +931,7 @@
   <section id="vThreads" hidden>
     <h1>Thread comments</h1>
     <p class="lede">Some promo groups don't let you post in the feed. You drop your promo as a comment on their thread instead, like "$2 Tuesday" or "Share your offer Friday." Write a few short versions for each thing you promote. Your Assistant finds today's threads and hands you the next version.</p>
+    <div id="aiTC"></div>
     <div id="tcBody"></div>
   </section>
 
@@ -986,7 +997,7 @@
 <div class="gifwrap" id="gifWrap" hidden><div class="gifbox" role="dialog" aria-modal="true" aria-labelledby="gifTitle">
   <div class="gifhead"><h2 id="gifTitle">Add a GIF</h2><button class="btn small" type="button" id="gifClose">Close</button></div>
   <label class="sr" for="gifQ">Search GIFs</label><input type="search" id="gifQ" placeholder="Search GIFs, like coffee or yay" autocomplete="off">
-  <div class="gifgrid" id="gifGrid"></div>
+  <div class="gifscroll" id="gifScroll"><div class="gifgrid" id="gifGrid"></div><button class="btn small gifmore" type="button" id="gifMore" hidden>Show more GIFs</button></div>
   <p class="gifby">Powered by GIPHY</p>
 </div></div>
 
@@ -1445,8 +1456,8 @@
     else if (h === "build") { show("vBuild"); renderBuild(); }
     else if (h === "groups") { show("vGroups"); renderGroups(); }
     else if (h === "favorites") { show("vFavs"); renderFavs(); }
-    else if (h === "referrals") { show("vRefs"); renderRefs(); }
-    else if (h === "threads") { show("vThreads"); renderTC(); }
+    else if (h === "referrals") { show("vRefs"); renderRefs(); aiPanel("aiRefs"); }
+    else if (h === "threads") { show("vThreads"); renderTC(); aiPanel("aiTC"); }
     else if (h === "analytics" || h === "earnings") { SHOWREF = h === "earnings"; show("vStats"); statsOpen(); renderStats(); }
     else if (h === "engage") { show("vEngage"); renderEngage(true); }
     else { show("vWeek"); renderWeek(); }
@@ -3210,27 +3221,89 @@
       '<textarea id="rfBody" placeholder="Your post. Include your referral link where you want it.">' + esc(x.body || "") + "</textarea>" +
       '<div class="row"><button class="btn primary" type="button" data-rsave>' + (x.id ? "Save changes" : "Save referral post") + '</button><button class="btn" type="button" data-rcancel>Cancel</button></div></div>';
   }
+  /* ---------- Write it with AI: a ready prompt for Claude or ChatGPT ---------- */
+  var AI = { aiRefs: { k: "", what: "post", sp: "", voice: true }, aiTC: { k: "", what: "comments", sp: "", voice: true } };
+  function slugFrom(link) { try { var u = new URL(link); return u.hostname === "www.skool.com" ? (u.pathname.split("/").filter(Boolean)[0] || "") : ""; } catch (e) { return ""; } }
+  function aiPrompt(st) {
+    var a = tcAbout(st.k); if (!a) return "";
+    var slug = a.slug || slugFrom(a.link), about = slug ? "https://www.skool.com/" + slug + "/about" : "";
+    var who = a.kind === "ref" ? "a Skool community I'm a member of and refer people to. I'm not the owner. The link below is my referral link."
+      : a.kind === "mine" ? "my own Skool community." : "my own offer.";
+    var want = st.what === "post" ? "One promo post for a Skool feed: a short title that stops the scroll, then the post, under 180 words."
+      : st.what === "comments" ? "Three short comments I can drop into promo threads (posts where people share their offers in the comments). One to three sentences each, and make each one different."
+      : "One promo post for a Skool feed (a short title, then the post, under 180 words), plus three short comments I can drop into promo threads, one to three sentences each, each one different.";
+    var sample = "";
+    if (st.voice) { var mp = (S.posts || []).filter(function (p) { return String(p.body || "").length > 120; })[0]; if (mp) sample = "\n\nHere's a post I wrote, so you can match how I sound:\n\"\"\"\n" + String(mp.body).replace(/<[^>]+>/g, "").slice(0, 900) + "\n\"\"\"";
+    }
+    return "Help me write a promo for " + a.name + ", " + who + "\n\n" +
+      "Link to use: " + (a.link || "(no link yet)") + (about ? "\nAbout page: " + about : "") + "\n\n" +
+      "Before you write: if you can open web pages or use Skool tools (like SkoolKit or a browser), read " + (about ? "the About page" : "the link") + " first. Look at who it's for, what's inside, the price or plans, and anything special going on right now, like a challenge, an event, a free trial or a sale. If you can't open it, ask me three quick questions first: who it's for, what they get, and what's special right now." +
+      (st.sp.trim() ? "\n\nWhat I know is going on right now: " + st.sp.trim() : "") + "\n\n" +
+      "What I need: " + want + "\n\n" +
+      "How to write it: like a real person talking to a friend. Short sentences. Speak to one person and the moment they're in. No hashtags, no em dashes, no hype words. Don't make up results, numbers, prices or testimonials. Only use what you read or what I told you. Plain text only, because Skool doesn't show markdown. A few emojis are fine. Put the link at the end." + sample;
+  }
+  function aiPanel(id) {
+    var el = $(id); if (!el) return;
+    var st = AI[id], A = tcAbouts();
+    if (!A.length) { el.innerHTML = ""; return; }
+    if (!tcAbout(st.k)) st.k = (A.find(function (a) { return a.kind === (id === "aiRefs" ? "ref" : "mine"); }) || A[0]).k;
+    var open = el.querySelector("details") && el.querySelector("details").open;
+    var pr = aiPrompt(st);
+    el.innerHTML = '<details class="panel aipanel"' + (open ? " open" : "") + '><summary>\u2728 Write it with Claude or ChatGPT</summary>' +
+      '<p class="hint">Pick what you\u2019re promoting. You\u2019ll get a ready prompt with the name, your link and the About page. Claude with SkoolKit or Claude in Chrome can read the About page and plans for you.</p>' +
+      '<label class="label" for="' + id + 'K">What are you promoting?</label><select id="' + id + 'K" data-ai="k">' + tcOpts(st.k).replace('<option value="">Pick what it promotes</option>', "") + "</select>" +
+      '<label class="label" for="' + id + 'W" style="margin-top:10px">What do you want?</label><select id="' + id + 'W" data-ai="what">' +
+      [["post", "A feed post"], ["comments", "3 thread comments"], ["both", "Both"]].map(function (o) { return '<option value="' + o[0] + '"' + (st.what === o[0] ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select>" +
+      '<label class="label" for="' + id + 'S" style="margin-top:10px">Anything special going on? (optional)</label><textarea id="' + id + 'S" data-ai="sp" placeholder="Like a free week, a live workshop on Friday, or a holiday price">' + esc(st.sp) + "</textarea>" +
+      '<label class="ccheck"><input type="checkbox" data-ai="voice"' + (st.voice ? " checked" : "") + "> Include one of my posts so it sounds like me</label>" +
+      '<div class="row"><button class="btn primary small" type="button" data-aigo="claude">Open in Claude</button><button class="btn small" type="button" data-aigo="chatgpt">Open in ChatGPT</button><button class="btn small" type="button" data-aigo="copy">Copy prompt</button></div>' +
+      '<div class="aiprev">' + esc(pr) + "</div>" +
+      '<p class="hint">When it\u2019s written, paste it into a new post here, or save the comments under Thread comments.</p></details>';
+  }
+  ["aiRefs", "aiTC"].forEach(function (id) {
+    var el = $(id); if (!el) return;
+    el.addEventListener("change", function (e) {
+      var f = e.target.getAttribute("data-ai"); if (!f) return;
+      AI[id][f] = f === "voice" ? e.target.checked : e.target.value; aiPanel(id);
+    });
+    el.addEventListener("input", function (e) { if (e.target.getAttribute("data-ai") === "sp") { AI[id].sp = e.target.value; var pv = el.querySelector(".aiprev"); if (pv) pv.textContent = aiPrompt(AI[id]); } });
+    el.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-aigo]"); if (!b) return;
+      var pr = aiPrompt(AI[id]), go = b.getAttribute("data-aigo");
+      if (!pr) return;
+      copy(pr, go === "copy" ? "Prompt copied \u2726" : "Prompt copied. If it isn\u2019t filled in, paste it \u2726", el.querySelector(".aiprev"));
+      if (go === "claude") window.open("https://claude.ai/new?q=" + encodeURIComponent(pr.slice(0, 6000)), "_blank", "noopener");
+      if (go === "chatgpt") window.open("https://chatgpt.com/?q=" + encodeURIComponent(pr.slice(0, 6000)), "_blank", "noopener");
+    });
+  });
   /* ---------- GIFs from GIPHY ---------- */
   var GIPHY_KEY = "9IBAfeCIMNXPjExpz6vGkz35nqjc3LpD", GIF = { cb: null, t: 0, last: null };
   function gifOf(x) {
     var im = x.images || {}, pick = function (k) { return im[k] && im[k].url ? im[k] : null; };
     var big = pick("downsized") && Number(im.downsized.size || 0) < 1800000 ? im.downsized : pick("fixed_height") || pick("downsized") || pick("original");
-    var sm = pick("fixed_width_small") || pick("fixed_height_small") || big;
+    var sm = pick("fixed_width") || pick("fixed_width_small") || pick("fixed_height_small") || big;
     return { id: x.id, url: big ? big.url.split("?")[0] : "", small: sm ? sm.url.split("?")[0] : "", title: x.title || "GIF" };
   }
-  function gifSearch(q) {
-    var url = "https://api.giphy.com/v1/gifs/" + (q ? "search?q=" + encodeURIComponent(q) + "&" : "trending?") + "api_key=" + GIPHY_KEY + "&limit=24&rating=pg-13&lang=en";
+  function gifSearch(q, more) {
+    var off = more ? (GIF.last || []).length : 0;
+    var url = "https://api.giphy.com/v1/gifs/" + (q ? "search?q=" + encodeURIComponent(q) + "&" : "trending?") + "api_key=" + GIPHY_KEY + "&limit=48&offset=" + off + "&rating=pg-13&lang=en";
     var me = ++GIF.t;
-    $("gifGrid").innerHTML = "<p>Looking\u2026</p>";
+    GIF.q = q;
+    if (!more) { GIF.last = []; $("gifGrid").innerHTML = "<p>Looking\u2026</p>"; $("gifMore").hidden = true; $("gifScroll").scrollTop = 0; }
     fetch(url).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (j) {
       if (me !== GIF.t) return;
-      GIF.last = (j.data || []).map(gifOf).filter(function (g) { return g.url; });
-      $("gifGrid").innerHTML = GIF.last.length ? GIF.last.map(function (g, i) { return '<button type="button" data-gif="' + i + '" aria-label="' + esc(g.title) + '"><img src="' + esc(g.small) + '" alt="" loading="lazy"></button>'; }).join("") : "<p>No GIFs for that. Try another word.</p>";
-    }).catch(function () { if (me === GIF.t) $("gifGrid").innerHTML = "<p>GIFs aren\u2019t loading right now. Try again in a bit.</p>"; });
+      var add = (j.data || []).map(gifOf).filter(function (g) { return g.url; }), start = GIF.last.length;
+      GIF.last = GIF.last.concat(add);
+      var cells = add.map(function (g, i) { return '<button type="button" data-gif="' + (start + i) + '" aria-label="' + esc(g.title) + '"><img src="' + esc(g.small) + '" alt="" loading="lazy"></button>'; }).join("");
+      if (!more) $("gifGrid").innerHTML = cells || "<p>No GIFs for that. Try another word.</p>"; else $("gifGrid").insertAdjacentHTML("beforeend", cells);
+      var total = j.pagination && j.pagination.total_count;
+      $("gifMore").hidden = !add.length || (total != null && GIF.last.length >= total) || GIF.last.length >= 240;
+    }).catch(function () { if (me === GIF.t && !more) $("gifGrid").innerHTML = "<p>GIFs aren\u2019t loading right now. Try again in a bit.</p>"; });
   }
   function gifPick(cb) { GIF.cb = cb; $("gifWrap").hidden = false; $("gifQ").value = ""; gifSearch(""); setTimeout(function () { $("gifQ").focus(); }, 30); }
   function gifClose() { $("gifWrap").hidden = true; GIF.cb = null; }
   $("gifClose").addEventListener("click", gifClose);
+  $("gifMore").addEventListener("click", function () { gifSearch(GIF.q || "", true); });
   $("gifWrap").addEventListener("click", function (e) {
     if (e.target === $("gifWrap")) { gifClose(); return; }
     var b = e.target.closest("[data-gif]"); if (!b || !GIF.last) return;
@@ -3250,7 +3323,7 @@
     var out = [];
     mineGroups().forEach(function (g) { out.push({ k: "g:" + g.id, name: g.name || "My community", kind: "mine", link: g.link || "" }); });
     (S.offers || []).forEach(function (o) { out.push({ k: "o:" + o.id, name: o.name || "My offer", kind: "offer", link: o.link || "" }); });
-    refLinks().forEach(function (r) { if (r.link) out.push({ k: "r:" + r.name.toLowerCase(), name: r.name, kind: "ref", link: r.link }); });
+    refLinks().forEach(function (r) { if (r.link) out.push({ k: "r:" + r.name.toLowerCase(), name: r.name, kind: "ref", link: r.link, slug: r.slug || "" }); });
     return out;
   }
   function tcAbout(k) { return tcAbouts().find(function (a) { return a.k === k; }); }
