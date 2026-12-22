@@ -344,6 +344,9 @@
   .tick.full { opacity: .5; cursor: not-allowed; }
   .day .gcount { font-size: 14px; color: var(--faint); }
   .grow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) auto; gap: 8px; align-items: center; }
+  .grow:has(> a.btn) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) auto auto; }
+  .gcard.off .grow:has(> a.btn) { grid-template-columns: minmax(0, 1fr) auto auto auto; }
+  @media (max-width: 600px) { .grow:has(> a.btn) { grid-template-columns: minmax(0, 1fr) auto auto; } .grow:has(> a.btn) .glink { grid-column: 1 / -1; } }
   @media (max-width: 600px) { .grow { grid-template-columns: minmax(0, 1fr) auto; } .grow .glink { grid-column: 1 / -1; grid-row: 2; } }
 
   .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(24px + env(safe-area-inset-bottom, 0px)); z-index: 50; background: var(--fg); color: var(--on-gold); font-weight: 600; font-size: 14px; padding: 11px 18px; border-radius: 999px; box-shadow: 0 10px 30px rgba(0,0,0,.4); max-width: calc(100% - 32px); text-align: center; }
@@ -2988,11 +2991,12 @@
     function card(g) {
       var days = gDays(g);
       var sw = "";
-      if (!g.mine && g.off) return '<div class="gcard off" data-g="' + g.id + '"><div class="grow"><b class="gname">' + esc(g.name || "Untitled group") + '</b><button class="btn small" type="button" data-gon>Promote here</button>' +
+      if (!g.mine && g.off) return '<div class="gcard off" data-g="' + g.id + '"><div class="grow"><b class="gname">' + esc(g.name || "Untitled group") + '</b>' + (/^https?:\/\//.test(g.link || "") ? '<a class="btn small" href="' + esc(g.link) + '" target="_blank" rel="noopener">Open &#8599;</a>' : "") + '<button class="btn small" type="button" data-gon>Promote here</button>' +
         '<button class="btn small danger" type="button" data-gdel>Remove</button></div></div>';
       return '<div class="gcard" data-g="' + g.id + '"><div class="grow">' + sw +
         '<input type="text" aria-label="Name" data-f="name" value="' + esc(g.name) + '" placeholder="' + (g.mine ? "My community's name" : "Group name") + '">' +
         '<input class="glink" type="url" aria-label="Link" data-f="link" value="' + esc(g.link) + '" placeholder="https://www.skool.com/...">' +
+        (/^https?:\/\//.test(g.link || "") ? '<a class="btn small" href="' + esc(g.link) + '" target="_blank" rel="noopener">Open &#8599;</a>' : "") +
         '<button class="btn small danger" type="button" data-gdel>Remove</button></div>' +
         (g.mine ? "" : planHtml(g)) +
         (g.mine ? "" :
