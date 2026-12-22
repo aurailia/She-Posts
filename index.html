@@ -646,6 +646,27 @@
   .refgrp { margin: 18px 0 8px; }
   .refhead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; margin-bottom: 8px; }
   .refhead h2 { margin: 0; }
+  .gifwrap { position: fixed; inset: 0; background: rgba(42,15,38,.55); z-index: 80; display: flex; align-items: center; justify-content: center; padding: 16px; }
+  .gifwrap[hidden] { display: none; }
+  .gifbox { background: #fff; border-radius: 18px; width: min(560px, 100%); max-height: 86vh; display: flex; flex-direction: column; padding: 16px; gap: 10px; }
+  .gifhead { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .gifhead h2 { margin: 0; font-size: 26px; }
+  .gifbox input[type=search] { width: 100%; background: #fff; color: #2a0f26; border: 1px solid #dcc7d3; border-radius: 12px; padding: 11px 14px; font: 16px Inter, sans-serif; outline-offset: 2px; }
+  .gifgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; overflow: auto; min-height: 160px; }
+  .gifgrid button { border: 0; padding: 0; background: #f3ece8; border-radius: 10px; overflow: hidden; cursor: pointer; aspect-ratio: 1; }
+  .gifgrid img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .gifgrid p { grid-column: 1 / -1; text-align: center; color: var(--muted); }
+  .gifby { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .04em; color: #8a7480; text-align: right; }
+  .tcgif { display: flex; align-items: center; gap: 10px; margin-top: 8px; flex-wrap: wrap; }
+  .tcgif img { height: 72px; border-radius: 10px; }
+  .tcwho { margin: 22px 0 8px; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .tcwho h2 { font-size: 24px; margin: 0; }
+  .tcwho .hint { margin: 0; }
+  .tccard { background: #fff; border: 1px solid #eadde5; border-radius: 16px; padding: 12px 14px; margin-bottom: 10px; }
+  .tccard textarea { width: 100%; min-height: 84px; }
+  .tccard .row { margin-top: 8px; }
+  .tcnew select, .tcnew textarea { width: 100%; }
+  .tcnew textarea { min-height: 96px; margin-top: 8px; }
   .refcard { background: #fff; border: 1px solid #eadde5; border-radius: 16px; padding: 14px 16px; margin-bottom: 10px; }
   .refcard.on { border-color: #e2b65c; box-shadow: 0 0 0 2px rgba(226,182,92,.35); }
   .refpick { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; }
@@ -706,6 +727,7 @@
       <a href="#build" data-nav="build"><svg class="ic" aria-hidden="true"><use href="#i-build"/></svg>Build a post</a>
       <a href="#favorites" data-nav="favorites"><svg class="ic" aria-hidden="true"><use href="#i-favs"/></svg>Favorites</a>
       <a href="#referrals" data-nav="referrals"><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg>Referral posts</a>
+      <a href="#threads" data-nav="threads"><svg class="ic" aria-hidden="true"><use href="#i-engage"/></svg>Thread comments</a>
       <a href="#engage" data-nav="engage"><svg class="ic" aria-hidden="true"><use href="#i-engage"/></svg>Engage</a>
       <a href="#analytics" data-nav="analytics"><svg class="ic" aria-hidden="true"><use href="#i-analytics"/></svg>Analytics <span class="navnew" id="navNew" hidden></span></a>
       <a href="#groups" data-nav="groups"><svg class="ic" aria-hidden="true"><use href="#i-groups"/></svg>Promo groups</a>
@@ -717,6 +739,7 @@
       <option value="build">&#127908; Build a post</option>
       <option value="favorites">&#9733; Favorites</option>
       <option value="referrals">&#128279; Referral posts</option>
+      <option value="threads">&#128172; Thread comments</option>
       <option value="engage">&#128172; Engage</option>
       <option value="analytics">&#128200; Analytics</option>
       <option value="groups">&#128101; Promo groups</option>
@@ -890,8 +913,15 @@
   <section id="vRefs" hidden>
     <h1>Referral posts</h1>
     <p class="lede">Keep your posts for the communities and products you refer people to. Pick the ones you want, add them to a day, and choose which promo groups each one can go in.</p>
-    <div class="row" style="margin:-6px 0 14px"><a class="btn small" href="#analytics" data-gorefs>&#128176; See your referral earnings</a></div>
+    <div class="row" style="margin:-6px 0 14px"><a class="btn small" href="#earnings" data-gorefs>&#128176; See your referral earnings</a></div>
     <div id="refBody"></div>
+  </section>
+
+  <!-- THREAD COMMENTS -->
+  <section id="vThreads" hidden>
+    <h1>Thread comments</h1>
+    <p class="lede">Some promo groups don't let you post in the feed. You drop your promo as a comment on their thread instead, like "$2 Tuesday" or "Share your offer Friday." Write a few short versions for each thing you promote. Your Assistant finds today's threads and hands you the next version.</p>
+    <div id="tcBody"></div>
   </section>
 
   <!-- ANALYTICS -->
@@ -953,6 +983,12 @@
   </footer>
 </div>
 <div class="toast" id="toast" hidden role="status"></div>
+<div class="gifwrap" id="gifWrap" hidden><div class="gifbox" role="dialog" aria-modal="true" aria-labelledby="gifTitle">
+  <div class="gifhead"><h2 id="gifTitle">Add a GIF</h2><button class="btn small" type="button" id="gifClose">Close</button></div>
+  <label class="sr" for="gifQ">Search GIFs</label><input type="search" id="gifQ" placeholder="Search GIFs, like coffee or yay" autocomplete="off">
+  <div class="gifgrid" id="gifGrid"></div>
+  <p class="gifby">Powered by GIPHY</p>
+</div></div>
 
 <script>
 (function () {
@@ -1054,7 +1090,7 @@
     try { var raw = localStorage.getItem(KEY); if (raw) { S = JSON.parse(raw); } } catch (e) {}
     if (!S || !S.posts) S = JSON.parse(JSON.stringify(SEED));
     S.build = Object.assign({}, SEED.build, S.build || {});
-    S.groups = S.groups || []; S.offers = S.offers || []; S.favs = S.favs || []; S.refPosts = S.refPosts || []; S.refLinks = S.refLinks || [];
+    S.groups = S.groups || []; S.offers = S.offers || []; S.favs = S.favs || []; S.refPosts = S.refPosts || []; S.refLinks = S.refLinks || []; S.tcmts = S.tcmts || [];
     // Give starter groups their category dropdowns, even for weeks saved before we had them
     S.groups.forEach(function (g) {
       if (g.catList && g.catList.length) return;
@@ -1166,10 +1202,11 @@
   }
   function packMarks() {
     var data = {
-      m: S.posts.map(function (p) { return [p.id, Object.keys(p.posted || {}).filter(function (k) { return p.posted[k]; })]; }),
+      m: S.posts.map(function (p) { return [p.id, Object.keys(p.posted || {}).filter(function (k) { return isOn(p, k); })]; }),
       // The words of each post (never images), so posts made on the other device come over too
       p: S.posts.map(function (p) { var c = Object.assign({}, p); delete c.img; delete c.imgId; delete c.imgs; delete c.posted; return c; }),
-      g: S.groups
+      g: S.groups,
+      t: S.tcmts || []
     };
     var bytes = new TextEncoder().encode(JSON.stringify(data));
     if (typeof CompressionStream === "function") return streamBytes(bytes, new CompressionStream("deflate-raw")).then(function (z) { return "SPZ" + b64u(z); });
@@ -1180,7 +1217,7 @@
     if (!m) return Promise.reject(new Error("bad"));
     var bytes = unb64u(m[2]);
     var p = m[1] === "Z" ? streamBytes(bytes, new DecompressionStream("deflate-raw")) : Promise.resolve(bytes);
-    return p.then(function (b) { var d = JSON.parse(new TextDecoder().decode(b)); var list = d.m || []; list.posts = d.p || []; list.groups = d.g || []; return list; });
+    return p.then(function (b) { var d = JSON.parse(new TextDecoder().decode(b)); var list = d.m || []; list.posts = d.p || []; list.groups = d.g || []; list.tcmts = d.t || []; return list; });
   }
   function weekLink(code) { return location.href.split("#")[0] + "#" + code; }
   function applyWeek(data) {
@@ -1245,10 +1282,14 @@
     setTimeout(function () { if (btn.classList.contains("armed")) { btn.classList.remove("armed"); btn.textContent = label; } }, 3500);
   }
 
+  /* A check mark only counts in the week it happened. Old marks (just "true") count for days already past this week. */
+  function wkStart() { var d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return d.getTime(); }
+  function markOn(v, day) { if (typeof v === "number") return v >= wkStart(); if (v === true) return day < (new Date().getDay() + 6) % 7; return false; }
+  function isOn(p, gid) { return !!(p && p.posted && markOn(p.posted[gid], p.day)); }
   var LEVELS = { free: "Free", premium: "Premium", vip: "VIP" };
   function gDays(g) { return Array.isArray(g.days) ? g.days : [0, 1, 2, 3, 4, 5, 6]; }
   function gLimit(g) { return g.limit === 0 ? 0 : (g.limit || 1); }
-  function usedOn(g, d) { return postsFor(d).filter(function (p) { return p.posted && p.posted[g.id]; }).length; }
+  function usedOn(g, d) { return postsFor(d).filter(function (p) { return isOn(p, g.id); }).length; }
   function groupsFor(d) { return S.groups.filter(function (g) { return !g.mine && !g.off && gDays(g).indexOf(d) !== -1; }); }
   function mineGroups() { return S.groups.filter(function (g) { return g.mine; }); }
   function promoGroups() { return S.groups.filter(function (g) { return !g.mine; }); }
@@ -1387,8 +1428,8 @@
   /* ---------- views ---------- */
   var curDay = 0, curPost = {};
   function show(view) {
-    ["vWeek", "vDay", "vBuild", "vFavs", "vRefs", "vStats", "vEngage", "vGroups"].forEach(function (id) { $(id).hidden = id !== view; });
-    var nav = view === "vDay" ? "week" : view === "vWeek" ? "week" : view === "vBuild" ? "build" : view === "vFavs" ? "favorites" : view === "vRefs" ? "referrals" : view === "vStats" ? "analytics" : view === "vEngage" ? "engage" : "groups";
+    ["vWeek", "vDay", "vBuild", "vFavs", "vRefs", "vThreads", "vStats", "vEngage", "vGroups"].forEach(function (id) { $(id).hidden = id !== view; });
+    var nav = view === "vDay" ? "week" : view === "vWeek" ? "week" : view === "vBuild" ? "build" : view === "vFavs" ? "favorites" : view === "vRefs" ? "referrals" : view === "vThreads" ? "threads" : view === "vStats" ? "analytics" : view === "vEngage" ? "engage" : "groups";
     document.querySelectorAll("[data-nav]").forEach(function (a) { a.classList.toggle("on", a.getAttribute("data-nav") === nav); });
     $("navSel").value = nav;
   }
@@ -1405,7 +1446,8 @@
     else if (h === "groups") { show("vGroups"); renderGroups(); }
     else if (h === "favorites") { show("vFavs"); renderFavs(); }
     else if (h === "referrals") { show("vRefs"); renderRefs(); }
-    else if (h === "analytics") { show("vStats"); statsOpen(); renderStats(); }
+    else if (h === "threads") { show("vThreads"); renderTC(); }
+    else if (h === "analytics" || h === "earnings") { SHOWREF = h === "earnings"; show("vStats"); statsOpen(); renderStats(); }
     else if (h === "engage") { show("vEngage"); renderEngage(true); }
     else { show("vWeek"); renderWeek(); }
     navNew();
@@ -1769,6 +1811,29 @@
     out.maxMonth = Math.max.apply(null, out.months.map(function (m) { return m.a; }).concat([1]));
     return out;
   }
+  // What came in over a stretch of time, from your all-time total at the start and now
+  function refCameIn(RF) {
+    var now = Date.now(), d = new Date(), tot = (RF.totals || []).slice().sort(function (a, b) { return a.t - b.t; });
+    var pays = (RF.pays || []).slice().sort(function (a, b) { return b.t - a.t; }), since0 = RF.trackSince || (tot[0] && tot[0].t) || RF.at || now;
+    var mStart = new Date(d.getFullYear(), d.getMonth(), 1).getTime(), lmStart = new Date(d.getFullYear(), d.getMonth() - 1, 1).getTime();
+    var fmt = function (t) { return new Date(t).toLocaleDateString(undefined, { month: "short", day: "numeric" }); };
+    function at(t) { var v = null; tot.forEach(function (x) { if (x.t <= t) v = x.v; }); return v; }
+    function sumPays(a, b) { return pays.filter(function (x) { return x.t > a && x.t <= b; }).reduce(function (s, x) { return s + x.a; }, 0); }
+    function range(a, b, label) {
+      var endV = b >= now ? (RF.payout && RF.payout.lifetime) : at(b), startV = at(a);
+      if (startV != null && endV != null) return { label: label, a: Math.max(0, endV - startV) };
+      return { label: label, a: sumPays(a, b), since: since0 > a ? fmt(since0) : "" };
+    }
+    var rows = [
+      range(now - 86400000, now, "last 24 hours"),
+      range(now - 7 * 86400000, now, "last 7 days"),
+      { label: "last 30 days, from Skool", a: (RF.payout && RF.payout.last30) || 0 },
+      range(mStart, now, "this month"),
+      range(lmStart, mStart, "last month")
+    ];
+    if (since0 > mStart) rows[4] = { label: "last month", a: null, since: fmt(since0) };
+    return { rows: rows, recent: pays.slice(0, 8) };
+  }
   function money(c) { var d = (Number(c) || 0) / 100; return "$" + (d % 1 ? d.toFixed(2) : String(d)); }
   function consentCard() {
     return '<div class="panel consent"><h2 style="margin-top:0">&#128200; Turn on your analytics</h2>' +
@@ -2049,6 +2114,15 @@
         '<div class="stat"><b>' + money(RF.payout.last30) + '</b><span>earned, last 30 days</span></div>' +
         '<div class="stat"><b>' + money(RF.payout.payable) + '</b><span>ready to pay out</span></div>' +
         '<div class="stat"><b>' + money(RF.payout.pending) + '</b><span>on the way</span></div></div>';
+      // What came in, by stretch of time (not what was paid out to your bank)
+      var CI = refCameIn(RF);
+      rh += '<h3 class="rsub">What came in</h3><div class="stat-row">' + CI.rows.map(function (r) {
+        return '<div class="stat"><b>' + (r.a == null ? "Not yet" : money(r.a)) + '</b><span>' + esc(r.label) + (r.since ? " \u00b7 counting since " + esc(r.since) : "") + "</span></div>";
+      }).join("") + "</div>" +
+      (CI.recent.length ? '<div class="panel" style="padding:8px 14px"><table class="gtable"><thead><tr><th>When</th><th>Who</th><th>From</th><th class="n">Amount</th></tr></thead><tbody>' + CI.recent.map(function (x) {
+        return "<tr><td>" + esc(new Date(x.t).toLocaleDateString(undefined, { month: "short", day: "numeric" })) + "</td><td>" + esc(x.n || "Someone") + "</td><td>" + esc(x.g || "") + '</td><td class="n">' + money(x.a) + "</td></tr>";
+      }).join("") + "</tbody></table></div>" : "") +
+      '<p class="hint">This is money that came in from your referrals, before it\u2019s paid out to you. Skool doesn\u2019t share dates, so She Posts notices each one when your totals go up. It checks every few hours, so the newest one can take a little while to show.</p>';
       // Monthly referral income, learned from real payments over time
       var MI = refMonthly(RF);
       rh += '<h3 class="rsub">Your monthly referral income</h3>' +
@@ -2124,7 +2198,7 @@
     var b = e.target.closest("[data-sact]"); if (!b) return;
     var act = b.getAttribute("data-sact");
     if (act === "consentOn") { if (!$("cAgree") || !$("cAgree").checked) return; sendConsent(true, !!($("cRefs") && $("cRefs").checked)); b.disabled = true; b.textContent = "Turning it on\u2026"; return; }
-    if (act === "showRefs" || act === "hideRefs") { SHOWREF = act === "showRefs"; renderStats(); var top = $("vStats"); if (top) window.scrollTo(0, top.offsetTop - 10); return; }
+    if (act === "showRefs" || act === "hideRefs") { SHOWREF = act === "showRefs"; try { history.replaceState(null, "", location.href.split("#")[0] + (SHOWREF ? "#earnings" : "#analytics")); } catch (e2) {} renderStats(); var top = $("vStats"); if (top) window.scrollTo(0, top.offsetTop - 10); return; }
     if (act === "offAsk") { offAsk = true; renderStats(); return; }
     if (act === "offNo") { offAsk = false; renderStats(); return; }
     if (act === "offYes") { offAsk = false; try { localStorage.removeItem(AKEY); } catch (e4) {} sendConsent(false, false); toast("Analytics is off and cleared."); return; }
@@ -2205,7 +2279,7 @@
       e.data.marks.forEach(function (x) {
         var lp = S.posts.find(function (p) { return p.id === x[0]; }); if (!lp) return;
         lp.posted = lp.posted || {};
-        (x[1] || []).forEach(function (g) { if (!lp.posted[g]) { lp.posted[g] = true; changed++; } });
+        (x[1] || []).forEach(function (g) { if (!isOn(lp, g)) { lp.posted[g] = Date.now(); changed++; } });
       });
       if (changed) { save(); renderWeek(); toast("Your Assistant checked off " + changed + (changed === 1 ? " group" : " groups") + " \u2726"); }
     }
@@ -2217,11 +2291,11 @@
     clearTimeout(AUTO_T);
     AUTO_T = setTimeout(function () {
       QUIET_AT = Date.now();
-      window.postMessage({ source: "she-posts", type: "week", data: { posts: S.posts, groups: S.groups, engage: (S.engage || []).map(function (c) { return c.slug; }) } }, location.origin);
+      window.postMessage({ source: "she-posts", type: "week", data: { posts: S.posts, groups: S.groups, engage: (S.engage || []).map(function (c) { return c.slug; }), threads: tcPack() } }, location.origin);
     }, 2500);
   }
   $("toAssistant").addEventListener("click", function () {
-    window.postMessage({ source: "she-posts", type: "week", data: { posts: S.posts, groups: S.groups, engage: (S.engage || []).map(function (c) { return c.slug; }) } }, location.origin);
+    window.postMessage({ source: "she-posts", type: "week", data: { posts: S.posts, groups: S.groups, engage: (S.engage || []).map(function (c) { return c.slug; }), threads: tcPack() } }, location.origin);
   });
   $("marksCopy").addEventListener("click", function () {
     packMarks().then(function (code) { copy(code, "Copied. Send it to yourself, then paste it on your other device."); }, function () { toast("Something went wrong. Try again."); });
@@ -2233,13 +2307,14 @@
       var matched = 0, added = 0, addedG = 0;
       // Groups made on the other device come over first
       (list.groups || []).forEach(function (g) { if (g && g.id && !S.groups.some(function (x) { return x.id === g.id; })) { S.groups.push(g); addedG++; } });
+      S.tcmts = S.tcmts || []; (list.tcmts || []).forEach(function (c) { if (!c || !c.id) return; var have = S.tcmts.find(function (x) { return x.id === c.id; }); if (have) have.text = c.text; else { S.tcmts.push(c); matched++; } });
       list.forEach(function (x) {
         var lp = S.posts.find(function (p) { return p.id === x[0]; });
         if (!lp) {
           var src = (list.posts || []).find(function (p) { return p.id === x[0]; }); if (!src) return;
           lp = Object.assign({ img: "", imgId: "" }, src); S.posts.push(lp); added++;
         }
-        var o = {}; (x[1] || []).forEach(function (g) { o[g] = true; }); lp.posted = o; matched++;
+        var o = {}; (x[1] || []).forEach(function (g) { o[g] = isOn(lp, g) ? lp.posted[g] : Date.now(); }); lp.posted = o; matched++;
       });
       if (!matched && !addedG) { toast("Nothing to update. Copy your updates again on your other device and paste the whole thing."); return; }
       $("marksPaste").value = ""; save(); renderWeek();
@@ -2349,9 +2424,9 @@
     }
     var cur = ps.find(function (p) { return p.id === curPost[d]; }) || ps[0]; curPost[d] = cur.id;
     var cf = pFor(cur), today = targetsFor(cur, d), off = promoish(cf) ? promoGroups().length - today.length : 0;
-    var done = today.filter(function (g) { return cur.posted[g.id]; }).length;
+    var done = today.filter(function (g) { return isOn(cur, g.id); }).length;
     $("postSlot").innerHTML = '<div class="pbar"><label class="label" for="postSel">Post</label><select id="postSel">' + ps.map(function (p, i) {
-        var n = Object.keys(p.posted || {}).filter(function (k) { return p.posted[k] && S.groups.some(function (g) { return g.id === k; }); }).length;
+        var n = Object.keys(p.posted || {}).filter(function (k) { return isOn(p, k) && S.groups.some(function (g) { return g.id === k; }); }).length;
         var t = toPlain(p.title || "Untitled post"); if (t.length > 42) t = t.slice(0, 40).trim() + "\u2026";
         return '<option value="' + p.id + '"' + (p.id === cur.id ? " selected" : "") + ">" + esc((i + 1) + ". " + t + (favOf(p) ? " \u2605" : "") + (n ? "  \u2713" + n : "") + (showing() === "all" ? "  \u00b7 " + forLabel(pFor(p)) : "")) + "</option>";
       }).join("") + '</select><button class="btn small" type="button" data-act="paste-here">&#10133; Add a post</button></div>';
@@ -2391,14 +2466,15 @@
         "</div>" + (DAYREF === cur.id ? '<div class="favref"><label for="drFor">Which community or product is it for?</label><input type="text" id="drFor" list="drForList" placeholder="Start typing a community name"><datalist id="drForList">' + refLinks().map(function (c) { return '<option value="' + esc(c.name) + '"></option>'; }).join("") + '</datalist><div class="row"><button class="btn primary small" type="button" data-act="ref-save">Add to Referral posts</button><button class="btn small" type="button" data-act="ref-cancel">Cancel</button></div></div>' : "") + '<div class="row">' +
           '<button class="btn small" type="button" data-act="img">' + (imgSrc(cur) ? "Change main image" : "Add images") + "</button>" +
           (imgSrc(cur) && imgCount(cur) < MAX_IMGS ? '<button class="btn small" type="button" data-act="img-more">+ Add more images</button>' : "") +
+          (imgCount(cur) < MAX_IMGS ? '<button class="btn small" type="button" data-act="gif-add">+ Add a GIF</button>' : "") +
           (imgSrc(cur) ? '<button class="btn primary small" type="button" data-act="img-save">&#11015; Download image</button><button class="btn small" type="button" data-act="img-copy">Copy image</button><button class="btn small" type="button" data-act="img-remove">Remove image</button>' : "") +
         "</div></div>" +
         '<details class="panel wipfold" id="wipFold"' + (wipOpen ? " open" : "") + '><summary><span class="label" style="margin:0">Where I’m posting</span><span class="progress">' + done + " of " + today.length + " done</span><span class=\"wiphint\">Posting by hand or from your phone? Open this.</span></summary>" +
           (today.length ? '<div class="glist">' + today.map(function (g) {
-            var lim = g.mine ? 0 : gLimit(g), used = usedOn(g, d), mine = !!cur.posted[g.id], full = lim && used >= lim && !mine;
+            var lim = g.mine ? 0 : gLimit(g), used = usedOn(g, d), mine = isOn(cur, g.id), full = lim && used >= lim && !mine;
             return '<div class="gitem"><span class="gname">' + (g.link ? '<a href="' + esc(g.link) + '" target="_blank" rel="noopener">' + esc(g.name) + " &#8599;</a>" : esc(g.name)) +
               '<span class="glim">' + (g.mine ? "My community" : LEVELS[g.level || "free"] + " \u00b7 ") + (g.mine ? "" : lim ? used + " of " + lim + " posted today" : "Unlimited, " + used + " posted today") + "</span>" +
-              (function () { var vs = []; ps.forEach(function (pp, ii) { if (pp.posted && pp.posted[g.id]) vs.push(ii + 1); }); return vs.length ? '<span class="gvers">' + vs.map(function (n) { return '<span class="vtag' + (ps[n - 1].id === cur.id ? " me" : "") + '">Post ' + n + "</span>"; }).join("") + "</span>" : ""; })() +
+              (function () { var vs = []; ps.forEach(function (pp, ii) { if (isOn(pp, g.id)) vs.push(ii + 1); }); return vs.length ? '<span class="gvers">' + vs.map(function (n) { return '<span class="vtag' + (ps[n - 1].id === cur.id ? " me" : "") + '">Post ' + n + "</span>"; }).join("") + "</span>" : ""; })() +
               "</span>" +
               '<button class="tick' + (mine ? " on" : "") + (full ? " full" : "") + '" type="button" data-tick="' + g.id + '"' + (full ? " disabled" : "") + ">" + (mine ? "\u2713 Post " + (ps.indexOf(cur) + 1) + " posted" : full ? "Full today" : "Mark Post " + (ps.indexOf(cur) + 1) + " posted") + "</button></div>";
           }).join("") + "</div>" : cf === "social" ? '<p class="hint">A social media post. Copy it and share it wherever you like.</p>' : '<p class="hint">' + (promoGroups().length ? "None of your promo groups take promos on " + DAYS[d] + "." : "Add your promo groups in") +  ' <a href="#groups" style="color:var(--gold)">Promo groups</a>' + (promoGroups().length ? " to change their days." : ".") + "</p>") +
@@ -2594,7 +2670,7 @@
     var fm = e.target.closest("[data-fmt]"); if (fm) { applyFmt(fm.getAttribute("data-fmt")); return; }
     var t = e.target.closest("[data-post]"); if (t) { curPost[curDay] = t.getAttribute("data-post"); renderDay(curDay); return; }
     var k = e.target.closest("[data-tick]");
-    if (k) { var p0 = curP(), gid = k.getAttribute("data-tick"); p0.posted[gid] = !p0.posted[gid]; save(); renderDay(curDay); return; }
+    if (k) { var p0 = curP(), gid = k.getAttribute("data-tick"); p0.posted[gid] = isOn(p0, gid) ? false : Date.now(); save(); renderDay(curDay); return; }
     var a = e.target.closest("[data-act]"); if (!a) return;
     var act = a.getAttribute("data-act"), p = curP();
     if (act === "show-all") { S.show = "all"; save(true); renderDay(curDay); return; }
@@ -2613,6 +2689,22 @@
     }
     if (act === "copy-img") copy(p.imgPrompt, "Image prompt copied");
     if (act === "img") { pickFor = p.id; pickMore = false; picker.multiple = !imgSrc(p); picker.click(); }
+    if (act === "gif-add") {
+      var pid = p.id;
+      gifPick(function (g) {
+        toast("Adding your GIF…");
+        gifData(g.url).then(function (d) {
+          var px = S.posts.find(function (x) { return x.id === pid; }); if (!px) return;
+          if (imgCount(px) >= MAX_IMGS) { toast("Up to " + MAX_IMGS + " images per post"); return; }
+          var before = { img: px.img, imgs: (px.imgs || []).slice() };
+          px.imgs = px.imgs || [];
+          if (!imgSrc(px)) px.img = d; else px.imgs.push(d);
+          if (!save()) { px.img = before.img; px.imgs = before.imgs; toast("That GIF is too big to save. Try another one."); }
+          else toast("GIF added ✦");
+          renderDay(curDay);
+        }).catch(function () { toast("That GIF didn’t come through. Try another one."); });
+      });
+    }
     if (act === "img-more") { pickFor = p.id; pickMore = true; picker.multiple = true; picker.click(); }
     if (act === "img-x") { var xi = +a.getAttribute("data-i"); (p.imgs || []).splice(xi, 1); save(); renderDay(curDay); toast("Image removed"); }
     if (act === "ref") { DAYREF = p.id; renderDay(curDay); var di = $("drFor"); if (di) di.focus(); return; }
@@ -3118,6 +3210,123 @@
       '<textarea id="rfBody" placeholder="Your post. Include your referral link where you want it.">' + esc(x.body || "") + "</textarea>" +
       '<div class="row"><button class="btn primary" type="button" data-rsave>' + (x.id ? "Save changes" : "Save referral post") + '</button><button class="btn" type="button" data-rcancel>Cancel</button></div></div>';
   }
+  /* ---------- GIFs from GIPHY ---------- */
+  var GIPHY_KEY = "9IBAfeCIMNXPjExpz6vGkz35nqjc3LpD", GIF = { cb: null, t: 0, last: null };
+  function gifOf(x) {
+    var im = x.images || {}, pick = function (k) { return im[k] && im[k].url ? im[k] : null; };
+    var big = pick("downsized") && Number(im.downsized.size || 0) < 1800000 ? im.downsized : pick("fixed_height") || pick("downsized") || pick("original");
+    var sm = pick("fixed_width_small") || pick("fixed_height_small") || big;
+    return { id: x.id, url: big ? big.url.split("?")[0] : "", small: sm ? sm.url.split("?")[0] : "", title: x.title || "GIF" };
+  }
+  function gifSearch(q) {
+    var url = "https://api.giphy.com/v1/gifs/" + (q ? "search?q=" + encodeURIComponent(q) + "&" : "trending?") + "api_key=" + GIPHY_KEY + "&limit=24&rating=pg-13&lang=en";
+    var me = ++GIF.t;
+    $("gifGrid").innerHTML = "<p>Looking\u2026</p>";
+    fetch(url).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (j) {
+      if (me !== GIF.t) return;
+      GIF.last = (j.data || []).map(gifOf).filter(function (g) { return g.url; });
+      $("gifGrid").innerHTML = GIF.last.length ? GIF.last.map(function (g, i) { return '<button type="button" data-gif="' + i + '" aria-label="' + esc(g.title) + '"><img src="' + esc(g.small) + '" alt="" loading="lazy"></button>'; }).join("") : "<p>No GIFs for that. Try another word.</p>";
+    }).catch(function () { if (me === GIF.t) $("gifGrid").innerHTML = "<p>GIFs aren\u2019t loading right now. Try again in a bit.</p>"; });
+  }
+  function gifPick(cb) { GIF.cb = cb; $("gifWrap").hidden = false; $("gifQ").value = ""; gifSearch(""); setTimeout(function () { $("gifQ").focus(); }, 30); }
+  function gifClose() { $("gifWrap").hidden = true; GIF.cb = null; }
+  $("gifClose").addEventListener("click", gifClose);
+  $("gifWrap").addEventListener("click", function (e) {
+    if (e.target === $("gifWrap")) { gifClose(); return; }
+    var b = e.target.closest("[data-gif]"); if (!b || !GIF.last) return;
+    var g = GIF.last[+b.getAttribute("data-gif")], cb = GIF.cb; gifClose(); if (cb && g) cb(g);
+  });
+  $("gifQ").addEventListener("input", function () { clearTimeout(GIF.qt); var q = this.value.trim(); GIF.qt = setTimeout(function () { gifSearch(q); }, 350); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("gifWrap").hidden) gifClose(); });
+  // A GIF as a picture file on your post, so it goes up the same way your images do
+  function gifData(url) {
+    return fetch(url).then(function (r) { if (!r.ok) throw new Error(r.status); return r.blob(); }).then(function (b) {
+      return new Promise(function (res, rej) { var fr = new FileReader(); fr.onload = function () { res(String(fr.result).replace(/^data:[^;,]*/, "data:image/gif")); }; fr.onerror = rej; fr.readAsDataURL(b); });
+    });
+  }
+  /* ---------- Thread comments: short versions of your promo for promo threads ---------- */
+  var TC = { about: "" };
+  function tcAbouts() {
+    var out = [];
+    mineGroups().forEach(function (g) { out.push({ k: "g:" + g.id, name: g.name || "My community", kind: "mine", link: g.link || "" }); });
+    (S.offers || []).forEach(function (o) { out.push({ k: "o:" + o.id, name: o.name || "My offer", kind: "offer", link: o.link || "" }); });
+    refLinks().forEach(function (r) { if (r.link) out.push({ k: "r:" + r.name.toLowerCase(), name: r.name, kind: "ref", link: r.link }); });
+    return out;
+  }
+  function tcAbout(k) { return tcAbouts().find(function (a) { return a.k === k; }); }
+  // What the Assistant gets: each version with its name and link ready. A referral always carries your link.
+  function tcPack() {
+    return (S.tcmts || []).map(function (c) {
+      var a = tcAbout(c.about); if (!a || !String(c.text || "").trim()) return null;
+      var txt = String(c.text).trim();
+      if (a.kind === "ref" && a.link && txt.indexOf(a.link) === -1) txt += "\n\n" + a.link;
+      return { id: c.id, about: a.k, name: a.name, kind: a.kind, text: txt, gif: c.gif ? { url: c.gif.url, small: c.gif.small } : null };
+    }).filter(Boolean);
+  }
+  function tcOpts(sel) {
+    var A = tcAbouts(), grp = function (kind, label) {
+      var L = A.filter(function (a) { return a.kind === kind; }); if (!L.length) return "";
+      return '<optgroup label="' + esc(label) + '">' + L.map(function (a) { return '<option value="' + esc(a.k) + '"' + (a.k === sel ? " selected" : "") + ">" + esc(a.name) + "</option>"; }).join("") + "</optgroup>";
+    };
+    return '<option value="">Pick what it promotes</option>' + grp("mine", "My communities") + grp("offer", "My offers") + grp("ref", "Referrals");
+  }
+  function renderTC() {
+    var A = tcAbouts(), L = S.tcmts || [], h = "";
+    if (!A.length) {
+      $("tcBody").innerHTML = '<div class="empty-day"><p>Nothing to promote yet.</p><p class="hint" style="margin:0">Add your own community in Promo groups, or a referral link in Referral posts, and it shows up here.</p></div>';
+      return;
+    }
+    var cur = TC.about && tcAbout(TC.about) ? TC.about : "";
+    var ca = cur ? tcAbout(cur) : null;
+    h += '<div class="panel tcnew"><label class="label" for="tcAbout">Add a version</label><select id="tcAbout">' + tcOpts(cur) + "</select>" +
+      '<textarea id="tcText" placeholder="Keep it short. One or two lines on who it\u2019s for, what they get, and your link.">' + esc(TC.draft || "") + "</textarea>" +
+      (ca && ca.kind === "ref" ? '<p class="hint">Your referral link gets added at the end if it isn\u2019t in your comment.</p>' : ca && ca.link ? '<p class="hint">Want your link in it? <button class="btn small" type="button" data-tclink>Add my link</button></p>' : "") +
+      '<div class="tcgif">' + (TC.gif ? '<img src="' + esc(TC.gif.small) + '" alt="Your GIF"><button class="btn small" type="button" data-tcgifnew>Change GIF</button><button class="btn small" type="button" data-tcgifnewx>Remove GIF</button>' : '<button class="btn small" type="button" data-tcgifnew>+ Add a GIF</button>') + "</div>" +
+      '<div class="row"><button class="btn primary" type="button" data-tcsave>Save version</button></div></div>';
+    if (!L.length) h += '<div class="empty-day" style="margin-top:16px"><p>No thread comments yet.</p><p class="hint" style="margin:0">Write two or three for each thing you promote, so the same people don\u2019t see the same words every week.</p></div>';
+    A.forEach(function (a) {
+      var mine = L.filter(function (c) { return c.about === a.k; }); if (!mine.length) return;
+      h += '<div class="tcwho"><h2>' + esc(a.name) + '</h2><span class="hint">' + (a.kind === "ref" ? "Referral \u00b7 " : "") + mine.length + (mine.length === 1 ? " version" : " versions") + "</span></div>";
+      h += mine.map(function (c, i) {
+        return '<div class="tccard" data-tc="' + esc(c.id) + '"><label class="sr" for="tc-' + esc(c.id) + '">Version ' + (i + 1) + '</label><textarea id="tc-' + esc(c.id) + '" data-tctext>' + esc(c.text) + "</textarea>" +
+          '<div class="tcgif">' + (c.gif ? '<img src="' + esc(c.gif.small) + '" alt="GIF on this version"><button class="btn small" type="button" data-tcgif>Change GIF</button><button class="btn small" type="button" data-tcgifx>Remove GIF</button>' : '<button class="btn small" type="button" data-tcgif>+ Add a GIF</button>') + "</div>" +
+          '<div class="row"><button class="btn small" type="button" data-tccopy>Copy</button><button class="btn small danger" type="button" data-tcdel>Delete</button></div></div>';
+      }).join("");
+    });
+    // Versions for something you no longer have (a group you removed) stay, so nothing is lost
+    var lost = L.filter(function (c) { return !tcAbout(c.about); });
+    if (lost.length) h += '<div class="tcwho"><h2>Not linked anymore</h2><span class="hint">Their community or offer was removed</span></div>' + lost.map(function (c) {
+      return '<div class="tccard" data-tc="' + esc(c.id) + '"><textarea data-tctext>' + esc(c.text) + '</textarea><div class="row"><button class="btn small" type="button" data-tccopy>Copy</button><button class="btn small danger" type="button" data-tcdel>Delete</button></div></div>';
+    }).join("");
+    $("tcBody").innerHTML = h;
+  }
+  $("tcBody").addEventListener("change", function (e) { if (e.target.id === "tcAbout") { TC.about = e.target.value; TC.draft = $("tcText").value; renderTC(); } });
+  $("tcBody").addEventListener("input", function (e) {
+    if (e.target.id === "tcText") { TC.draft = e.target.value; return; }
+    if (!e.target.hasAttribute("data-tctext")) return;
+    var c = (S.tcmts || []).find(function (x) { return x.id === e.target.closest("[data-tc]").getAttribute("data-tc"); });
+    if (c) { c.text = e.target.value; clearTimeout(TC.t); TC.t = setTimeout(function () { save(true); autoSend(); }, 700); }
+  });
+  $("tcBody").addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    if (b.hasAttribute("data-tclink")) { var a = tcAbout(TC.about), ta = $("tcText"); if (a && a.link && ta.value.indexOf(a.link) === -1) { ta.value = (ta.value.trim() ? ta.value.trim() + "\n\n" : "") + a.link; TC.draft = ta.value; } ta.focus(); return; }
+    if (b.hasAttribute("data-tcgifnew")) { TC.draft = $("tcText").value; gifPick(function (g) { TC.gif = g; renderTC(); }); return; }
+    if (b.hasAttribute("data-tcgifnewx")) { TC.draft = $("tcText").value; TC.gif = null; renderTC(); return; }
+    if (b.hasAttribute("data-tcsave")) {
+      var ab = $("tcAbout").value, tx = $("tcText").value.trim();
+      if (!ab) { toast("Pick what it promotes first"); $("tcAbout").focus(); return; }
+      if (!tx) { toast("Write your comment first"); $("tcText").focus(); return; }
+      S.tcmts = S.tcmts || []; S.tcmts.push({ id: uid(), about: ab, text: tx, gif: TC.gif || null, at: Date.now() });
+      TC.draft = ""; TC.gif = null; save(); autoSend(); renderTC(); toast("Saved \u2726");
+      return;
+    }
+    var card = b.closest("[data-tc]"); if (!card) return;
+    var id = card.getAttribute("data-tc"), c = (S.tcmts || []).find(function (x) { return x.id === id; }); if (!c) return;
+    if (b.hasAttribute("data-tccopy")) { var a2 = tcAbout(c.about), txt = c.text; if (a2 && a2.kind === "ref" && a2.link && txt.indexOf(a2.link) === -1) txt += "\n\n" + a2.link; copy(txt, "Copied \u2726", card.querySelector("textarea")); return; }
+    if (b.hasAttribute("data-tcgif")) { gifPick(function (g) { c.gif = g; save(); renderTC(); }); return; }
+    if (b.hasAttribute("data-tcgifx")) { c.gif = null; save(); renderTC(); return; }
+    if (b.hasAttribute("data-tcdel")) arm(b, "Delete", "Tap again to delete", function () { S.tcmts = S.tcmts.filter(function (x) { return x.id !== id; }); save(); autoSend(); renderTC(); });
+  });
   function renderRefs() {
     var L = S.refPosts || [], h = "";
     var picked = L.filter(function (x) { return REF.pick[x.id]; });
