@@ -345,6 +345,9 @@
   .day .gcount { font-size: 14px; color: var(--faint); }
   .grow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) auto; gap: 8px; align-items: center; }
   .grow:has(> a.btn) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) auto auto; }
+  .grow:has(> .gacts) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) auto; }
+  .gacts { display: flex; gap: 6px; flex-wrap: nowrap; }
+  @media (max-width: 1240px) { .grow:has(> .gacts) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); } .grow > .gacts { grid-column: 1 / -1; } }
   .gcard.off .grow:has(> a.btn) { grid-template-columns: minmax(0, 1fr) auto auto auto; }
   @media (max-width: 600px) { .grow:has(> a.btn) { grid-template-columns: minmax(0, 1fr) auto auto; } .grow:has(> a.btn) .glink { grid-column: 1 / -1; } }
   @media (max-width: 600px) { .grow { grid-template-columns: minmax(0, 1fr) auto; } .grow .glink { grid-column: 1 / -1; grid-row: 2; } }
@@ -688,6 +691,7 @@
   .aipanel select, .aipanel textarea { width: 100%; }
   .aipanel textarea { min-height: 70px; }
   .aipanel .aiprev { white-space: pre-wrap; font-size: 13.5px; background: #fbf8f6; border: 1px solid #eadde5; border-radius: 12px; padding: 10px 12px; max-height: 220px; overflow: auto; margin-top: 10px; }
+  .gfilter { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 12px; }
   .gpick { border: 1.5px solid #e6cfa0; border-radius: 16px; padding: 14px; margin: 10px 0 14px; background: #fffdf8; }
   .gpick input[type=search] { width: 100%; margin: 10px 0; background: #fff; color: #2a0f26; border: 1px solid #dcc7d3; border-radius: 12px; padding: 10px 14px; font: 15px Inter, sans-serif; }
   .gpitem input { accent-color: #c9a24a; }
@@ -1333,7 +1337,7 @@
   function gDays(g) { return Array.isArray(g.days) ? g.days : [0, 1, 2, 3, 4, 5, 6]; }
   function gLimit(g) { return g.limit === 0 ? 0 : (g.limit || 1); }
   function usedOn(g, d) { return postsFor(d).filter(function (p) { return isOn(p, g.id); }).length; }
-  function groupsFor(d) { return S.groups.filter(function (g) { return !g.mine && !g.off && gDays(g).indexOf(d) !== -1; }); }
+  function groupsFor(d) { return S.groups.filter(function (g) { return !g.mine && !g.off && !g.threadsOnly && gDays(g).indexOf(d) !== -1; }); }
   function mineGroups() { return S.groups.filter(function (g) { return g.mine; }); }
   function promoGroups() { return S.groups.filter(function (g) { return !g.mine; }); }
   function isOffer(f) { return (S.offers || []).some(function (o) { return o.id === f; }); }
@@ -2911,18 +2915,23 @@
   /* ---------- groups ---------- */
   // Update categories: your Assistant reads each group's categories from Skool
   var CATFIX = {}, CATBUSY = false;
+  var CATRENAMED = false;
+  function catKey(s) { return String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, ""); }
   function fixCat(g) {
     var l = g.catList || [];
     if (!g.category || !l.length || l.indexOf(g.category) >= 0) return false;
+    // Same category, just written a little differently ("PROMO SATURDAY" and "\ud83d\udcc5 Promo Saturday"): keep it
+    var same = l.find(function (c) { return catKey(c) && catKey(c) === catKey(g.category); });
+    if (same) { g.category = same; CATRENAMED = true; return false; }
     var promos = l.filter(function (c) { return /promo/i.test(c); });
     CATFIX[g.id] = { from: g.category, to: promos.length === 1 ? promos[0] : "" };
     g.category = CATFIX[g.id].to;
     return true;
   }
-  function catsUpdate(quiet) {
+  function catsUpdate(quiet, only) {
     if (CATBUSY) return;
     if (!hasAssistant) { if (!quiet) toast("Install She Posts Assistant in Chrome, then refresh this page."); return; }
-    var list = S.groups.filter(function (g) { return !g.starter || !g.off; }).map(function (g) { return { id: g.id, slug: gSlug(g), name: g.name }; }).filter(function (x) { return x.slug; });
+    var list = S.groups.filter(function (g) { return only ? only.indexOf(g.id) >= 0 : (!g.starter || !g.off); }).map(function (g) { return { id: g.id, slug: gSlug(g), name: g.name }; }).filter(function (x) { return x.slug; });
     if (!list.length) { if (!quiet) toast("Add a group first."); return; }
     CATBUSY = true; catsBtn();
     engAsk("engageCats", { groups: list }).then(function (r) {
@@ -3001,7 +3010,8 @@
       list.map(function (c) { return "<option" + (c === cur ? " selected" : "") + ">" + esc(c) + "</option>"; }).join("") + "</select>" + note;
   }
   function renderGroups() {
-    if (S.groups.filter(fixCat).length) save();
+    CATRENAMED = false;
+    if (S.groups.filter(fixCat).length || CATRENAMED) save();
     catsBtn();
     renderOffers();
     function card(g) {
@@ -3012,8 +3022,9 @@
       return '<div class="gcard" data-g="' + g.id + '"><div class="grow">' + sw +
         '<input type="text" aria-label="Name" data-f="name" value="' + esc(g.name) + '" placeholder="' + (g.mine ? "My community's name" : "Group name") + '">' +
         '<input class="glink" type="url" aria-label="Link" data-f="link" value="' + esc(g.link) + '" placeholder="https://www.skool.com/...">' +
-        (/^https?:\/\//.test(g.link || "") ? '<a class="btn small" href="' + esc(g.link) + '" target="_blank" rel="noopener">Open &#8599;</a>' : "") +
-        '<button class="btn small danger" type="button" data-gdel>Remove</button></div>' +
+        '<span class="gacts">' + (/^https?:\/\//.test(g.link || "") ? '<a class="btn small" href="' + esc(g.link) + '" target="_blank" rel="noopener">Open &#8599;</a>' : "") +
+        (gSlug(g) ? '<button class="btn small" type="button" data-grefresh title="Read this group\u2019s categories and plans again">&#8635; Refresh</button>' : "") +
+        '<button class="btn small danger" type="button" data-gdel>Remove</button></span></div>' +
         (g.mine ? "" : planHtml(g)) +
         (g.mine ? "" :
         '<div class="gdays" role="group" aria-label="My level in this group"><span class="gdl">My level</span>' +
@@ -3027,7 +3038,8 @@
         '<button type="button" class="dchip' + (g.noRefs ? " on" : "") + '" data-grefs="0" aria-pressed="' + !!g.noRefs + '">No referrals here</button></div>' +
         '<div class="gdays" role="group" aria-label="Promo threads"><span class="gdl">Promo threads</span>' +
         '<button type="button" class="dchip' + (!g.noThreads ? " on" : "") + '" data-gthr="1" aria-pressed="' + !g.noThreads + '">Look here</button>' +
-        '<button type="button" class="dchip' + (g.noThreads ? " on" : "") + '" data-gthr="0" aria-pressed="' + !!g.noThreads + '">Skip this group</button></div>' +
+        '<button type="button" class="dchip' + (g.noThreads ? " on" : "") + '" data-gthr="0" aria-pressed="' + !!g.noThreads + '">Skip this group</button>' +
+        '<button type="button" class="dchip' + (g.threadsOnly ? " on" : "") + '" data-gthr="2" aria-pressed="' + !!g.threadsOnly + '" title="This group only takes promos in comment threads, not in the feed">Threads only</button></div>' +
         '<div class="gdays" role="group" aria-label="Posts a day"><span class="gdl">Posts a day</span>' +
         [[1, "1"], [2, "2"], [3, "3"], [0, "Unlimited"]].map(function (o) { var lon = (g.limit !== undefined || !g.starter) && gLimit(g) === o[0]; return '<button type="button" class="dchip' + (lon ? " on" : "") + '" data-glim="' + o[0] + '" aria-pressed="' + lon + '">' + o[1] + "</button>"; }).join("") +
         "</div>") +
@@ -3037,9 +3049,16 @@
         "</div>";
     }
     var allPg = promoGroups(), pg = allPg.filter(function (g) { return !g.off; }), offN = allPg.length - pg.length, mg = mineGroups();
+    var GF = S.gFilter || "all", lvl = function (g) { return g.level || (g.plan && g.plan.tier === "vip" ? "vip" : g.plan && g.plan.tier === "premium" ? "premium" : "free"); };
+    var fOk = function (g) { return GF === "all" || (GF === "feed" && !g.threadsOnly) || (GF === "threads" && g.threadsOnly) || (GF === lvl(g)); };
+    var cnt = function (f) { var o = GF; GF = f; var n = pg.filter(fOk).length; GF = o; return n; };
+    var fbar = '<div class="gfilter" role="group" aria-label="Show">' + [["all", "All"], ["feed", "Feed promos"], ["threads", "Threads only"], ["free", "Free"], ["premium", "Premium"], ["vip", "VIP"]].map(function (o) {
+      return '<button type="button" class="dchip' + (GF === o[0] ? " on" : "") + '" data-gfilter="' + o[0] + '">' + o[1] + " (" + cnt(o[0]) + ")</button>";
+    }).join("") + "</div>";
+    pg = pg.filter(fOk);
     var miss = missingStarters().length; $("gStarter").hidden = !miss; $("gStarter").innerHTML = "&#10022; Add the starter groups (" + miss + ")";
     $("gList").innerHTML = '<p class="hint gengnote">These are the groups you promote in. They show up in Engage on their own. To engage in a community you don\u2019t promote in, go to <a href="#engage" data-engpick>Engage, then Choose communities</a>.</p>' +
-      (pg.length ? pg.map(card).join("") : '<p class="hint">No promo groups yet. Add the groups where you share your offers.</p>') +
+      fbar + (pg.length ? pg.map(card).join("") : '<p class="hint">' + (GF === "all" ? "No promo groups yet. Add the groups where you share your offers." : "No groups match this filter.") + "</p>") +
       (offN ? '<details class="goff"><summary>Not promoting here (' + offN + ")</summary>" + allPg.filter(function (g) { return g.off; }).map(card).join("") + "</details>" : "");
     $("cList").innerHTML = mg.length ? mg.map(card).join("") : '<p class="hint">None yet.</p>';
   }
@@ -3073,10 +3092,24 @@
       var gm = S.groups.find(function (x) { return x.id === mc.closest("[data-g]").getAttribute("data-g"); });
       gm.mine = mc.getAttribute("data-gmine") === "1"; save(); renderGroups(); return;
     }
+    var gfl = e.target.closest("[data-gfilter]");
+    if (gfl) { S.gFilter = gfl.getAttribute("data-gfilter"); save(true); renderGroups(); return; }
+    var grf = e.target.closest("[data-grefresh]");
+    if (grf) {
+      var gid = grf.closest("[data-g]").getAttribute("data-g");
+      if (!hasAssistant) { toast("Install She Posts Assistant in Chrome, then refresh this page."); return; }
+      grf.disabled = true; grf.textContent = "Refreshing\u2026";
+      var gg = S.groups.find(function (x) { return x.id === gid; }); if (gg && CATFIX[gid]) { if (!gg.category && CATFIX[gid].from) gg.category = CATFIX[gid].from; delete CATFIX[gid]; }
+      catsUpdate(false, [gid]); planTried = {}; setTimeout(function () { plansUpdate(true, [gid]); }, 400);
+      return;
+    }
     var gt = e.target.closest("[data-gthr]");
     if (gt) {
       var gy = S.groups.find(function (x) { return x.id === gt.closest("[data-g]").getAttribute("data-g"); });
-      gy.noThreads = gt.getAttribute("data-gthr") === "0"; save(); renderGroups(); return;
+      var v = gt.getAttribute("data-gthr");
+      if (v === "2") { gy.threadsOnly = !gy.threadsOnly; if (gy.threadsOnly) gy.noThreads = false; }
+      else { gy.noThreads = v === "0"; if (gy.noThreads) gy.threadsOnly = false; }
+      save(); renderGroups(); return;
     }
     var gr = e.target.closest("[data-grefs]");
     if (gr) {
