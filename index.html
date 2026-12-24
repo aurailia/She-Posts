@@ -809,6 +809,20 @@
   .cmpuse .check { display: flex; gap: 8px; align-items: center; margin: 8px 0 0; }
   .cmpsub { margin: 6px 0 4px 26px; display: flex; flex-wrap: wrap; gap: 8px; flex-direction: column; }
   .cmpsub select { max-width: 360px; }
+  .sentlist { display: flex; flex-direction: column; gap: 12px; }
+  .sentcard { display: flex; gap: 14px; align-items: flex-start; margin: 0; }
+  .sentthumb { width: 76px; height: 76px; object-fit: cover; border-radius: 12px; flex: none; }
+  .sentin { flex: 1; min-width: 0; }
+  .sentin h3 { margin: 0 0 8px; font: 700 16px/1.3 Inter, sans-serif; color: var(--plum); }
+  .sentgs { display: flex; flex-wrap: wrap; gap: 8px; }
+  .newsbox { max-width: 620px; }
+  .newslede { font-size: 16px; line-height: 1.55; margin: 4px 0 14px; }
+  .newsitem { display: flex; gap: 12px; padding: 12px 0; border-top: 1px solid #f0e4ea; }
+  .newsitem b { display: block; color: var(--plum); font-size: 16px; margin-bottom: 3px; }
+  .newsitem p { margin: 0; line-height: 1.5; font-size: 14.5px; color: #4a3542; }
+  .newsic { flex: none; width: 34px; height: 34px; border-radius: 50%; background: #fbeed3; display: grid; place-items: center; font-size: 16px; }
+  .newssign { margin: 14px 0 12px; font-style: italic; color: var(--plum); }
+  .newsopen { font: inherit; color: inherit; }
 </style>
 </head>
 <body>
@@ -843,7 +857,7 @@
     <p class="lede">Tap a day to see its posts the way they'll look in Skool. Edit the title or the post right there, then copy and share.</p>
     <div class="weekbar">
       <div class="row">
-        <a class="btn primary" href="#build">&#127908; Build a post</a>
+        <button class="btn primary" type="button" data-cmpnew>&#10133; Build a post</button>
         <button class="btn" type="button" id="openAdd">&#10133; Paste a post</button>
       </div>
       <div class="row">
@@ -1079,11 +1093,24 @@
     <span class="sep">&middot;</span>
     <a href="privacy.html" target="_blank" rel="noopener">Privacy &amp; terms</a>
     <span class="sep">&middot;</span>
-    <a href="ideas-and-help.html?app=posts" target="_blank" rel="noopener">Share an idea</a>
+    <a href="ideas-and-help.html?app=posts" target="_blank" rel="noopener">Share an idea</a> &middot;
+    <button type="button" class="linkbtn newsopen" data-newsopen>What&rsquo;s new</button>
   </footer>
 </div>
 <div class="toast" id="toast" hidden role="status"></div>
 <input type="file" id="tcImgPick" accept="image/*" hidden>
+<div class="cmpwrap" id="newsWrap" hidden><div class="cmpbox newsbox" role="dialog" aria-modal="true" aria-labelledby="newsH">
+  <div class="cmphead"><h2 id="newsH">She Posts just got easier &#10022;</h2><button class="btn small" type="button" data-newsx>Close</button></div>
+  <p class="newslede">You told me finding your posts was taking too long. You were right. So everything you write now lives in one place, and adding pictures happens right where you write.</p>
+  <div class="newsitem"><span class="newsic">&#9733;</span><div><b>My posts is your new home</b><p>Favorites, Referral posts and Thread comments are all on one page now, called My posts. Tap the filters at the top to see All, My community, This week, Favorites, Referrals or Thread comments. There&rsquo;s a search box too, so you can find any post fast.</p></div></div>
+  <div class="newsitem"><span class="newsic">&#10133;</span><div><b>Build a post does it all</b><p>Write your title and post, then add up to 4 images, a GIF and a video link in the same spot. Then pick what it&rsquo;s for. Put it on a day this week, save it as a favorite, make it a referral post, or turn it into a thread comment. You can pick more than one. Pick none and it&rsquo;s saved in My posts for later.</p></div></div>
+  <div class="newsitem"><span class="newsic">&#128176;</span><div><b>Referral posts have pictures now</b><p>Add images and GIFs to your referral posts. When you add one to a day, the pictures and video go with it, so your Assistant posts them too.</p></div></div>
+  <div class="newsitem"><span class="newsic">&#9989;</span><div><b>See what went out</b><p>Go to Engage and tap Went out. You&rsquo;ll see everything you posted today or in the last 7 days. Tap a group and it opens that exact post in Skool, so you can check it, edit it or reply to comments.</p></div></div>
+  <div class="newsitem"><span class="newsic">&#128194;</span><div><b>Categories carry over</b><p>The categories you pick in Promo groups now carry over to your Assistant. If a group doesn&rsquo;t have one yet, your Assistant asks you first. If a group has a problem, it skips that one and keeps going with the rest. Update your Assistant when the new version shows up so you get this.</p></div></div>
+  <div class="newsitem"><span class="newsic">&#127908;</span><div><b>Looking for the old Build a post?</b><p>The talk-it-out prompt for Claude is still here. It&rsquo;s called Write with Claude now, in the menu and at the top of My posts.</p></div></div>
+  <p class="newssign">I believe in you. To living our dreams. &mdash; Aurailia &#10022;</p>
+  <div class="row"><button class="btn primary" type="button" data-newsgo>Show me My posts</button><button class="btn" type="button" data-newsx>Got it</button></div>
+</div></div>
 <div class="cmpwrap" id="cmpWrap" hidden><div class="cmpbox" id="cmpBox" role="dialog" aria-modal="true" aria-labelledby="cmpH"></div></div>
 <div class="gifwrap" id="gifWrap" hidden><div class="gifbox" role="dialog" aria-modal="true" aria-labelledby="gifTitle">
   <div class="gifhead"><h2 id="gifTitle">Add a GIF</h2><button class="btn small" type="button" id="gifClose">Close</button></div>
@@ -1797,9 +1824,10 @@
     var mentN = ENG.ment && ENG.ment.ok ? mentList().filter(function (m) { return !mentDone()[m.id]; }).length : ENG.items.filter(function (it) { return it.mentioned && !it.mine && (ENG.tab === "all" || it.slug === ENG.tab); }).length;
     h += '<div class="row" style="gap:8px;margin:0 0 8px;flex-wrap:wrap"><div class="ptabs" role="group" aria-label="When">' + [["all", "Today and yesterday"], ["today", "Today"], ["yday", "Yesterday"]].map(function (f) { return '<button type="button" class="ptab' + ((ENG.day || "all") === f[0] ? " on" : "") + '" data-eday="' + f[0] + '">' + f[1] + "</button>"; }).join("") + "</div>" +
       (Object.keys(catsHere).length ? '<label class="engsel"><span>Category</span><select id="engCat"><option value="">All categories</option>' + Object.keys(catsHere).sort().map(function (c) { return '<option value="' + esc(c) + '"' + (ENG.cat === c ? " selected" : "") + ">" + esc(c) + " (" + catsHere[c] + ")</option>"; }).join("") + "</select></label>" : "") + "</div>";
-    h += '<div class="row" style="gap:8px;margin:0 0 12px"><div class="ptabs" role="group" aria-label="Show">' + [["all", "All posts"], ["new", "Not commented yet"], ["mention", "Mentions me" + (mentN ? " (" + mentN + ")" : "")], ["mine", "My posts"], ["saved", "\u2605 Saved" + (engSavedList().length ? " (" + engSavedList().length + ")" : "")]].map(function (f) { return '<button type="button" class="ptab' + (ENG.filter === f[0] ? " on" : "") + '" data-efilter="' + f[0] + '">' + f[1] + "</button>"; }).join("") + "</div>" +
+    h += '<div class="row" style="gap:8px;margin:0 0 12px"><div class="ptabs" role="group" aria-label="Show">' + [["all", "All posts"], ["new", "Not commented yet"], ["mention", "Mentions me" + (mentN ? " (" + mentN + ")" : "")], ["sent", "\u2705 Went out"], ["mine", "By me"], ["saved", "\u2605 Saved" + (engSavedList().length ? " (" + engSavedList().length + ")" : "")]].map(function (f) { return '<button type="button" class="ptab' + (ENG.filter === f[0] ? " on" : "") + '" data-efilter="' + f[0] + '">' + f[1] + "</button>"; }).join("") + "</div>" +
       (ENG.at ? '<span class="hint" style="margin:0">Updated ' + engAgo(ENG.at) + "</span>" : "") + "</div>";
     if (ENG.filter === "mention") { engMentLoad(false); box.innerHTML = h + mentHtml(); return; }
+    if (ENG.filter === "sent") { box.innerHTML = h + sentHtml(); return; }
     if (ENG.busy && ENG.prog && ENG.filter !== "saved") h += '<p class="updating engprog"><i class="spin"></i>Reading your communities: ' + ENG.prog.done + " of " + ENG.prog.all + (ENG.items.length ? ". Posts show up as they come in." : "") + "</p>";
     if (ENG.busy && !ENG.items.length && ENG.filter !== "saved") h += '<div class="panel"><p class="updating" style="margin:0"><i class="spin"></i>Reading today\u2019s posts. The first ones show up in a few seconds.</p></div>';
     else if (!items.length) h += '<div class="panel"><p style="margin:0">' + (ENG.filter === "saved" ? "Nothing saved yet. Tap the \u2606 on any post to keep it here, even after it\u2019s older than two days." : ENG.filter === "new" ? "You’ve shown up everywhere today ✦" : ENG.filter === "mention" ? "Nobody mentioned you in the last two days." : ENG.filter === "mine" ? "None of your own posts from the last two days are here. Your posts in your promo groups and Engage communities show up here, with their comments." : "No new posts in the last two days here.") + "</p></div>";
@@ -1850,6 +1878,7 @@
     var t;
     if ((t = e.target.closest("[data-estar]"))) { engStar(t.getAttribute("data-estar")); renderEngage(); return; }
     if ((t = e.target.closest("[data-etab]"))) { ENG.tab = t.getAttribute("data-etab"); renderEngage(); return; }
+    if ((t = e.target.closest("[data-esent]"))) { ENG.sentR = t.getAttribute("data-esent"); keepPlace(renderEngage); return; }
     if ((t = e.target.closest("[data-efilter]"))) { ENG.filter = t.getAttribute("data-efilter"); keepPlace(renderEngage); return; }
     if ((t = e.target.closest("[data-mdone]"))) { var mid = t.getAttribute("data-mdone"), dn = mentDone(); if (dn[mid]) delete dn[mid]; else dn[mid] = Date.now(); Object.keys(dn).forEach(function (k) { if (Date.now() - dn[k] > 30 * 86400000) delete dn[k]; }); save(); keepPlace(renderEngage); return; }
     if ((t = e.target.closest("[data-eday]"))) { ENG.day = t.getAttribute("data-eday"); keepPlace(renderEngage); return; }
@@ -1955,6 +1984,32 @@
   var RANGES = { "24h": { ms: 86400000, label: "24 hours", lbl2: "last 24 hours", bars: 7 }, "7d": { ms: 7 * 86400000, label: "7 days", lbl2: "last 7 days", bars: 7 }, "30d": { ms: 30 * 86400000, label: "30 days", lbl2: "last 30 days", bars: 30 } };
   function commKey(A) { var c = ""; try { c = localStorage.getItem("sp-analytics-comm") || ""; } catch (e) {} return (A.communities || []).some(function (x) { return x.slug === c; }) ? c : ""; }
   function rangeKey() { try { var r = localStorage.getItem("sp-analytics-range"); return RANGES[r] ? r : "7d"; } catch (e) { return "7d"; } }
+  // Posts that went out, so you can jump straight to them in Skool
+  function sentHtml() {
+    var A = loadA(), R = ENG.sentR || "today", now = new Date(), t0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime(), from = R === "today" ? t0 : t0 - 6 * 86400000;
+    var gLink = function (nm) { var g = S.groups.find(function (x) { return (x.name || "").toLowerCase() === String(nm || "").toLowerCase(); }); return g && g.link ? g.link : ""; };
+    var rows = [];
+    ((A && A.posts) || []).forEach(function (p) {
+      var gs = (p.groups || []).filter(function (g) { return g.postedAt >= from; });
+      if (gs.length) rows.push({ p: p, gs: gs.sort(function (a, b) { return b.postedAt - a.postedAt; }), at: Math.max.apply(null, gs.map(function (g) { return g.postedAt; })) });
+    });
+    rows.sort(function (a, b) { return b.at - a.at; });
+    var n = rows.reduce(function (s, r) { return s + r.gs.length; }, 0);
+    var h = '<div class="row" style="gap:8px;margin:0 0 12px"><div class="ptabs" role="group" aria-label="When">' + [["today", "Today"], ["week", "Last 7 days"]].map(function (o) { return '<button type="button" class="ptab' + (R === o[0] ? " on" : "") + '" data-esent="' + o[0] + '">' + o[1] + "</button>"; }).join("") + "</div>" +
+      (n ? '<span class="hint" style="margin:0">' + rows.length + (rows.length === 1 ? " post" : " posts") + " in " + n + (n === 1 ? " group" : " groups") + "</span>" : "") + "</div>";
+    if (!A) return h + '<div class="panel"><p style="margin:0">Your posts show up here once your Assistant sends them. Open the Assistant once so it can catch up.</p></div>';
+    if (!rows.length) return h + '<div class="panel"><p style="margin:0">' + (R === "today" ? "Nothing went out yet today." : "Nothing went out in the last 7 days.") + ' Posts you send with your Assistant show up here, with a link to each one.</p></div>';
+    return h + '<div class="sentlist">' + rows.map(function (r) {
+      return '<article class="panel sentcard">' + (r.p.thumb ? '<img class="sentthumb" src="' + esc(r.p.thumb) + '" alt="">' : "") + '<div class="sentin"><h3>' + esc(r.p.title || "(no title)") + "</h3>" +
+        '<div class="sentgs">' + r.gs.map(function (g) {
+          var when = new Date(g.postedAt).toLocaleString([], R === "today" ? { hour: "numeric", minute: "2-digit" } : { weekday: "short", hour: "numeric", minute: "2-digit" });
+          var nums = (g.likes || g.comments) ? " \u00b7 \ud83d\udc4d " + (g.likes || 0) + " \ud83d\udcac " + (g.comments || 0) : "";
+          if (g.url) return '<a class="glink2" href="' + esc(g.url) + '" target="_blank" rel="noopener"><b>' + esc(g.name) + "</b> <span>" + esc(when) + nums + "</span> &#8599;</a>";
+          var gl = gLink(g.name);
+          return gl ? '<a class="glink2" href="' + esc(gl) + '" target="_blank" rel="noopener" title="I didn\u2019t catch this post\u2019s link, so this opens the group"><b>' + esc(g.name) + "</b> <span>" + esc(when) + " \u00b7 open the group</span> &#8599;</a>" : '<span class="glink2"><b>' + esc(g.name) + "</b> <span>" + esc(when) + "</span></span>";
+        }).join("") + "</div></div></article>";
+    }).join("") + "</div>";
+  }
   function loadA() { try { return JSON.parse(localStorage.getItem(AKEY) || "null"); } catch (e) { return null; } }
   function ago(t) {
     var m = Math.round((Date.now() - t) / 60000);
@@ -2526,7 +2581,7 @@
     var ps = shownFor(d), hiddenN = postsFor(d).length - ps.length;
     if (!ps.length) {
       $("postSlot").innerHTML = "";
-      $("dayBody").innerHTML = '<div class="empty-day"><p>' + (hiddenN ? "You have " + hiddenN + (hiddenN === 1 ? " post" : " posts") + " on " + DAYS[d] + ", but Showing is set to " + esc(showLabel(showing())) + '.</p><div class="row" style="justify-content:center;margin-bottom:14px"><button class="btn primary" type="button" data-act="show-all">Show all posts</button></div><p>' : "") + (showing() === "all" ? "No posts for " + DAYS[d] + " yet." : "No " + (showing() === "promo" ? "promo posts" : showing() === "social" ? "social media posts" : esc(showLabel(showing())) + " posts") + " for " + DAYS[d] + " yet.") + '</p><div class="row" style="justify-content:center"><a class="btn primary" href="#build">&#127908; Build a post</a><button class="btn" type="button" data-act="paste-here">&#10133; Paste a post</button></div></div>' +
+      $("dayBody").innerHTML = '<div class="empty-day"><p>' + (hiddenN ? "You have " + hiddenN + (hiddenN === 1 ? " post" : " posts") + " on " + DAYS[d] + ", but Showing is set to " + esc(showLabel(showing())) + '.</p><div class="row" style="justify-content:center;margin-bottom:14px"><button class="btn primary" type="button" data-act="show-all">Show all posts</button></div><p>' : "") + (showing() === "all" ? "No posts for " + DAYS[d] + " yet." : "No " + (showing() === "promo" ? "promo posts" : showing() === "social" ? "social media posts" : esc(showLabel(showing())) + " posts") + " for " + DAYS[d] + " yet.") + '</p><div class="row" style="justify-content:center"><button class="btn primary" type="button" data-cmpnew>&#10133; Build a post</button><button class="btn" type="button" data-act="paste-here">&#10133; Paste a post</button></div></div>' +
         '<div class="panel" id="dayAdd" hidden style="margin-top:14px"><div class="field"><label for="dayAddText">Paste your post</label><textarea id="dayAddText" placeholder="The first line becomes the title."></textarea></div><div class="row"><select id="dayAddFor" aria-label="Who it\u2019s for">' + forOptions(newFor()) + '</select><button class="btn primary" type="button" data-act="add-here">Add to ' + DAYS[d] + '</button></div></div>';
       return;
     }
@@ -3674,6 +3729,17 @@
       route(true);
     });
   }
+  /* ---------- What's new: shows once after an update ---------- */
+  var NEWS_V = "2026-12-23-myposts";
+  function newsShow() { $("newsWrap").hidden = false; }
+  function newsDone() { $("newsWrap").hidden = true; try { localStorage.setItem("sp-news-seen", NEWS_V); } catch (e) {} }
+  $("newsWrap").addEventListener("click", function (e) {
+    if (e.target === $("newsWrap") || e.target.closest("[data-newsx]")) { newsDone(); return; }
+    if (e.target.closest("[data-newsgo]")) { newsDone(); go("posts"); }
+  });
+  document.addEventListener("click", function (e) { if (e.target.closest && e.target.closest("[data-newsopen]")) newsShow(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("newsWrap").hidden) newsDone(); });
+  try { if (localStorage.getItem("sp-news-seen") !== NEWS_V) setTimeout(newsShow, 900); } catch (e) {}
   /* ---------- Thread comments: short versions of your promo for promo threads ---------- */
   var TC = { about: "" };
   function tcAbouts() {
