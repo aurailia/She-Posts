@@ -785,6 +785,30 @@
   .rladdbox { margin-top: 12px; padding: 12px; border-radius: 12px; background: #fbf3e3; display: flex; flex-direction: column; gap: 4px; }
   .rladdbox .rlrow { border-top: 0; grid-template-columns: 1.1fr 2fr auto auto; }
   @media (max-width: 760px) { .rladdbox .rlrow { grid-template-columns: 1fr; } }
+  .dchip.needc { border-color: #d98aa6; color: #8a2a4f; background: #fdf0f4; }
+  .dchip.needc.on { background: #8a2a4f; color: #fff; border-color: #8a2a4f; }
+  .pbarhead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+  .pbarhead h1 { margin: 0; }
+  .pchips { margin: 14px 0 8px; }
+  .pchips a.dchip { text-decoration: none; }
+  .plede { font-size: 15px; margin-top: 6px; }
+  .psearch { width: 100%; max-width: 420px; margin: 6px 0 4px; background: #fff; color: var(--plum); border: 1.5px solid #e4d3dd; border-radius: 999px; padding: 10px 16px; font: 500 15px Inter, sans-serif; -webkit-appearance: none; appearance: none; }
+  .psearch::placeholder { color: #9a8592; }
+  .ptags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .pthumb { width: 100%; max-height: 170px; object-fit: cover; border-radius: 10px; }
+  .cmpwrap { position: fixed; inset: 0; background: rgba(40,14,36,.55); z-index: 60; display: flex; align-items: flex-start; justify-content: center; padding: 30px 14px; overflow: auto; }
+  .cmpwrap[hidden] { display: none; }
+  .cmpbox { background: #fff; border-radius: 20px; padding: 22px 24px; width: 100%; max-width: 680px; box-shadow: 0 20px 60px rgba(0,0,0,.25); }
+  .cmphead { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .cmphead h2 { margin: 0; font: 600 28px "Cormorant Garamond", Georgia, serif; color: var(--plum); }
+  .cmpbox textarea { min-height: 200px; }
+  .cmpmedia { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0 6px; }
+  .cmpimg { position: relative; }
+  .cmpimg img { height: 90px; border-radius: 10px; display: block; }
+  .cmpx { position: absolute; top: -8px; right: -8px; width: 26px; height: 26px; border-radius: 50%; border: 0; background: var(--plum); color: #fff; font-size: 16px; line-height: 1; cursor: pointer; }
+  .cmpuse .check { display: flex; gap: 8px; align-items: center; margin: 8px 0 0; }
+  .cmpsub { margin: 6px 0 4px 26px; display: flex; flex-wrap: wrap; gap: 8px; flex-direction: column; }
+  .cmpsub select { max-width: 360px; }
 </style>
 </head>
 <body>
@@ -795,10 +819,8 @@
     <div class="brand">She <em>Posts</em>&trade; <span class="sync" id="syncBadge">Saved on this device</span></div>
     <nav class="tabs" aria-label="Sections">
       <a href="#week" data-nav="week"><svg class="ic" aria-hidden="true"><use href="#i-week"/></svg>My week</a>
-      <a href="#build" data-nav="build"><svg class="ic" aria-hidden="true"><use href="#i-build"/></svg>Build a post</a>
-      <a href="#favorites" data-nav="favorites"><svg class="ic" aria-hidden="true"><use href="#i-favs"/></svg>Favorites</a>
-      <a href="#referrals" data-nav="referrals"><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg>Referral posts</a>
-      <a href="#threads" data-nav="threads"><svg class="ic" aria-hidden="true"><use href="#i-engage"/></svg>Thread comments</a>
+      <a href="#posts" data-nav="posts"><svg class="ic" aria-hidden="true"><use href="#i-favs"/></svg>My posts</a>
+      <a href="#build" data-nav="build"><svg class="ic" aria-hidden="true"><use href="#i-build"/></svg>Write with Claude</a>
       <a href="#engage" data-nav="engage"><svg class="ic" aria-hidden="true"><use href="#i-engage"/></svg>Engage</a>
       <a href="#analytics" data-nav="analytics"><svg class="ic" aria-hidden="true"><use href="#i-analytics"/></svg>Analytics <span class="navnew" id="navNew" hidden></span></a>
       <a href="#groups" data-nav="groups"><svg class="ic" aria-hidden="true"><use href="#i-groups"/></svg>Promo groups</a>
@@ -807,10 +829,8 @@
     <label class="sr" for="navSel">Go to</label>
     <select class="navsel" id="navSel">
       <option value="week">&#128197; My week</option>
-      <option value="build">&#127908; Build a post</option>
-      <option value="favorites">&#9733; Favorites</option>
-      <option value="referrals">&#128279; Referral posts</option>
-      <option value="threads">&#128172; Thread comments</option>
+      <option value="posts">&#9733; My posts</option>
+      <option value="build">&#127908; Write with Claude</option>
       <option value="engage">&#128172; Engage</option>
       <option value="analytics">&#128200; Analytics</option>
       <option value="groups">&#128101; Promo groups</option>
@@ -887,7 +907,8 @@
 
   <!-- BUILD -->
   <section id="vBuild" hidden>
-    <h1>Build a post</h1>
+    <a class="back" href="#posts">&larr; Back to My posts</a>
+    <h1>Write it with Claude</h1>
     <p class="lede">Talk it out like a voice note. You'll get a prompt with all your rules in it. Paste it into Claude, then paste what Claude writes back here.</p>
     <div class="builds">
       <div class="panel">
@@ -973,25 +994,31 @@
     </div>
   </section>
 
+  <!-- MY POSTS -->
+  <section id="vPosts" hidden>
+    <div data-pbar></div>
+    <div id="postsBody"></div>
+  </section>
+
   <!-- FAVORITES -->
   <section id="vFavs" hidden>
-    <h1>Favorites</h1>
-    <p class="lede">Posts that did well, saved to use again. Star a post on any day to keep it here. Clearing the week won't touch them.</p>
+    <div data-pbar></div>
+    <p class="lede plede">Posts that did well, saved to use again. Star a post on any day to keep it here. Clearing the week won't touch them.</p>
     <div class="favs" id="favList"></div>
   </section>
 
   <!-- REFERRALS -->
   <section id="vRefs" hidden>
-    <h1>Referral posts</h1>
-    <p class="lede">Keep your posts for the communities and products you refer people to. Tick the ones you want, add them to a day, and choose which promo groups each one can go in.</p>
+    <div data-pbar></div>
+    <p class="lede plede">Keep your posts for the communities and products you refer people to. Tick the ones you want, add them to a day, and choose which promo groups each one can go in.</p>
     <div id="refBody"></div>
     <div id="aiRefs" hidden></div>
   </section>
 
   <!-- THREAD COMMENTS -->
   <section id="vThreads" hidden>
-    <h1>Thread comments</h1>
-    <p class="lede">Some promo groups don't let you post in the feed. You drop your promo as a comment on their thread instead, like "$2 Tuesday" or "Share your offer Friday." Write a few short comments for each thing you promote. Your Assistant finds today's threads and hands you a different one each time.</p>
+    <div data-pbar></div>
+    <p class="lede plede">Some promo groups don't let you post in the feed. You drop your promo as a comment on their thread instead, like "$2 Tuesday" or "Share your offer Friday." Write a few short comments for each thing you promote. Your Assistant finds today's threads and hands you a different one each time.</p>
     <div id="aiTC"></div>
     <div id="tcBody"></div>
   </section>
@@ -1057,6 +1084,7 @@
 </div>
 <div class="toast" id="toast" hidden role="status"></div>
 <input type="file" id="tcImgPick" accept="image/*" hidden>
+<div class="cmpwrap" id="cmpWrap" hidden><div class="cmpbox" id="cmpBox" role="dialog" aria-modal="true" aria-labelledby="cmpH"></div></div>
 <div class="gifwrap" id="gifWrap" hidden><div class="gifbox" role="dialog" aria-modal="true" aria-labelledby="gifTitle">
   <div class="gifhead"><h2 id="gifTitle">Add a GIF</h2><button class="btn small" type="button" id="gifClose">Close</button></div>
   <label class="sr" for="gifQ">Search GIFs</label><input type="search" id="gifQ" placeholder="Search GIFs, like coffee or yay" autocomplete="off">
@@ -1164,7 +1192,7 @@
     try { var raw = localStorage.getItem(KEY); if (raw) { S = JSON.parse(raw); } } catch (e) {}
     if (!S || !S.posts) S = JSON.parse(JSON.stringify(SEED));
     S.build = Object.assign({}, SEED.build, S.build || {});
-    S.groups = S.groups || []; S.offers = S.offers || []; S.favs = S.favs || []; S.refPosts = S.refPosts || []; S.refLinks = S.refLinks || []; S.tcmts = S.tcmts || [];
+    S.groups = S.groups || []; S.offers = S.offers || []; S.favs = S.favs || []; S.refPosts = S.refPosts || []; S.refLinks = S.refLinks || []; S.tcmts = S.tcmts || []; S.drafts = S.drafts || [];
     // Give starter groups their category dropdowns, even for weeks saved before we had them
     S.groups.forEach(function (g) {
       if (g.catList && g.catList.length) return;
@@ -1224,6 +1252,7 @@
     var want = {};
     S.posts.forEach(function (p) { if (isData(p.img)) want["p:" + p.id] = p.img; (p.imgs || []).forEach(function (x, i) { if (isData(x)) want["p:" + p.id + ":" + i] = x; }); });
     (S.favs || []).forEach(function (f) { if (f.id && isData(f.img)) want["f:" + f.id] = f.img; });
+    [["r:", S.refPosts], ["d:", S.drafts]].forEach(function (pr) { (pr[1] || []).forEach(function (x) { if (!x.id) return; if (isData(x.img)) want[pr[0] + x.id] = x.img; (x.imgs || []).forEach(function (y, i) { if (isData(y)) want[pr[0] + x.id + ":" + i] = y; }); }); });
     return want;
   }
   function syncImgs() {
@@ -1248,6 +1277,7 @@
           if (Array.isArray(p.imgs)) p.imgs = p.imgs.map(function (x, i) { return x || stored["p:" + p.id + ":" + i] || ""; }).filter(Boolean);
         });
         (S.favs || []).forEach(function (f) { if (f.id && !f.img && stored["f:" + f.id]) f.img = stored["f:" + f.id]; });
+        [["r:", S.refPosts], ["d:", S.drafts]].forEach(function (pr) { (pr[1] || []).forEach(function (x) { if (!x.id) return; if (!x.img && stored[pr[0] + x.id]) x.img = stored[pr[0] + x.id]; if (Array.isArray(x.imgs)) x.imgs = x.imgs.map(function (y, i) { return y || stored[pr[0] + x.id + ":" + i] || ""; }).filter(Boolean); }); });
         imgDB = db;
         save(true);
       });
@@ -1306,6 +1336,7 @@
   function cloudState() {
     var c = JSON.parse(JSON.stringify(S));
     c.posts.forEach(function (p) { if (p.img && p.img.indexOf("data:") === 0) p.img = ""; if (p.imgs) p.imgs = p.imgs.filter(function (x) { return x.indexOf("data:") !== 0; }); });
+    (c.refPosts || []).concat(c.drafts || []).forEach(function (p) { if (p.img && p.img.indexOf("data:") === 0) p.img = ""; if (p.imgs) p.imgs = p.imgs.filter(function (x) { return x.indexOf("data:") !== 0; }); });
     return c;
   }
   function queueCloud() {
@@ -1502,8 +1533,8 @@
   /* ---------- views ---------- */
   var curDay = 0, curPost = {};
   function show(view) {
-    ["vWeek", "vDay", "vBuild", "vFavs", "vRefs", "vThreads", "vStats", "vEngage", "vGroups"].forEach(function (id) { $(id).hidden = id !== view; });
-    var nav = view === "vDay" ? "week" : view === "vWeek" ? "week" : view === "vBuild" ? "build" : view === "vFavs" ? "favorites" : view === "vRefs" ? "referrals" : view === "vThreads" ? "threads" : view === "vStats" ? "analytics" : view === "vEngage" ? "engage" : "groups";
+    ["vWeek", "vDay", "vBuild", "vPosts", "vFavs", "vRefs", "vThreads", "vStats", "vEngage", "vGroups"].forEach(function (id) { $(id).hidden = id !== view; });
+    var nav = view === "vDay" ? "week" : view === "vWeek" ? "week" : view === "vBuild" ? "build" : view === "vFavs" || view === "vRefs" || view === "vThreads" || view === "vPosts" ? "posts" : view === "vStats" ? "analytics" : view === "vEngage" ? "engage" : "groups";
     document.querySelectorAll("[data-nav]").forEach(function (a) { a.classList.toggle("on", a.getAttribute("data-nav") === nav); });
     $("navSel").value = nav;
   }
@@ -1518,9 +1549,10 @@
     if (d !== -1) { curDay = d; show("vDay"); renderDay(d); }
     else if (h === "build") { show("vBuild"); renderBuild(); }
     else if (h === "groups") { show("vGroups"); renderGroups(); }
-    else if (h === "favorites") { show("vFavs"); renderFavs(); }
-    else if (h === "referrals") { show("vRefs"); renderRefs(); aiPanel("aiRefs"); }
-    else if (h === "threads") { show("vThreads"); renderTC(); aiPanel("aiTC"); }
+    else if (h === "posts" || h === "posts-community" || h === "posts-week") { PF.mode = h === "posts" ? "all" : h === "posts-week" ? "scheduled" : "community"; show("vPosts"); renderPosts(); }
+    else if (h === "favorites") { show("vFavs"); renderPBar("favorites"); renderFavs(); }
+    else if (h === "referrals") { show("vRefs"); renderPBar("referrals"); renderRefs(); aiPanel("aiRefs"); }
+    else if (h === "threads") { show("vThreads"); renderPBar("threads"); renderTC(); aiPanel("aiTC"); }
     else if (h === "analytics" || h === "earnings") { SHOWREF = h === "earnings"; show("vStats"); statsOpen(); renderStats(); }
     else if (h === "engage") { show("vEngage"); renderEngage(true); }
     else { show("vWeek"); renderWeek(); }
@@ -2944,13 +2976,16 @@
   var CATFIX = {}, CATBUSY = false;
   var CATRENAMED = false;
   function catKey(s) { return String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, ""); }
+  // Category names that mean "promote here"
+  var PROMOCAT = /promo|plug|self.?promo|marketplace|share your (offer|business|biz|link)/i;
+  function needsCat(g) { return !g.off && !g.threadsOnly && (!g.category || ((g.catList || []).length && g.catList.indexOf(g.category) < 0)); }
   function fixCat(g) {
     var l = g.catList || [];
     if (!g.category || !l.length || l.indexOf(g.category) >= 0) return false;
     // Same category, just written a little differently ("PROMO SATURDAY" and "\ud83d\udcc5 Promo Saturday"): keep it
     var same = l.find(function (c) { return catKey(c) && catKey(c) === catKey(g.category); });
     if (same) { g.category = same; CATRENAMED = true; return false; }
-    var promos = l.filter(function (c) { return /promo/i.test(c); });
+    var promos = l.filter(function (c) { return PROMOCAT.test(c); });
     CATFIX[g.id] = { from: g.category, to: promos.length === 1 ? promos[0] : "" };
     g.category = CATFIX[g.id].to;
     return true;
@@ -2973,6 +3008,8 @@
       S.catsAt = Date.now(); save(); renderGroups(); catsBtn();
       var miss = (r.failed || []).length;
       if (miss && !quiet) toast("I couldn\u2019t read " + miss + (miss === 1 ? " group: " : " groups: ") + r.failed.slice(0, 3).join(", ") + (miss > 3 ? " and " + (miss - 3) + " more" : "") + ". Open it in Skool to check you\u2019ve joined, or tap + Add more categories and type them in yourself.");
+      var need = promoGroups().filter(needsCat).length;
+      if (need && !(miss && !quiet)) { S.gFilter = "needcat"; renderGroups(); toast(need + (need === 1 ? " group needs" : " groups need") + " you to pick a category. I can\u2019t tell which one is right when a group has more than one, so they\u2019re listed for you now. Pick once and I\u2019ll remember."); }
       else if (!quiet || ch || moved) toast(moved ? moved + (moved === 1 ? " group changed its categories. Check the note on it." : " groups changed their categories. Check the notes on them.") : ch ? "Categories updated \u2726" : "Your categories are already up to date \u2726");
     });
   }
@@ -3077,11 +3114,11 @@
     }
     var allPg = promoGroups(), pg = allPg.filter(function (g) { return !g.off; }), offN = allPg.length - pg.length, mg = mineGroups();
     var GF = S.gFilter || "all", lvl = function (g) { return g.level || (g.plan && g.plan.tier === "vip" ? "vip" : g.plan && g.plan.tier === "premium" ? "premium" : "free"); };
-    var fOk = function (g) { return GF === "all" || (GF === "feed" && !g.threadsOnly) || (GF === "threads" && g.threadsOnly) || (GF === lvl(g)); };
+    var fOk = function (g) { return GF === "all" || (GF === "needcat" && needsCat(g)) || (GF === "feed" && !g.threadsOnly) || (GF === "threads" && g.threadsOnly) || (GF === lvl(g)); };
     var cnt = function (f) { var o = GF; GF = f; var n = pg.filter(fOk).length; GF = o; return n; };
     var fbar = '<div class="gfilter" role="group" aria-label="Show">' + [["all", "All"], ["feed", "Feed promos"], ["threads", "Threads only"], ["free", "Free"], ["premium", "Premium"], ["vip", "VIP"]].map(function (o) {
       return '<button type="button" class="dchip' + (GF === o[0] ? " on" : "") + '" data-gfilter="' + o[0] + '">' + o[1] + " (" + cnt(o[0]) + ")</button>";
-    }).join("") + "</div>";
+    }).join("") + (cnt("needcat") || GF === "needcat" ? '<button type="button" class="dchip needc' + (GF === "needcat" ? " on" : "") + '" data-gfilter="needcat">&#9888; Pick a category (' + cnt("needcat") + ")</button>" : "") + "</div>";
     pg = pg.filter(fOk);
     var miss = missingStarters().length; $("gStarter").hidden = !miss; $("gStarter").innerHTML = "&#10022; Add the starter groups (" + miss + ")";
     $("gList").innerHTML = '<p class="hint gengnote">These are the groups you promote in. They show up in Engage on their own. To engage in a community you don\u2019t promote in, go to <a href="#engage" data-engpick>Engage, then Choose communities</a>.</p>' +
@@ -3438,6 +3475,205 @@
       return new Promise(function (res, rej) { var fr = new FileReader(); fr.onload = function () { res(String(fr.result).replace(/^data:[^;,]*/, "data:image/gif")); }; fr.onerror = rej; fr.readAsDataURL(b); });
     });
   }
+  /* ---------- My posts: every post in one place ---------- */
+  var PF = { mode: "all", sub: "", q: "" };
+  function pThumb(x) {
+    var g = x.gif && x.gif.small ? x.gif.small : "";
+    return x.img || (x.imgs || [])[0] || x.pic || g || "";
+  }
+  function postItems() {
+    var L = [];
+    S.posts.forEach(function (p) {
+      var mine = isMine(p.for);
+      L.push({ kind: "post", id: p.id, title: p.title, body: p.body, thumb: pThumb(p), vid: p.video, mine: mine ? p.for : "", day: p.day,
+        tags: [DAYS[p.day] || "This week", mine ? forLabel(p.for) : forLabel(validFor(p.for) ? p.for : "promo")] });
+    });
+    (S.drafts || []).forEach(function (d) { L.push({ kind: "draft", id: d.id, title: d.title, body: d.body, thumb: pThumb(d), vid: d.video, tags: ["Saved, not used yet"] }); });
+    (S.favs || []).forEach(function (f) { L.push({ kind: "fav", id: f.id, title: f.title, body: f.body, thumb: pThumb(f), vid: f.video, tags: ["\u2605 Favorite"] }); });
+    (S.refPosts || []).forEach(function (r) { L.push({ kind: "ref", id: r.id, title: r.title, body: r.body, thumb: pThumb(r), vid: r.video, tags: ["Referral \u00b7 " + (r.forName || "Other")] }); });
+    var A = tcAbouts();
+    (S.tcmts || []).forEach(function (c) { var a = A.find(function (z) { return z.k === c.about; }); L.push({ kind: "tc", id: c.id, title: c.title, body: c.text, thumb: pThumb(c), vid: c.vid, tags: ["Thread comment" + (a ? " \u00b7 " + a.name : "")] }); });
+    return L;
+  }
+  function pCounts() {
+    var L = postItems();
+    return { all: L.length, community: L.filter(function (x) { return x.mine; }).length, scheduled: S.posts.length, favorites: (S.favs || []).length, referrals: (S.refPosts || []).length, threads: (S.tcmts || []).length };
+  }
+  function renderPBar(active) {
+    var c = pCounts();
+    var chips = [["all", "All", "posts"], ["community", "My community", "posts-community"], ["scheduled", "This week", "posts-week"], ["favorites", "Favorites", "favorites"], ["referrals", "Referrals", "referrals"], ["threads", "Thread comments", "threads"]];
+    var h = '<div class="pbarhead"><h1>My posts</h1><div class="tcacts" style="margin:0"><button class="btn primary" type="button" data-cmpnew>&#10133; Build a post</button><a class="btn" href="#build">&#10024; Write it with Claude</a></div></div>' +
+      '<div class="tcfilter pchips" role="group" aria-label="Show">' + chips.map(function (o) {
+        return '<a href="#' + o[2] + '" class="dchip' + (active === o[0] ? " on" : "") + '">' + o[1] + " (" + c[o[0]] + ")</a>";
+      }).join("") + "</div>";
+    document.querySelectorAll("[data-pbar]").forEach(function (el) { el.innerHTML = h; });
+  }
+  function pCard(x) {
+    var nm = x.title || (x.kind === "tc" ? "Thread comment" : "Untitled post");
+    return '<article class="tccard" data-pk="' + x.kind + '" data-pid="' + esc(x.id) + '"><div class="tchead"><h3>' + esc(nm) + "</h3></div>" +
+      '<div class="ptags">' + x.tags.map(function (t) { return '<span class="tctag">' + esc(t) + "</span>"; }).join("") + "</div>" +
+      (x.thumb ? '<img class="pthumb" src="' + esc(x.thumb) + '" alt="">' : "") +
+      '<p class="tcprev">' + esc(toPlain(x.body || "")) + "</p>" + (x.vid ? '<span class="tctag" style="align-self:flex-start">&#127909; Video</span>' : "") +
+      '<div class="row"><button class="btn small" type="button" data-pedit>Edit</button><button class="btn small" type="button" data-pcopy>Copy</button><button class="btn small" type="button" data-pdup>Use it again</button></div></article>';
+  }
+  function renderPosts() {
+    renderPBar(PF.mode);
+    var L = postItems(), h = "";
+    h += '<input type="search" class="psearch" id="pSearch" placeholder="Search your posts" aria-label="Search your posts" value="' + esc(PF.q) + '">';
+    var q = PF.q.toLowerCase();
+    var hit = function (x) { return !q || ((x.title || "") + " " + (x.body || "")).toLowerCase().indexOf(q) !== -1; };
+    if (PF.mode === "community") {
+      var mg = mineGroups();
+      L = L.filter(function (x) { return x.mine; });
+      if (mg.length > 1) {
+        if (PF.sub && !mg.some(function (g) { return g.id === PF.sub; })) PF.sub = "";
+        h += '<div class="tcfilter" role="group" aria-label="Which community"><button type="button" class="dchip' + (!PF.sub ? " on" : "") + '" data-psub="">All (' + L.length + ')</button>' + mg.map(function (g) {
+          var n = L.filter(function (x) { return x.mine === g.id; }).length;
+          return '<button type="button" class="dchip' + (PF.sub === g.id ? " on" : "") + '" data-psub="' + esc(g.id) + '">' + esc(g.name || "My community") + " (" + n + ")</button>";
+        }).join("") + "</div>";
+        if (PF.sub) L = L.filter(function (x) { return x.mine === PF.sub; });
+      }
+      L = L.filter(hit);
+      h += L.length ? '<div class="tcgrid">' + L.map(pCard).join("") + "</div>" : '<div class="empty-day"><p>No posts for your community yet.</p><p class="hint" style="margin:0">Tap Build a post, then choose Schedule it and pick your community.' + (mg.length ? "" : ' Add your community in <a href="#groups">Promo groups</a> first.') + "</p></div>";
+    } else if (PF.mode === "scheduled") {
+      var any = false;
+      DAYS.forEach(function (d, i) {
+        var list = L.filter(function (x) { return x.kind === "post" && x.day === i && hit(x); });
+        if (!list.length) return; any = true;
+        h += '<section class="tcgroup"><div class="tcwho"><h2>' + d + '</h2><span class="hint">' + list.length + (list.length === 1 ? " post" : " posts") + '</span><a class="btn small" href="#' + slug(i) + '" style="margin-left:auto">Open ' + d + "</a></div><div class=\"tcgrid\">" + list.map(pCard).join("") + "</div></section>";
+      });
+      if (!any) h += '<div class="empty-day"><p>Nothing on your week yet.</p><p class="hint" style="margin:0">Tap Build a post and choose Schedule it.</p></div>';
+    } else {
+      L = L.filter(hit);
+      h += L.length ? '<div class="tcgrid">' + L.map(pCard).join("") + "</div>" : '<div class="empty-day"><p>' + (q ? "No posts match that." : "No posts yet.") + '</p><p class="hint" style="margin:0">Tap Build a post to write your first one.</p></div>';
+    }
+    $("postsBody").innerHTML = h;
+  }
+  $("postsBody").addEventListener("input", function (e) {
+    if (e.target.id !== "pSearch") return;
+    PF.q = e.target.value; var pos = e.target.selectionStart; renderPosts();
+    var s = $("pSearch"); s.focus(); try { s.setSelectionRange(pos, pos); } catch (er) {}
+  });
+  $("postsBody").addEventListener("click", function (e) {
+    var sb = e.target.closest("[data-psub]"); if (sb) { PF.sub = sb.getAttribute("data-psub"); renderPosts(); return; }
+    var card = e.target.closest("[data-pk]"); if (!card) return;
+    var k = card.getAttribute("data-pk"), id = card.getAttribute("data-pid"), src = pSource(k, id); if (!src) return;
+    if (e.target.closest("[data-pcopy]")) { copyPost(k === "tc" ? src.text || "" : src.body || ""); return; }
+    if (e.target.closest("[data-pdup]")) { cmpOpen({ from: src, kind: k }); return; }
+    if (e.target.closest("[data-pedit]")) {
+      if (k === "post") { curPost[src.day] = src.id; go(slug(src.day)); return; }
+      if (k === "fav") { go("favorites"); return; }
+      if (k === "tc") { TC.edit = src.id; TC.f = src.about; go("threads"); return; }
+      cmpOpen({ edit: src, kind: k });
+    }
+  });
+  function pSource(k, id) {
+    var list = k === "post" ? S.posts : k === "draft" ? S.drafts : k === "fav" ? S.favs : k === "ref" ? S.refPosts : S.tcmts;
+    return (list || []).find(function (x) { return x.id === id; }) || null;
+  }
+  document.addEventListener("click", function (e) { if (e.target.closest && e.target.closest("[data-cmpnew]")) cmpOpen({}); });
+
+  /* ---------- Build a post: words, pictures, GIF and video in one place ---------- */
+  var CMP = null;
+  var cmpPick = document.createElement("input"); cmpPick.type = "file"; cmpPick.accept = "image/*"; cmpPick.multiple = true; cmpPick.hidden = true; document.body.appendChild(cmpPick);
+  function cmpOpen(o) {
+    var s = o.edit || o.from || {}, k = o.kind || "";
+    var pics = [s.img].concat(s.imgs || []).filter(function (x) { return x && !/^data:image\/gif/.test(x); });
+    if (!pics.length && s.pic) pics = [s.pic];
+    CMP = { edit: o.edit ? { kind: k, id: s.id } : null, title: s.title || "", body: k === "tc" ? s.text || "" : s.body || "", imgs: pics.slice(0, 4), gif: s.gif || null, vid: s.video || s.vid || "",
+      use: { sched: false, fav: false, ref: k === "ref" && !!o.edit, tc: false }, day: todayIdx(), forv: s.for && validFor(s.for) ? s.for : "promo",
+      refFor: s.forName || o.refFor || "", refLink: s.link || "", tcAbout: s.about || "" };
+    if (o.useRef) CMP.use.ref = true;
+    renderCmp(); $("cmpWrap").hidden = false; setTimeout(function () { var t = $("cmpTitle"); if (t) t.focus(); }, 30);
+  }
+  function cmpClose() { $("cmpWrap").hidden = true; CMP = null; }
+  function renderCmp() {
+    if (!CMP) return;
+    var c = CMP, isRef = c.edit && c.edit.kind === "ref";
+    var media = c.imgs.map(function (src, i) { return '<span class="cmpimg"><img src="' + esc(src) + '" alt="Image ' + (i + 1) + '"><button type="button" class="cmpx" data-cimgx="' + i + '" aria-label="Remove image">&times;</button></span>'; }).join("") +
+      (c.gif ? '<span class="cmpimg"><img src="' + esc(c.gif.small) + '" alt="Your GIF"><button type="button" class="cmpx" data-cgifx aria-label="Remove GIF">&times;</button></span>' : "");
+    var tcA = tcAbouts(), comms = refComms(), mg = mineGroups();
+    var h = '<div class="cmphead"><h2 id="cmpH">' + (c.edit ? "Edit post" : "Build a post") + '</h2><button class="btn small" type="button" data-cclose>Close</button></div>' +
+      '<label class="label" for="cmpTitle">Title</label><input type="text" id="cmpTitle" maxlength="140" placeholder="A title that makes her stop scrolling" value="' + esc(c.title) + '">' +
+      '<label class="label" for="cmpBody" style="margin-top:10px">Your post</label><textarea id="cmpBody" placeholder="Write your post here.">' + esc(c.body) + "</textarea>" +
+      '<div class="cmpmedia">' + media + "</div>" +
+      '<div class="row"><button class="btn small" type="button" data-cimg' + (c.imgs.length >= 4 ? " disabled" : "") + '>&#128247; Add images</button><button class="btn small" type="button" data-cgif>' + (c.gif ? "Change GIF" : "&#127880; Add a GIF") + "</button></div>" +
+      '<label class="label" for="cmpVid" style="margin-top:10px">Video link (optional)</label><input type="url" id="cmpVid" placeholder="Paste a YouTube, Loom or Vimeo link" value="' + esc(c.vid) + '">' +
+      '<div class="cmpuse"><div class="label" style="margin-top:14px">' + (isRef ? "Also use it for (optional)" : "What\u2019s it for? Pick any. Pick none to just save it.") + "</div>" +
+      '<label class="check"><input type="checkbox" data-cuse="sched"' + (c.use.sched ? " checked" : "") + "> &#128197; Schedule it on my week</label>" +
+      (c.use.sched ? '<div class="cmpsub"><select id="cmpDay" aria-label="Which day">' + dayOptions(c.day) + '</select><select id="cmpFor" aria-label="Who it\u2019s for">' + forOptions(c.forv) + "</select>" + (mg.length ? "" : '<p class="hint" style="margin:4px 0 0">To post in your own community, add it in <a href="#groups">Promo groups</a>.</p>') + "</div>" : "") +
+      '<label class="check"><input type="checkbox" data-cuse="fav"' + (c.use.fav ? " checked" : "") + "> &#9733; Add to favorites</label>" +
+      (isRef ? "" : '<label class="check"><input type="checkbox" data-cuse="ref"' + (c.use.ref ? " checked" : "") + "> &#128176; Referral post</label>") +
+      (c.use.ref || isRef ? '<div class="cmpsub"><label class="label" for="cmpRefFor">Which community or product is it for?</label><input type="text" id="cmpRefFor" list="cmpRefList" placeholder="Start typing a community name" value="' + esc(c.refFor) + '"><datalist id="cmpRefList">' + comms.map(function (x) { return '<option value="' + esc(x.name) + '">'; }).join("") + refLinks().map(function (x) { return '<option value="' + esc(x.name) + '">'; }).join("") + '</datalist><label class="label" for="cmpRefLink" style="margin-top:8px">Your referral link (optional)</label><input type="url" id="cmpRefLink" placeholder="https://www.skool.com/...?ref=..." value="' + esc(c.refLink) + '"></div>' : "") +
+      '<label class="check"><input type="checkbox" data-cuse="tc"' + (c.use.tc ? " checked" : "") + "> &#128172; Thread comment</label>" +
+      (c.use.tc ? '<div class="cmpsub">' + (tcA.length ? '<select id="cmpTcAbout" aria-label="What does it promote">' + tcOpts(c.tcAbout) + "</select>" : '<p class="hint" style="margin:0">Add your community in Promo groups, or a referral link, first.</p>') + "</div>" : "") +
+      "</div>" +
+      '<div class="row" style="margin-top:14px"><button class="btn primary" type="button" data-csave>' + (c.edit ? "Save changes" : "Save post") + "</button></div>";
+    $("cmpBox").innerHTML = h;
+  }
+  function cmpRead() {
+    if (!CMP) return;
+    var v = function (id) { var el = $(id); return el ? el.value : null; };
+    if (v("cmpTitle") !== null) CMP.title = v("cmpTitle");
+    if (v("cmpBody") !== null) CMP.body = v("cmpBody");
+    if (v("cmpVid") !== null) CMP.vid = v("cmpVid").trim();
+    if (v("cmpDay") !== null) CMP.day = +v("cmpDay");
+    if (v("cmpFor") !== null) CMP.forv = v("cmpFor");
+    if (v("cmpRefFor") !== null) CMP.refFor = v("cmpRefFor");
+    if (v("cmpRefLink") !== null) CMP.refLink = v("cmpRefLink").trim();
+    if (v("cmpTcAbout") !== null) CMP.tcAbout = v("cmpTcAbout");
+  }
+  $("cmpWrap").addEventListener("click", function (e) {
+    if (e.target === $("cmpWrap")) return;
+    var b = e.target.closest("button"); if (!b || !CMP) return;
+    cmpRead();
+    if (b.hasAttribute("data-cclose")) { cmpClose(); return; }
+    if (b.hasAttribute("data-cimg")) { cmpPick.value = ""; cmpPick.click(); return; }
+    if (b.hasAttribute("data-cimgx")) { CMP.imgs.splice(+b.getAttribute("data-cimgx"), 1); renderCmp(); return; }
+    if (b.hasAttribute("data-cgifx")) { CMP.gif = null; renderCmp(); return; }
+    if (b.hasAttribute("data-cgif")) { gifPick(function (g) { if (!CMP) return; CMP.gif = { url: g.url, small: g.small }; renderCmp(); }); return; }
+    if (b.hasAttribute("data-csave")) { cmpSave(b); return; }
+  });
+  $("cmpWrap").addEventListener("change", function (e) {
+    var u = e.target.getAttribute && e.target.getAttribute("data-cuse"); if (!u || !CMP) return;
+    cmpRead(); CMP.use[u] = e.target.checked; renderCmp();
+  });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("cmpWrap").hidden && $("gifWrap").hidden) cmpClose(); });
+  cmpPick.addEventListener("change", function () {
+    var files = Array.prototype.slice.call(cmpPick.files || []).slice(0, 4 - (CMP ? CMP.imgs.length : 0));
+    files.forEach(function (f) { shrink(f, function (d) { if (!CMP || CMP.imgs.length >= 4) return; cmpRead(); CMP.imgs.push(d); renderCmp(); }); });
+  });
+  function cmpSave(btn) {
+    var c = CMP, title = c.title.trim(), body = c.body.trim(), vid = c.vid;
+    if (!title && !body) { toast("Write something first."); return; }
+    if (vid && !okVideo(vid)) { toast("That video link won\u2019t play in Skool. Use a YouTube, Loom or Vimeo link."); return; }
+    var isRef = c.edit && c.edit.kind === "ref";
+    if ((c.use.ref || isRef) && !c.refFor.trim()) { toast("Type which community or product the referral post is for."); return; }
+    if (c.use.tc && !c.tcAbout) { toast("Pick what the thread comment promotes."); return; }
+    btn.disabled = true; btn.textContent = "Saving\u2026";
+    var gp = c.gif && (c.use.sched || c.use.fav) ? gifData(c.gif.url).catch(function () { return ""; }) : Promise.resolve("");
+    gp.then(function (gd) {
+      var pics = (gd ? [gd] : []).concat(c.imgs), now = Date.now(), done = [];
+      var refFields = function (r) {
+        var nm = c.refFor.trim(), m = refComms().find(function (x) { return x.name.toLowerCase() === nm.toLowerCase(); });
+        r.forName = nm; r.forSlug = m ? m.slug : r.forSlug || ""; r.link = c.refLink || linkFor(nm) || r.link || "";
+        r.title = title; r.body = body; r.img = c.imgs[0] || ""; r.imgs = c.imgs.slice(1); r.gif = c.gif; r.video = vid; return r;
+      };
+      if (isRef) { var r0 = pSource("ref", c.edit.id); if (r0) refFields(r0); done.push("referral post updated"); }
+      if (c.edit && c.edit.kind === "draft") { var d0 = pSource("draft", c.edit.id); if (d0) { d0.title = title; d0.body = body; d0.img = c.imgs[0] || ""; d0.imgs = c.imgs.slice(1); d0.gif = c.gif; d0.video = vid; } }
+      if (c.use.sched) { S.posts.push({ id: uid(), day: c.day, for: validFor(c.forv) ? c.forv : "promo", title: title, body: body, img: pics[0] || "", imgs: pics.slice(1), video: vid, imgPrompt: "", posted: {} }); done.push(DAYS[c.day]); }
+      if (c.use.fav) { S.favs.unshift({ id: uid(), title: title, body: body, img: pics[0] || "", for: validFor(c.forv) ? c.forv : "promo", video: vid, savedAt: now }); done.push("favorites"); }
+      if (c.use.ref && !isRef) { S.refPosts.unshift(refFields({ id: "r" + uid(), savedAt: now, lastAt: 0, only: null })); done.push("Referral posts"); }
+      if (c.use.tc) { S.tcmts.push({ id: uid(), about: c.tcAbout, title: title.slice(0, 60), text: body, gif: c.gif, pic: c.imgs[0] || "", vid: vid }); done.push("Thread comments"); }
+      if (!c.edit && !done.length) { S.drafts.unshift({ id: "d" + uid(), title: title, body: body, img: c.imgs[0] || "", imgs: c.imgs.slice(1), gif: c.gif, video: vid, savedAt: now }); done.push("My posts"); }
+      // A saved post that's now in use moves out of Saved
+      if (c.edit && c.edit.kind === "draft" && (c.use.sched || c.use.fav || c.use.ref || c.use.tc)) S.drafts = S.drafts.filter(function (x) { return x.id !== c.edit.id; });
+      if (!save()) { toast("Storage is full. Try fewer or smaller images."); btn.disabled = false; btn.textContent = "Save post"; return; }
+      cmpClose();
+      toast(c.edit && !done.length ? "Saved \u2726" : "Saved to " + done.join(", ") + " \u2726");
+      route(true);
+    });
+  }
   /* ---------- Thread comments: short versions of your promo for promo threads ---------- */
   var TC = { about: "" };
   function tcAbouts() {
@@ -3632,6 +3868,7 @@
         var on = !!REF.pick[x.id], gOpen = REF.gopen === x.id;
         h += '<article class="tccard refcard' + (on ? " on" : "") + (gOpen ? " editing" : "") + '" data-ref="' + x.id + '">' +
           '<label class="refpick"><input type="checkbox" data-rpick' + (on ? " checked" : "") + ' aria-label="Pick this post"><span class="tchead"><h3>' + esc(x.title || "Untitled post") + "</h3></span></label>" +
+          (pThumb(x) ? '<img class="pthumb" src="' + esc(pThumb(x)) + '" alt="">' : "") +
           '<p class="tcprev">' + esc(toPlain(x.body || "")) + "</p>" +
           '<div class="fm">' + esc(refGroupsLine(x)) + " \u00b7 " + esc(agoDays(x.lastAt)) + "</div>" +
           (gOpen ? '<div class="refgs"><p class="hint" style="margin:0 0 6px">Tap a group to leave it out. Groups marked No referrals are always skipped.</p>' + pg.map(function (g) {
@@ -3662,6 +3899,9 @@
     var b = e.target.closest("button"); if (!b) return;
     var card = b.closest("[data-ref]"), x = card && (S.refPosts || []).find(function (r) { return r.id === card.getAttribute("data-ref"); });
     if (b.hasAttribute("data-rnew")) {
+      var sr0 = REF.f || ""; cmpOpen({ useRef: true, refFor: sr0 }); if (CMP && sr0) CMP.refLink = linkFor(sr0); renderCmp(); return;
+    }
+    if (b.hasAttribute("data-rnew-old")) {
       if (REF.open === "new") { REF.open = null; renderRefs(); return; }
       REF.open = "new"; var sr = REF.f || (REF.lsel && REF.lsel !== "__add" ? REF.lsel : ""); REF.pre = sr ? { forName: sr, link: linkFor(sr) } : null; renderRefs(); var f = $("rfFor"); if (f) f.focus(); return;
     }
@@ -3691,7 +3931,8 @@
       var d = +$("rDay").value, n = 0;
       S.refPosts.forEach(function (r) {
         if (!REF.pick[r.id]) return;
-        S.posts.push({ id: uid(), day: d, for: "promo", title: r.title, body: r.body, img: "", imgPrompt: "", posted: {}, ref: r.id, only: r.only && r.only.length ? r.only.slice() : null });
+        S.posts.push({ id: uid(), day: d, for: "promo", title: r.title, body: r.body, img: r.img || "", imgs: (r.imgs || []).slice(), video: r.video || "", imgPrompt: "", posted: {}, ref: r.id, only: r.only && r.only.length ? r.only.slice() : null });
+        if (r.gif && r.gif.url) { var np0 = S.posts[S.posts.length - 1]; gifData(r.gif.url).then(function (gd) { if (!gd) return; if (np0.img) np0.imgs = [np0.img].concat(np0.imgs || []); np0.img = gd; save(); }).catch(function () {}); }
         r.lastAt = Date.now(); n++;
       });
       REF.pick = {}; save(); renderRefs(); toast("Added " + n + (n === 1 ? " referral post" : " referral posts") + " to " + DAYS[d] + " ✦"); return;
@@ -3700,7 +3941,7 @@
     if (b.hasAttribute("data-rall")) { REF.lsel = ""; renderRefs(); return; }
     if (!x) return;
     if (b.hasAttribute("data-rgroups")) { REF.gopen = REF.gopen === x.id ? null : x.id; renderRefs(); return; }
-    if (b.hasAttribute("data-redit")) { REF.open = x.id; renderRefs(); return; }
+    if (b.hasAttribute("data-redit")) { cmpOpen({ edit: x, kind: "ref" }); return; }
     if (b.hasAttribute("data-rcopy")) { copyPost(x.body || ""); return; }
     if (b.hasAttribute("data-rdel")) { arm(b, "Remove", "Tap again to remove", function () { S.refPosts = S.refPosts.filter(function (r) { return r !== x; }); delete REF.pick[x.id]; save(); renderRefs(); toast("Removed"); }); return; }
     var rg = b.getAttribute("data-rg");
