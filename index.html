@@ -822,7 +822,18 @@
   .newsitem p { margin: 0; line-height: 1.5; font-size: 14.5px; color: #4a3542; }
   .newsic { flex: none; width: 34px; height: 34px; border-radius: 50%; background: #fbeed3; display: grid; place-items: center; font-size: 16px; }
   .newssign { margin: 14px 0 12px; font-style: italic; color: var(--plum); }
-  .newsopen { font: inherit; color: inherit; }
+  .newsopen { font: inherit; color: var(--gold, #8a6a1f); background: none; border: 0; padding: 0; cursor: pointer; }
+  .newsopen:hover { text-decoration: underline; }
+  .sentgrid { align-items: start; }
+  .sentcard2 .pthumb { max-height: 150px; }
+  .sentpick { display: flex; gap: 8px; align-items: center; }
+  .sentpick select { flex: 1; min-width: 0; }
+  .sentall summary { cursor: pointer; font-weight: 600; color: var(--plum); font-size: 14px; }
+  .sentrows { display: flex; flex-direction: column; margin-top: 6px; max-height: 260px; overflow: auto; }
+  .sentrow { display: flex; justify-content: space-between; gap: 8px; padding: 7px 4px; border-bottom: 1px solid #f0e4ea; text-decoration: none; color: inherit; font-size: 14px; }
+  .sentrow b { flex: 1; min-width: 0; }
+  .sentrow span { color: #7a6572; white-space: nowrap; margin-left: auto; }
+  a.sentrow:hover { background: #fdf6ea; }
 </style>
 </head>
 <body>
@@ -1105,7 +1116,7 @@
   <div class="newsitem"><span class="newsic">&#9733;</span><div><b>My posts is your new home</b><p>Favorites, Referral posts and Thread comments are all on one page now, called My posts. Tap the filters at the top to see All, My community, This week, Favorites, Referrals or Thread comments. There&rsquo;s a search box too, so you can find any post fast.</p></div></div>
   <div class="newsitem"><span class="newsic">&#10133;</span><div><b>Build a post does it all</b><p>Write your title and post, then add up to 4 images, a GIF and a video link in the same spot. Then pick what it&rsquo;s for. Put it on a day this week, save it as a favorite, make it a referral post, or turn it into a thread comment. You can pick more than one. Pick none and it&rsquo;s saved in My posts for later.</p></div></div>
   <div class="newsitem"><span class="newsic">&#128176;</span><div><b>Referral posts have pictures now</b><p>Add images and GIFs to your referral posts. When you add one to a day, the pictures and video go with it, so your Assistant posts them too.</p></div></div>
-  <div class="newsitem"><span class="newsic">&#9989;</span><div><b>See what went out</b><p>Go to Engage and tap Went out. You&rsquo;ll see everything you posted today or in the last 7 days. Tap a group and it opens that exact post in Skool, so you can check it, edit it or reply to comments.</p></div></div>
+  <div class="newsitem"><span class="newsic">&#9989;</span><div><b>See what went out</b><p>Go to My posts and tap Went out. You&rsquo;ll see everything you posted today or in the last 7 days. Tap a group and it opens that exact post in Skool, so you can check it, edit it or reply to comments.</p></div></div>
   <div class="newsitem"><span class="newsic">&#128194;</span><div><b>Categories carry over</b><p>The categories you pick in Promo groups now carry over to your Assistant. If a group doesn&rsquo;t have one yet, your Assistant asks you first. If a group has a problem, it skips that one and keeps going with the rest. Update your Assistant when the new version shows up so you get this.</p></div></div>
   <div class="newsitem"><span class="newsic">&#127908;</span><div><b>Looking for the old Build a post?</b><p>The talk-it-out prompt for Claude is still here. It&rsquo;s called Write with Claude now, in the menu and at the top of My posts.</p></div></div>
   <p class="newssign">I believe in you. To living our dreams. &mdash; Aurailia &#10022;</p>
@@ -1576,7 +1587,7 @@
     if (d !== -1) { curDay = d; show("vDay"); renderDay(d); }
     else if (h === "build") { show("vBuild"); renderBuild(); }
     else if (h === "groups") { show("vGroups"); renderGroups(); }
-    else if (h === "posts" || h === "posts-community" || h === "posts-week") { PF.mode = h === "posts" ? "all" : h === "posts-week" ? "scheduled" : "community"; show("vPosts"); renderPosts(); }
+    else if (h === "posts" || h === "posts-community" || h === "posts-week" || h === "posts-sent") { PF.mode = h === "posts" ? "all" : h === "posts-week" ? "scheduled" : h === "posts-sent" ? "sent" : "community"; show("vPosts"); renderPosts(); }
     else if (h === "favorites") { show("vFavs"); renderPBar("favorites"); renderFavs(); }
     else if (h === "referrals") { show("vRefs"); renderPBar("referrals"); renderRefs(); aiPanel("aiRefs"); }
     else if (h === "threads") { show("vThreads"); renderPBar("threads"); renderTC(); aiPanel("aiTC"); }
@@ -1808,7 +1819,7 @@
     var items = ENG.filter === "saved" ? engSavedList().filter(function (it) { return ENG.tab === "all" || it.slug === ENG.tab; }).map(function (it) { return ENG.items.find(function (x) { return x.id === it.id; }) || it; })
       : ENG.items.filter(function (it) {
           if (!(ENG.tab === "all" || it.slug === ENG.tab)) return false;
-          if (ENG.filter === "mine") return !!it.mine;
+          if (ENG.filter === "mine") return !!it.mine && it.comments > 0;
           if (it.mine) return false;
           if (ENG.filter === "new") return !it.replied;
           if (ENG.filter === "mention") return !!it.mentioned;
@@ -1824,13 +1835,13 @@
     var mentN = ENG.ment && ENG.ment.ok ? mentList().filter(function (m) { return !mentDone()[m.id]; }).length : ENG.items.filter(function (it) { return it.mentioned && !it.mine && (ENG.tab === "all" || it.slug === ENG.tab); }).length;
     h += '<div class="row" style="gap:8px;margin:0 0 8px;flex-wrap:wrap"><div class="ptabs" role="group" aria-label="When">' + [["all", "Today and yesterday"], ["today", "Today"], ["yday", "Yesterday"]].map(function (f) { return '<button type="button" class="ptab' + ((ENG.day || "all") === f[0] ? " on" : "") + '" data-eday="' + f[0] + '">' + f[1] + "</button>"; }).join("") + "</div>" +
       (Object.keys(catsHere).length ? '<label class="engsel"><span>Category</span><select id="engCat"><option value="">All categories</option>' + Object.keys(catsHere).sort().map(function (c) { return '<option value="' + esc(c) + '"' + (ENG.cat === c ? " selected" : "") + ">" + esc(c) + " (" + catsHere[c] + ")</option>"; }).join("") + "</select></label>" : "") + "</div>";
-    h += '<div class="row" style="gap:8px;margin:0 0 12px"><div class="ptabs" role="group" aria-label="Show">' + [["all", "All posts"], ["new", "Not commented yet"], ["mention", "Mentions me" + (mentN ? " (" + mentN + ")" : "")], ["sent", "\u2705 Went out"], ["mine", "By me"], ["saved", "\u2605 Saved" + (engSavedList().length ? " (" + engSavedList().length + ")" : "")]].map(function (f) { return '<button type="button" class="ptab' + (ENG.filter === f[0] ? " on" : "") + '" data-efilter="' + f[0] + '">' + f[1] + "</button>"; }).join("") + "</div>" +
+    h += '<div class="row" style="gap:8px;margin:0 0 12px"><div class="ptabs" role="group" aria-label="Show">' + [["all", "All posts"], ["new", "Not commented yet"], ["mention", "Mentions me" + (mentN ? " (" + mentN + ")" : "")], ["mine", "Comments on my posts"], ["saved", "\u2605 Saved" + (engSavedList().length ? " (" + engSavedList().length + ")" : "")]].map(function (f) { return '<button type="button" class="ptab' + (ENG.filter === f[0] ? " on" : "") + '" data-efilter="' + f[0] + '">' + f[1] + "</button>"; }).join("") + "</div>" +
       (ENG.at ? '<span class="hint" style="margin:0">Updated ' + engAgo(ENG.at) + "</span>" : "") + "</div>";
     if (ENG.filter === "mention") { engMentLoad(false); box.innerHTML = h + mentHtml(); return; }
-    if (ENG.filter === "sent") { box.innerHTML = h + sentHtml(); return; }
+    if (ENG.filter === "sent") ENG.filter = "all";
     if (ENG.busy && ENG.prog && ENG.filter !== "saved") h += '<p class="updating engprog"><i class="spin"></i>Reading your communities: ' + ENG.prog.done + " of " + ENG.prog.all + (ENG.items.length ? ". Posts show up as they come in." : "") + "</p>";
     if (ENG.busy && !ENG.items.length && ENG.filter !== "saved") h += '<div class="panel"><p class="updating" style="margin:0"><i class="spin"></i>Reading today\u2019s posts. The first ones show up in a few seconds.</p></div>';
-    else if (!items.length) h += '<div class="panel"><p style="margin:0">' + (ENG.filter === "saved" ? "Nothing saved yet. Tap the \u2606 on any post to keep it here, even after it\u2019s older than two days." : ENG.filter === "new" ? "You’ve shown up everywhere today ✦" : ENG.filter === "mention" ? "Nobody mentioned you in the last two days." : ENG.filter === "mine" ? "None of your own posts from the last two days are here. Your posts in your promo groups and Engage communities show up here, with their comments." : "No new posts in the last two days here.") + "</p></div>";
+    else if (!items.length) h += '<div class="panel"><p style="margin:0">' + (ENG.filter === "saved" ? "Nothing saved yet. Tap the \u2606 on any post to keep it here, even after it\u2019s older than two days." : ENG.filter === "new" ? "You’ve shown up everywhere today ✦" : ENG.filter === "mention" ? "Nobody mentioned you in the last two days." : ENG.filter === "mine" ? "No comments on your posts from the last two days yet. When someone comments on your post, it shows up here so you can reply. To see everything you posted, go to My posts and tap Went out." : "No new posts in the last two days here.") + "</p></div>";
     else h += '<div class="cgrid engrid">' + items.map(function (it) {
       return '<article class="engcard" data-eopen="' + esc(it.id) + '">' + (it.img ? '<div class="engimg" style="background-image:url(\'' + esc(it.img) + '\')">' + ((it.imgs || []).length > 1 ? '<span class="engmore">+' + (it.imgs.length - 1) + "</span>" : "") + "</div>" : "") +
         '<div class="engin"><div class="engtoprow"><div class="enggroup">' + esc(it.group) + (it.cat ? ' <span class="engcat">\u00b7 ' + esc(it.cat) + "</span>" : "") + (it.mentioned ? ' <span class="favon">@ mentions you</span>' : "") + (it.replied ? ' <span class="favon">✓ You commented</span>' : "") + "</div>" + engStarBtn(it.id) + "</div>" +
@@ -1997,19 +2008,36 @@
     var n = rows.reduce(function (s, r) { return s + r.gs.length; }, 0);
     var h = '<div class="row" style="gap:8px;margin:0 0 12px"><div class="ptabs" role="group" aria-label="When">' + [["today", "Today"], ["week", "Last 7 days"]].map(function (o) { return '<button type="button" class="ptab' + (R === o[0] ? " on" : "") + '" data-esent="' + o[0] + '">' + o[1] + "</button>"; }).join("") + "</div>" +
       (n ? '<span class="hint" style="margin:0">' + rows.length + (rows.length === 1 ? " post" : " posts") + " in " + n + (n === 1 ? " group" : " groups") + "</span>" : "") + "</div>";
-    if (!A) return h + '<div class="panel"><p style="margin:0">Your posts show up here once your Assistant sends them. Open the Assistant once so it can catch up.</p></div>';
+    if (!A) return h + '<div class="panel"><p style="margin:0">Posts you send with your Assistant show up here. Open the Assistant once so it can catch up.</p></div>';
     if (!rows.length) return h + '<div class="panel"><p style="margin:0">' + (R === "today" ? "Nothing went out yet today." : "Nothing went out in the last 7 days.") + ' Posts you send with your Assistant show up here, with a link to each one.</p></div>';
-    return h + '<div class="sentlist">' + rows.map(function (r) {
-      return '<article class="panel sentcard">' + (r.p.thumb ? '<img class="sentthumb" src="' + esc(r.p.thumb) + '" alt="">' : "") + '<div class="sentin"><h3>' + esc(r.p.title || "(no title)") + "</h3>" +
-        '<div class="sentgs">' + r.gs.map(function (g) {
-          var when = new Date(g.postedAt).toLocaleString([], R === "today" ? { hour: "numeric", minute: "2-digit" } : { weekday: "short", hour: "numeric", minute: "2-digit" });
-          var nums = (g.likes || g.comments) ? " \u00b7 \ud83d\udc4d " + (g.likes || 0) + " \ud83d\udcac " + (g.comments || 0) : "";
-          if (g.url) return '<a class="glink2" href="' + esc(g.url) + '" target="_blank" rel="noopener"><b>' + esc(g.name) + "</b> <span>" + esc(when) + nums + "</span> &#8599;</a>";
-          var gl = gLink(g.name);
-          return gl ? '<a class="glink2" href="' + esc(gl) + '" target="_blank" rel="noopener" title="I didn\u2019t catch this post\u2019s link, so this opens the group"><b>' + esc(g.name) + "</b> <span>" + esc(when) + " \u00b7 open the group</span> &#8599;</a>" : '<span class="glink2"><b>' + esc(g.name) + "</b> <span>" + esc(when) + "</span></span>";
-        }).join("") + "</div></div></article>";
+    return h + '<div class="tcgrid sentgrid">' + rows.map(function (r, ri) {
+      var gs = r.gs.slice().sort(function (a, b) { return ((b.likes || 0) + (b.comments || 0) * 2) - ((a.likes || 0) + (a.comments || 0) * 2) || b.postedAt - a.postedAt; });
+      var L = gs.reduce(function (s, g) { return s + (g.likes || 0); }, 0), C = gs.reduce(function (s, g) { return s + (g.comments || 0); }, 0);
+      var best = gs[0] && ((gs[0].likes || 0) + (gs[0].comments || 0)) ? gs[0] : null;
+      var when = new Date(r.at).toLocaleString([], R === "today" ? { hour: "numeric", minute: "2-digit" } : { weekday: "short", hour: "numeric", minute: "2-digit" });
+      var href = function (g) { return g.url || gLink(g.name) || ""; };
+      var opts = gs.map(function (g, i) {
+        var u = href(g); if (!u) return "";
+        return '<option value="' + esc(u) + '"' + (i === 0 ? " selected" : "") + ">" + esc(g.name) + ((g.likes || g.comments) ? " \u00b7 \ud83d\udc4d " + (g.likes || 0) + " \ud83d\udcac " + (g.comments || 0) : "") + (g.url ? "" : " (opens the group)") + "</option>";
+      }).join("");
+      var first = gs.map(href).filter(Boolean)[0] || "";
+      return '<article class="tccard sentcard2">' + (r.p.thumb ? '<img class="pthumb" src="' + esc(r.p.thumb) + '" alt="">' : "") +
+        '<div class="tchead"><h3>' + esc(r.p.title || "(no title)") + "</h3></div>" +
+        '<div class="ptags"><span class="tctag">' + gs.length + (gs.length === 1 ? " group" : " groups") + '</span><span class="tctag">' + esc(when) + '</span><span class="tctag">\ud83d\udc4d ' + L + " \u00b7 \ud83d\udcac " + C + "</span></div>" +
+        (best ? '<p class="hint" style="margin:0">Most love in <b>' + esc(best.name) + "</b></p>" : "") +
+        (opts ? '<label class="label" for="sg' + ri + '" style="margin:4px 0 0">Open it in</label><div class="sentpick"><select id="sg' + ri + '" data-sentsel>' + opts + '</select><a class="btn small primary" href="' + esc(first) + '" target="_blank" rel="noopener" data-sentgo>Open &#8599;</a></div>' : '<p class="hint" style="margin:0">I didn\u2019t catch the links for this one.</p>') +
+        (gs.length > 1 ? '<details class="more sentall"><summary>See all ' + gs.length + " groups</summary><div class=\"sentrows\">" + gs.map(function (g) {
+          var u = href(g), lbl = "<b>" + esc(g.name) + '</b><span>\ud83d\udc4d ' + (g.likes || 0) + " \ud83d\udcac " + (g.comments || 0) + "</span>";
+          return u ? '<a class="sentrow" href="' + esc(u) + '" target="_blank" rel="noopener">' + lbl + " &#8599;</a>" : '<span class="sentrow">' + lbl + "</span>";
+        }).join("") + "</div></details>" : "") +
+        "</article>";
     }).join("") + "</div>";
   }
+  // Pick a group, and the Open button goes there
+  document.addEventListener("change", function (e) {
+    var s = e.target.closest && e.target.closest("[data-sentsel]"); if (!s) return;
+    var a = s.parentNode.querySelector("[data-sentgo]"); if (a) a.href = s.value;
+  });
   function loadA() { try { return JSON.parse(localStorage.getItem(AKEY) || "null"); } catch (e) { return null; } }
   function ago(t) {
     var m = Math.round((Date.now() - t) / 60000);
@@ -3552,11 +3580,13 @@
   }
   function pCounts() {
     var L = postItems();
-    return { all: L.length, community: L.filter(function (x) { return x.mine; }).length, scheduled: S.posts.length, favorites: (S.favs || []).length, referrals: (S.refPosts || []).length, threads: (S.tcmts || []).length };
+    var A0 = loadA(), t0 = new Date(); t0 = new Date(t0.getFullYear(), t0.getMonth(), t0.getDate()).getTime() - (ENG.sentR === "week" ? 6 * 86400000 : 0);
+    var sent = ((A0 && A0.posts) || []).filter(function (p) { return (p.groups || []).some(function (g) { return g.postedAt >= t0; }); }).length;
+    return { sent: sent, all: L.length, community: L.filter(function (x) { return x.mine; }).length, scheduled: S.posts.length, favorites: (S.favs || []).length, referrals: (S.refPosts || []).length, threads: (S.tcmts || []).length };
   }
   function renderPBar(active) {
     var c = pCounts();
-    var chips = [["all", "All", "posts"], ["community", "My community", "posts-community"], ["scheduled", "This week", "posts-week"], ["favorites", "Favorites", "favorites"], ["referrals", "Referrals", "referrals"], ["threads", "Thread comments", "threads"]];
+    var chips = [["all", "All", "posts"], ["community", "My community", "posts-community"], ["scheduled", "This week", "posts-week"], ["sent", "\u2705 Went out", "posts-sent"], ["favorites", "Favorites", "favorites"], ["referrals", "Referrals", "referrals"], ["threads", "Thread comments", "threads"]];
     var h = '<div class="pbarhead"><h1>My posts</h1><div class="tcacts" style="margin:0"><button class="btn primary" type="button" data-cmpnew>&#10133; Build a post</button><a class="btn" href="#build">&#10024; Write it with Claude</a></div></div>' +
       '<div class="tcfilter pchips" role="group" aria-label="Show">' + chips.map(function (o) {
         return '<a href="#' + o[2] + '" class="dchip' + (active === o[0] ? " on" : "") + '">' + o[1] + " (" + c[o[0]] + ")</a>";
@@ -3577,6 +3607,7 @@
     h += '<input type="search" class="psearch" id="pSearch" placeholder="Search your posts" aria-label="Search your posts" value="' + esc(PF.q) + '">';
     var q = PF.q.toLowerCase();
     var hit = function (x) { return !q || ((x.title || "") + " " + (x.body || "")).toLowerCase().indexOf(q) !== -1; };
+    if (PF.mode === "sent") { $("postsBody").innerHTML = sentHtml(); return; }
     if (PF.mode === "community") {
       var mg = mineGroups();
       L = L.filter(function (x) { return x.mine; });
@@ -3610,6 +3641,7 @@
     var s = $("pSearch"); s.focus(); try { s.setSelectionRange(pos, pos); } catch (er) {}
   });
   $("postsBody").addEventListener("click", function (e) {
+    var se = e.target.closest("[data-esent]"); if (se) { ENG.sentR = se.getAttribute("data-esent"); renderPosts(); return; }
     var sb = e.target.closest("[data-psub]"); if (sb) { PF.sub = sb.getAttribute("data-psub"); renderPosts(); return; }
     var card = e.target.closest("[data-pk]"); if (!card) return;
     var k = card.getAttribute("data-pk"), id = card.getAttribute("data-pid"), src = pSource(k, id); if (!src) return;
