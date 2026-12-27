@@ -834,6 +834,59 @@
   .sentrow b { flex: 1; min-width: 0; }
   .sentrow span { color: #7a6572; white-space: nowrap; margin-left: auto; }
   a.sentrow:hover { background: #fdf6ea; }
+  .schedbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin: 10px 0 12px; }
+  .schedtitle { margin: 0 0 0 8px; font: 600 26px "Cormorant Garamond", Georgia, serif; color: var(--plum); }
+  .sgrid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+  .shead { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #8a6a1f; text-align: center; padding: 4px 0; }
+  .scell { background: #fff; border: 1.5px solid #eee1e7; border-radius: 12px; padding: 6px; min-height: 108px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .sgrid.week .scell { min-height: 360px; }
+  .scell.out { background: #faf6f8; opacity: .7; }
+  .scell.gone { background: #fbf8f9; }
+  .scell.today { border-color: #c9a24a; box-shadow: 0 0 0 2px rgba(201,162,74,.25); }
+  .scell.over { border-color: var(--plum); background: #fdf3f7; }
+  .sdate { display: flex; justify-content: space-between; align-items: center; font-weight: 700; color: var(--plum); font-size: 13px; }
+  .scell.today .sdate span { background: #c9a24a; color: #fff; border-radius: 999px; padding: 1px 7px; }
+  .sadd { border: 0; background: none; color: #b8862f; font-size: 18px; line-height: 1; cursor: pointer; opacity: .55; padding: 0 2px; }
+  .scell:hover .sadd { opacity: 1; }
+  .schip { background: #fbeed3; border-left: 3px solid #c9a24a; border-radius: 7px; padding: 4px 6px; font-size: 12px; line-height: 1.3; color: #3a1434; cursor: grab; overflow: hidden; }
+  .schip span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .schip.mine { background: #f6e6f0; border-left-color: var(--plum); }
+  .schip.past { opacity: .6; }
+  .schip.on { outline: 2px solid var(--plum); }
+  .schip.dragging { opacity: .4; }
+  .schip img { width: 100%; height: 70px; object-fit: cover; border-radius: 5px; margin-bottom: 4px; display: block; }
+  .smore { border: 0; background: none; color: #8a2a4f; font-size: 12px; font-weight: 700; text-align: left; cursor: pointer; padding: 2px; }
+  .spanel { margin: 0; box-shadow: none; padding: 0; background: none; }
+  @media (max-width: 760px) { .sgrid.month .schip span { -webkit-line-clamp: 1; } .scell { min-height: 80px; padding: 4px; } }
+  input[type="date"], input[type="time"] { -webkit-appearance: none; appearance: none; background: #fff; color: var(--plum); border: 1.5px solid #e4d3dd; border-radius: 10px; padding: 8px 10px; font: 500 15px Inter, sans-serif; color-scheme: light; min-height: 40px; }
+  .spanel .label { display: flex; align-items: center; gap: 8px; }
+  .schedwrap { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; align-items: start; }
+  @media (max-width: 1100px) { .schedwrap { grid-template-columns: 1fr; } }
+  .schedside { margin: 0; position: sticky; top: 16px; max-height: calc(100vh - 40px); overflow: auto; }
+  .sidetabs { margin: 0 0 10px; flex-wrap: wrap; }
+  .sidetabs .ptab { padding: 6px 12px; font-size: 13.5px; }
+  .srow { display: flex; flex-direction: column; gap: 2px; width: 100%; text-align: left; background: #fff; border: 1.5px solid #f0e4ea; border-radius: 12px; padding: 9px 11px; margin-bottom: 8px; font: inherit; color: inherit; cursor: pointer; text-decoration: none; }
+  .srow:hover { border-color: #e2b65c; }
+  .srow b { font-size: 14px; color: var(--plum); }
+  .srow span { font-size: 12.5px; color: #7a6572; }
+  .sdraft { cursor: grab; }
+  .sdraft .linkbtn { align-self: flex-start; font-size: 12.5px; padding: 0; }
+  .sdnum { border: 0; background: none; font: inherit; font-weight: 700; color: inherit; cursor: pointer; padding: 0 2px; }
+  .scell.today .sdnum { background: #c9a24a; color: #fff; border-radius: 999px; padding: 1px 7px; }
+  .scell.sday { min-height: 420px; padding: 14px; }
+  .schip img.sthumb { width: 18px; height: 18px; object-fit: cover; border-radius: 4px; float: left; margin: 1px 5px 0 0; display: inline; }
+  .schedside .srow { text-align: left; align-items: flex-start; }
+  .sidetabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+  .sidetabs .ptab { min-width: 0 !important; width: 100%; margin: 0; padding: 6px 2px; font-size: 13px; line-height: 1.15; display: flex; flex-direction: column; align-items: center; white-space: nowrap; }
+  .sidetabs .ptab small { font-size: 11.5px; opacity: .8; font-weight: 600; }
+  .sauto { margin: 6px 0 0; }
+  .sauto.ok { color: #2f6b3a; }
+  .sauto.warn { color: #8a2a4f; }
+  .spfc { width: 100%; min-height: 54px; }
+  .cmpbox #cmpFc { min-height: 70px; }
+  .sfail { cursor: default; border-color: #f0c9d6; }
+  .sfwhy { font-size: 12.5px; color: #5a3a4c; }
+  .sidetabs { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
 </style>
 </head>
 <body>
@@ -843,7 +896,7 @@
     <button class="navmin" type="button" id="navMin" aria-label="Hide the menu" title="Hide the menu">&#171;</button>
     <div class="brand">She <em>Posts</em>&trade; <span class="sync" id="syncBadge">Saved on this device</span></div>
     <nav class="tabs" aria-label="Sections">
-      <a href="#week" data-nav="week"><svg class="ic" aria-hidden="true"><use href="#i-week"/></svg>My week</a>
+      <a href="#schedule" data-nav="schedule"><svg class="ic" aria-hidden="true"><use href="#i-week"/></svg>Schedule</a>
       <a href="#posts" data-nav="posts"><svg class="ic" aria-hidden="true"><use href="#i-favs"/></svg>My posts</a>
       <a href="#build" data-nav="build"><svg class="ic" aria-hidden="true"><use href="#i-build"/></svg>Write with Claude</a>
       <a href="#engage" data-nav="engage"><svg class="ic" aria-hidden="true"><use href="#i-engage"/></svg>Engage</a>
@@ -853,7 +906,7 @@
     <div class="sbtools" id="sbTools"></div>
     <label class="sr" for="navSel">Go to</label>
     <select class="navsel" id="navSel">
-      <option value="week">&#128197; My week</option>
+      <option value="schedule">&#128467; Schedule</option>
       <option value="posts">&#9733; My posts</option>
       <option value="build">&#127908; Write with Claude</option>
       <option value="engage">&#128172; Engage</option>
@@ -866,66 +919,12 @@
   <section id="vWeek">
     <h1>This week's posts</h1>
     <p class="lede">Tap a day to see its posts the way they'll look in Skool. Edit the title or the post right there, then copy and share.</p>
-    <div class="weekbar">
-      <div class="row">
-        <button class="btn primary" type="button" data-cmpnew>&#10133; Build a post</button>
-        <button class="btn" type="button" id="openAdd">&#10133; Paste a post</button>
-      </div>
-      <div class="row">
-        <button class="btn small" type="button" id="fileSave"><svg class="ic" aria-hidden="true"><use href="#i-sync"/></svg>Phone &amp; computer</button>
-        <button class="btn small" type="button" id="toAssistant" hidden><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg>Send to Assistant</button>
-        <button class="btn small danger" type="button" id="clearWeek">Clear the week</button>
-      </div>
-      <p class="savenote" id="saveNote" hidden></p>
-    </div>
-    <div class="panel" id="savePanel" hidden style="margin-bottom:16px">
-      <h2>Phone &amp; computer</h2>
-      <p class="hint" style="margin:0">Keep both devices up to date.</p>
-      <div class="choice col">
-        <div class="choice-txt"><b>&#128279; Quick update</b><span>Your posts' words, your groups, and what you marked posted. No images.</span></div>
-        <ol class="steps"><li>On the device you posted from, tap <b>Copy my updates</b>.</li><li>Send it to yourself (text, email or Notes).</li><li>On your other device, paste it in the box and tap <b>Update</b>.</li></ol>
-        <div class="row"><button class="btn primary" type="button" id="marksCopy">Copy my updates</button></div>
-        <div class="row" style="width:100%"><label for="marksPaste" class="sr">Paste your updates</label><input id="marksPaste" type="text" placeholder="Paste your updates here" style="flex:1 1 220px;min-width:0"><button class="btn primary" type="button" id="marksGo">Update</button></div>
-      </div>
-      <div class="choice col">
-        <div class="choice-txt"><b>&#128190; Everything, in a file</b><span>Posts, images, groups, offers and favorites. Use this when you've added or changed posts.</span></div>
-        <ol class="steps" id="saveSteps"></ol>
-        <div class="row"><button class="btn primary" type="button" id="saveNow">&#128190; Save to a file</button><button class="btn" type="button" id="fileOpen">&#128194; Open a file</button></div>
-      </div>
-      <div class="row"><button class="btn small" type="button" id="saveClose">Close</button></div>
-    </div>
-    <div class="panel" id="filePanel" hidden style="margin-bottom:16px">
-      <h2>Open your saved week</h2>
-      <p class="hint" style="margin:0" id="fileInfo"></p>
-      <div class="choice">
-        <div class="choice-txt"><b>Add what's new</b><span>Brings in new posts, the groups you marked posted, your group and offer setup, and new favorites. Posts already on this device keep your edits.</span></div>
-        <button class="btn primary" type="button" id="fileMarks">Add what's new</button>
-      </div>
-      <div class="choice">
-        <div class="choice-txt"><b>Replace everything</b><span>Swaps this device's week for the file: posts, images, groups, offers and favorites.</span></div>
-        <button class="btn" type="button" id="fileGo">Replace my week</button>
-      </div>
-      <div class="row"><button class="btn small" type="button" id="fileCancel">Cancel</button></div>
-    </div>
-    <div class="panel" id="addPanel" hidden style="margin-bottom:16px">
-      <div class="field">
-        <label for="addText">Paste your post</label>
-        <textarea id="addText" placeholder="Paste a post here. The first line becomes the title."></textarea>
-        <p class="hint">Pasting what Claude wrote from the Build tab? All the versions get split into separate posts.</p>
-      </div>
-      <div class="row">
-        <select id="addDay" aria-label="Which day"></select>
-        <select id="addFor" aria-label="Who it's for"></select>
-        <button class="btn primary" type="button" id="addGo">Add to the day</button>
-        <button class="btn" type="button" id="addCancel">Cancel</button>
-      </div>
-    </div>
     <div class="week" id="weekGrid"></div>
   </section>
 
   <!-- DAY -->
   <section id="vDay" hidden>
-    <a class="back" href="#week">&larr; Back to the week</a>
+    <a class="back" href="#schedule">&larr; Back to Schedule</a>
     <div class="dayhead"><h1 id="dayTitle">Monday</h1><div class="dayctl"><div class="showbar" data-showbar></div><div id="postSlot"></div></div></div>
     <div id="dayBody"></div>
   </section>
@@ -1017,6 +1016,67 @@
         </div>
       </div>
     </div>
+  </section>
+
+  <!-- SCHEDULE -->
+  <section id="vSched" hidden>
+    <h1>Schedule</h1>
+    <p class="lede plede">Plan your posts on real dates, weeks or months ahead. Drag a post to move it, or drag a saved post onto a day. Tap a post to open it. Give a post a time and your Assistant sends it on its own. Keep Chrome open and your computer awake.</p>
+    <div class="weekbar">
+      <div class="row">
+        <button class="btn primary" type="button" data-cmpnew>&#10133; Build a post</button>
+        <button class="btn" type="button" id="openAdd">&#10133; Paste a post</button>
+      </div>
+      <div class="row">
+        <button class="btn small" type="button" id="fileSave"><svg class="ic" aria-hidden="true"><use href="#i-sync"/></svg>Phone &amp; computer</button>
+        <button class="btn small" type="button" id="toAssistant" hidden><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg>Send to Assistant</button>
+        <button class="btn small danger" type="button" id="clearWeek">Clear the week</button>
+      </div>
+      <p class="savenote" id="saveNote" hidden></p>
+    </div>
+    <div class="panel" id="savePanel" hidden style="margin-bottom:16px">
+      <h2>Phone &amp; computer</h2>
+      <p class="hint" style="margin:0">Keep both devices up to date.</p>
+      <div class="choice col">
+        <div class="choice-txt"><b>&#128279; Quick update</b><span>Your posts' words, your groups, and what you marked posted. No images.</span></div>
+        <ol class="steps"><li>On the device you posted from, tap <b>Copy my updates</b>.</li><li>Send it to yourself (text, email or Notes).</li><li>On your other device, paste it in the box and tap <b>Update</b>.</li></ol>
+        <div class="row"><button class="btn primary" type="button" id="marksCopy">Copy my updates</button></div>
+        <div class="row" style="width:100%"><label for="marksPaste" class="sr">Paste your updates</label><input id="marksPaste" type="text" placeholder="Paste your updates here" style="flex:1 1 220px;min-width:0"><button class="btn primary" type="button" id="marksGo">Update</button></div>
+      </div>
+      <div class="choice col">
+        <div class="choice-txt"><b>&#128190; Everything, in a file</b><span>Posts, images, groups, offers and favorites. Use this when you've added or changed posts.</span></div>
+        <ol class="steps" id="saveSteps"></ol>
+        <div class="row"><button class="btn primary" type="button" id="saveNow">&#128190; Save to a file</button><button class="btn" type="button" id="fileOpen">&#128194; Open a file</button></div>
+      </div>
+      <div class="row"><button class="btn small" type="button" id="saveClose">Close</button></div>
+    </div>
+    <div class="panel" id="filePanel" hidden style="margin-bottom:16px">
+      <h2>Open your saved week</h2>
+      <p class="hint" style="margin:0" id="fileInfo"></p>
+      <div class="choice">
+        <div class="choice-txt"><b>Add what's new</b><span>Brings in new posts, the groups you marked posted, your group and offer setup, and new favorites. Posts already on this device keep your edits.</span></div>
+        <button class="btn primary" type="button" id="fileMarks">Add what's new</button>
+      </div>
+      <div class="choice">
+        <div class="choice-txt"><b>Replace everything</b><span>Swaps this device's week for the file: posts, images, groups, offers and favorites.</span></div>
+        <button class="btn" type="button" id="fileGo">Replace my week</button>
+      </div>
+      <div class="row"><button class="btn small" type="button" id="fileCancel">Cancel</button></div>
+    </div>
+    <div class="panel" id="addPanel" hidden style="margin-bottom:16px">
+      <div class="field">
+        <label for="addText">Paste your post</label>
+        <textarea id="addText" placeholder="Paste a post here. The first line becomes the title."></textarea>
+        <p class="hint">Pasting what Claude wrote from the Build tab? All the versions get split into separate posts.</p>
+      </div>
+      <div class="row">
+        <select id="addDay" aria-label="Which day"></select>
+        <select id="addFor" aria-label="Who it's for"></select>
+        <button class="btn primary" type="button" id="addGo">Add to the day</button>
+        <button class="btn" type="button" id="addCancel">Cancel</button>
+      </div>
+    </div>
+    <div id="schedBody"></div>
   </section>
 
   <!-- MY POSTS -->
@@ -1114,7 +1174,9 @@
   <div class="cmphead"><h2 id="newsH">She Posts just got easier &#10022;</h2><button class="btn small" type="button" data-newsx>Close</button></div>
   <p class="newslede">You told me finding your posts was taking too long. You were right. So everything you write now lives in one place, and adding pictures happens right where you write.</p>
   <div class="newsitem"><span class="newsic">&#9733;</span><div><b>My posts is your new home</b><p>Favorites, Referral posts and Thread comments are all on one page now, called My posts. Tap the filters at the top to see All, My community, This week, Favorites, Referrals or Thread comments. There&rsquo;s a search box too, so you can find any post fast.</p></div></div>
-  <div class="newsitem"><span class="newsic">&#10133;</span><div><b>Build a post does it all</b><p>Write your title and post, then add up to 4 images, a GIF and a video link in the same spot. Then pick what it&rsquo;s for. Put it on a day this week, save it as a favorite, make it a referral post, or turn it into a thread comment. You can pick more than one. Pick none and it&rsquo;s saved in My posts for later.</p></div></div>
+  <div class="newsitem"><span class="newsic">&#10133;</span><div><b>Build a post does it all</b><p>Write your title and post, then add up to 4 images, a GIF and a video link in the same spot. Then pick what it&rsquo;s for. Put it on any date, save it as a favorite, make it a referral post, or turn it into a thread comment. You can pick more than one. Pick none and it&rsquo;s saved for later, under Saved in My posts. Favorites and thread comments edit in this same box too.</p></div></div>
+  <div class="newsitem"><span class="newsic">&#128467;</span><div><b>Schedule is your new home</b><p>My week is now Schedule, with Day, Week and Month views on real dates. Plan posts weeks or months ahead. Drag a post to move it, or drag a saved post onto a day. Tap a post to change its date or time, or make a copy. The side panel shows what&rsquo;s Upcoming, Saved and Sent. Your Assistant gets each post when its week comes, and Clear the week only clears this week.</p></div></div>
+  <div class="newsitem"><span class="newsic">&#9203;</span><div><b>Posts that send on their own</b><p>Give a post a date and a time, and your Assistant sends it to your groups at that time, with each group&rsquo;s category. Add a first comment, like &ldquo;Drop a GIF once you join!&rdquo;, and it goes on your post in every group right after. Chrome needs to be open and your computer awake. If it wasn&rsquo;t, nothing goes out late. You&rsquo;ll get a pop-up asking if you want to send it now, and it shows under Failed on your Schedule.</p></div></div>
   <div class="newsitem"><span class="newsic">&#128176;</span><div><b>Referral posts have pictures now</b><p>Add images and GIFs to your referral posts. When you add one to a day, the pictures and video go with it, so your Assistant posts them too.</p></div></div>
   <div class="newsitem"><span class="newsic">&#9989;</span><div><b>See what went out</b><p>Go to My posts and tap Went out. You&rsquo;ll see everything you posted today or in the last 7 days. Tap a group and it opens that exact post in Skool, so you can check it, edit it or reply to comments.</p></div></div>
   <div class="newsitem"><span class="newsic">&#128194;</span><div><b>Categories carry over</b><p>The categories you pick in Promo groups now carry over to your Assistant. If a group doesn&rsquo;t have one yet, your Assistant asks you first. If a group has a problem, it skips that one and keeps going with the rest. Update your Assistant when the new version shows up so you get this.</p></div></div>
@@ -1330,7 +1392,7 @@
   function okVideo(u) { return /^https:\/\/([\w-]+\.)*(youtube\.com|youtu\.be|loom\.com|vimeo\.com|wistia\.com|wistia\.net)\/\S+$/i.test(String(u || "")); }
   function ytId(u) { var m = String(u || "").match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{11})/i); return m ? m[1] : ""; }
   function packWeek() {
-    var data = { posts: S.posts.map(function (p) { return { id: p.id, day: p.day, for: p.for || "promo", title: p.title, body: p.body, video: p.video || "", imgPrompt: p.imgPrompt || "", posted: p.posted || {} }; }), groups: S.groups, offers: S.offers, favs: (S.favs || []).map(function (x) { return Object.assign({}, x, { img: "" }); }), refPosts: S.refPosts || [], refLinks: S.refLinks || [], build: S.build, updatedAt: S.updatedAt || Date.now() };
+    var data = { posts: S.posts.map(function (p) { return { id: p.id, day: p.day, date: p.date || "", time: p.time || "", fc: p.fc || "", for: p.for || "promo", title: p.title, body: p.body, video: p.video || "", imgPrompt: p.imgPrompt || "", posted: p.posted || {} }; }), groups: S.groups, offers: S.offers, favs: (S.favs || []).map(function (x) { return Object.assign({}, x, { img: "" }); }), refPosts: S.refPosts || [], refLinks: S.refLinks || [], build: S.build, updatedAt: S.updatedAt || Date.now() };
     var bytes = new TextEncoder().encode(JSON.stringify(data));
     if (typeof CompressionStream === "function") return streamBytes(bytes, new CompressionStream("deflate-raw")).then(function (z) { return "import-z" + b64u(z); });
     return Promise.resolve("import-p" + b64u(bytes));
@@ -1455,7 +1517,26 @@
   }
   function forOptions(sel) { return forGroups(sel, "Promo posts"); }
   function targetsFor(p, d) { var f = pFor(p); if (f === "social") return []; if (promoish(f)) return refOk(p, groupsFor(d)); return S.groups.filter(function (g) { return g.id === f; }); }
-  function postsFor(d) { return S.posts.filter(function (p) { return p.day === d; }); }
+  function postsFor(d) { return S.posts.filter(function (p) { return p.day === d && inWeek(p); }); }
+  // Real dates. A post with a date only shows on My week (and goes to the Assistant) during its own week.
+  function ymd(dt) { return dt.getFullYear() + "-" + ("0" + (dt.getMonth() + 1)).slice(-2) + "-" + ("0" + dt.getDate()).slice(-2); }
+  function fromYmd(s) { var a = String(s || "").split("-"); return new Date(+a[0], +a[1] - 1, +a[2]); }
+  function monday(dt) { var d = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate()); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d; }
+  function weekRange() { var m = monday(new Date()), s = new Date(m); s.setDate(m.getDate() + 6); return [ymd(m), ymd(s)]; }
+  function inWeek(p) { if (!p.date) return true; var r = weekRange(); return p.date >= r[0] && p.date <= r[1]; }
+  function dateOf(p) { if (p.date) return p.date; var m = monday(new Date()); m.setDate(m.getDate() + (p.day || 0)); return ymd(m); }
+  function setDate(p, s) { p.date = s; var d = fromYmd(s).getDay(); p.day = d === 0 ? 6 : d - 1; }
+  function asstPosts() { return S.posts.filter(inWeek); }
+  // When a post with a date and a time goes out
+  function atOf(p) { if (!p.date || !p.time) return 0; var d = fromYmd(p.date), a = String(p.time).split(":"); d.setHours(+a[0] || 0, +a[1] || 0, 0, 0); return d.getTime(); }
+  function anyPosted(p) { return Object.keys(p.posted || {}).some(function (g) { return p.posted[g]; }); }
+  // Posts that send on their own: a date and a time, not posted yet, due within the last day or later
+  function autoList() {
+    var now = Date.now();
+    return S.posts.filter(function (p) { var a = atOf(p); return a && a > now - 86400000 && !anyPosted(p); }).map(function (p) {
+      return { id: p.id, at: atOf(p), day: p.day, for: p.for || "promo", title: p.title || "", body: p.body || "", video: p.video || "", fc: p.fc || "", img: p.img || "", imgs: (p.imgs || []).slice(), ref: p.ref || "", only: p.only || null };
+    });
+  }
   function showing() { var f = S.show || "all"; return f === "all" || validFor(f) ? f : "all"; }
   function visible(p) { var f = showing(); return f === "all" || pFor(p) === f; }
   function shownFor(d) { return postsFor(d).filter(visible); }
@@ -1571,8 +1652,8 @@
   /* ---------- views ---------- */
   var curDay = 0, curPost = {};
   function show(view) {
-    ["vWeek", "vDay", "vBuild", "vPosts", "vFavs", "vRefs", "vThreads", "vStats", "vEngage", "vGroups"].forEach(function (id) { $(id).hidden = id !== view; });
-    var nav = view === "vDay" ? "week" : view === "vWeek" ? "week" : view === "vBuild" ? "build" : view === "vFavs" || view === "vRefs" || view === "vThreads" || view === "vPosts" ? "posts" : view === "vStats" ? "analytics" : view === "vEngage" ? "engage" : "groups";
+    ["vWeek", "vDay", "vBuild", "vSched", "vPosts", "vFavs", "vRefs", "vThreads", "vStats", "vEngage", "vGroups"].forEach(function (id) { $(id).hidden = id !== view; });
+    var nav = view === "vDay" ? "schedule" : view === "vWeek" ? "schedule" : view === "vBuild" ? "build" : view === "vFavs" || view === "vRefs" || view === "vThreads" || view === "vPosts" ? "posts" : view === "vSched" ? "schedule" : view === "vStats" ? "analytics" : view === "vEngage" ? "engage" : "groups";
     document.querySelectorAll("[data-nav]").forEach(function (a) { a.classList.toggle("on", a.getAttribute("data-nav") === nav); });
     $("navSel").value = nav;
   }
@@ -1580,20 +1661,22 @@
     var raw = (location.hash || "").replace("#", "");
     if (raw.indexOf("import-") === 0) {
       try { history.replaceState(null, "", location.href.split("#")[0] + "#week"); } catch (e) {}
-      show("vWeek"); renderWeek(); return;
+      show("vSched"); renderSched(); return;
     }
     var h = raw.toLowerCase();
     var d = DAYS.map(function (x) { return x.toLowerCase(); }).indexOf(h);
     if (d !== -1) { curDay = d; show("vDay"); renderDay(d); }
     else if (h === "build") { show("vBuild"); renderBuild(); }
     else if (h === "groups") { show("vGroups"); renderGroups(); }
+    else if (h === "schedule") { show("vSched"); renderSched(); }
+    else if (h === "posts-saved") { PF.mode = "saved"; show("vPosts"); renderPosts(); }
     else if (h === "posts" || h === "posts-community" || h === "posts-week" || h === "posts-sent") { PF.mode = h === "posts" ? "all" : h === "posts-week" ? "scheduled" : h === "posts-sent" ? "sent" : "community"; show("vPosts"); renderPosts(); }
     else if (h === "favorites") { show("vFavs"); renderPBar("favorites"); renderFavs(); }
     else if (h === "referrals") { show("vRefs"); renderPBar("referrals"); renderRefs(); aiPanel("aiRefs"); }
     else if (h === "threads") { show("vThreads"); renderPBar("threads"); renderTC(); aiPanel("aiTC"); }
     else if (h === "analytics" || h === "earnings") { SHOWREF = h === "earnings"; show("vStats"); statsOpen(); renderStats(); }
     else if (h === "engage") { show("vEngage"); renderEngage(true); }
-    else { show("vWeek"); renderWeek(); }
+    else { if (h === "week") SC.view = "week"; show("vSched"); renderSched(); }
     navNew();
     if (keep !== true) window.scrollTo(0, 0);
   }
@@ -2465,6 +2548,8 @@
       if (cch) { save(); if (!$("vGroups").hidden) renderGroups(); }
       return;
     }
+    if (e.data.type === "autoStatus" && Array.isArray(e.data.list)) { AUTOST = e.data.list; if (!$("vSched").hidden) renderSched(); return; }
+    if (e.data.type === "autoDone") { toast(e.data.ok ? (e.data.what === "autoNow" ? "Sending it now \u2726 Keep Chrome open." : "Okay, skipped.") : "Your Assistant couldn\u2019t do that. Open it and try again."); return; }
     if (e.data.type === "marks" && Array.isArray(e.data.marks)) {
       var changed = 0;
       e.data.marks.forEach(function (x) {
@@ -2482,11 +2567,11 @@
     clearTimeout(AUTO_T);
     AUTO_T = setTimeout(function () {
       QUIET_AT = Date.now();
-      window.postMessage({ source: "she-posts", type: "week", data: { posts: S.posts, groups: S.groups, engage: (S.engage || []).map(function (c) { return c.slug; }), threads: tcPack() } }, location.origin);
+      window.postMessage({ source: "she-posts", type: "week", data: { posts: asstPosts(), groups: S.groups, engage: (S.engage || []).map(function (c) { return c.slug; }), threads: tcPack(), auto: autoList() } }, location.origin);
     }, 2500);
   }
   $("toAssistant").addEventListener("click", function () {
-    window.postMessage({ source: "she-posts", type: "week", data: { posts: S.posts, groups: S.groups, engage: (S.engage || []).map(function (c) { return c.slug; }), threads: tcPack() } }, location.origin);
+    window.postMessage({ source: "she-posts", type: "week", data: { posts: asstPosts(), groups: S.groups, engage: (S.engage || []).map(function (c) { return c.slug; }), threads: tcPack(), auto: autoList() } }, location.origin);
   });
   $("marksCopy").addEventListener("click", function () {
     packMarks().then(function (code) { copy(code, "Copied. Send it to yourself, then paste it on your other device."); }, function () { toast("Something went wrong. Try again."); });
@@ -2586,7 +2671,7 @@
     });
   });
   $("clearWeek").addEventListener("click", function () {
-    arm(this, "Clear the week", "Tap again to clear every post", function () { S.posts = []; save(); renderWeek(); toast("Your week is clear"); });
+    arm(this, "Clear the week", "Tap again to clear this week", function () { var r = weekRange(); S.posts = S.posts.filter(function (p) { return p.date && p.date > r[1]; }); save(); renderWeek(); toast("Your week is clear. Posts planned for later weeks are still on your Schedule."); });
   });
 
   /* fit the box to the text. While typing it only grows, so the page never jumps. */
@@ -3310,7 +3395,7 @@
         '<div class="fb">' + esc(toPlain(x.body || "")) + "</div>" +
         '<div class="fm">' + esc(forLabel(validFor(x.for) ? x.for : "promo")) + " \u00b7 saved " + when + "</div>" +
         '<div class="row"><select data-fday aria-label="Which day">' + dayOptions(todayIdx()) + '</select><button class="btn primary small" type="button" data-fuse>Use again</button></div>' +
-        '<div class="row"><button class="btn small" type="button" data-fcopy>Copy post</button>' + (favRef(x) ? '<a class="btn small" href="#referrals">&#10003; In Referral posts</a>' : '<button class="btn small" type="button" data-fref>&#128279; Make it a referral post</button>') + '<button class="btn small danger" type="button" data-fdel>Remove</button></div>' +
+        '<div class="row"><button class="btn small" type="button" data-fedit>Edit</button><button class="btn small" type="button" data-fcopy>Copy post</button>' + (favRef(x) ? '<a class="btn small" href="#referrals">&#10003; In Referral posts</a>' : '<button class="btn small" type="button" data-fref>&#128279; Make it a referral post</button>') + '<button class="btn small danger" type="button" data-fdel>Remove</button></div>' +
         (FAVREF === x.id ? '<div class="favref"><label for="frFor">Which community or product is it for?</label><input type="text" id="frFor" list="frForList" placeholder="Start typing a community name"><datalist id="frForList">' + refLinks().map(function (c) { return '<option value="' + esc(c.name) + '"></option>'; }).join("") + '</datalist><div class="row"><button class="btn primary small" type="button" data-frsave>Add to Referral posts</button><button class="btn small" type="button" data-frcancel>Cancel</button></div></div>' : "") +
         "</div>";
     }).join("") : '<div class="empty-day"><p>No favorites yet.</p><p class="hint" style="margin:0">When a post does well, open it on its day and tap &#9734; Add to favorites.</p></div>';
@@ -3338,6 +3423,7 @@
       if (!save()) { np.img = ""; save(); }
       curPost[d] = np.id; toast("Added to " + DAYS[d]); go(slug(d));
     }
+    if (e.target.closest("[data-fedit]")) { cmpOpen({ edit: x, kind: "fav" }); return; }
     if (e.target.closest("[data-fcopy]")) copyPost(x.body || "");
     var del = e.target.closest("[data-fdel]");
     if (del) arm(del, "Remove", "Tap again to remove", function () { S.favs = S.favs.filter(function (f) { return f !== x; }); save(); renderFavs(); toast("Removed from favorites"); });
@@ -3569,7 +3655,7 @@
     S.posts.forEach(function (p) {
       var mine = isMine(p.for);
       L.push({ kind: "post", id: p.id, title: p.title, body: p.body, thumb: pThumb(p), vid: p.video, mine: mine ? p.for : "", day: p.day,
-        tags: [DAYS[p.day] || "This week", mine ? forLabel(p.for) : forLabel(validFor(p.for) ? p.for : "promo")] });
+        tags: [p.date && !inWeek(p) ? fromYmd(p.date).toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" }) : (DAYS[p.day] || "This week"), mine ? forLabel(p.for) : forLabel(validFor(p.for) ? p.for : "promo")] });
     });
     (S.drafts || []).forEach(function (d) { L.push({ kind: "draft", id: d.id, title: d.title, body: d.body, thumb: pThumb(d), vid: d.video, tags: ["Saved, not used yet"] }); });
     (S.favs || []).forEach(function (f) { L.push({ kind: "fav", id: f.id, title: f.title, body: f.body, thumb: pThumb(f), vid: f.video, tags: ["\u2605 Favorite"] }); });
@@ -3582,11 +3668,11 @@
     var L = postItems();
     var A0 = loadA(), t0 = new Date(); t0 = new Date(t0.getFullYear(), t0.getMonth(), t0.getDate()).getTime() - (ENG.sentR === "week" ? 6 * 86400000 : 0);
     var sent = ((A0 && A0.posts) || []).filter(function (p) { return (p.groups || []).some(function (g) { return g.postedAt >= t0; }); }).length;
-    return { sent: sent, all: L.length, community: L.filter(function (x) { return x.mine; }).length, scheduled: S.posts.length, favorites: (S.favs || []).length, referrals: (S.refPosts || []).length, threads: (S.tcmts || []).length };
+    return { saved: (S.drafts || []).length, sent: sent, all: L.length, community: L.filter(function (x) { return x.mine; }).length, scheduled: S.posts.length, favorites: (S.favs || []).length, referrals: (S.refPosts || []).length, threads: (S.tcmts || []).length };
   }
   function renderPBar(active) {
     var c = pCounts();
-    var chips = [["all", "All", "posts"], ["community", "My community", "posts-community"], ["scheduled", "This week", "posts-week"], ["sent", "\u2705 Went out", "posts-sent"], ["favorites", "Favorites", "favorites"], ["referrals", "Referrals", "referrals"], ["threads", "Thread comments", "threads"]];
+    var chips = [["all", "All", "posts"], ["community", "My community", "posts-community"], ["scheduled", "This week", "posts-week"], ["saved", "Saved", "posts-saved"], ["sent", "\u2705 Went out", "posts-sent"], ["favorites", "Favorites", "favorites"], ["referrals", "Referrals", "referrals"], ["threads", "Thread comments", "threads"]];
     var h = '<div class="pbarhead"><h1>My posts</h1><div class="tcacts" style="margin:0"><button class="btn primary" type="button" data-cmpnew>&#10133; Build a post</button><a class="btn" href="#build">&#10024; Write it with Claude</a></div></div>' +
       '<div class="tcfilter pchips" role="group" aria-label="Show">' + chips.map(function (o) {
         return '<a href="#' + o[2] + '" class="dchip' + (active === o[0] ? " on" : "") + '">' + o[1] + " (" + c[o[0]] + ")</a>";
@@ -3621,10 +3707,13 @@
       }
       L = L.filter(hit);
       h += L.length ? '<div class="tcgrid">' + L.map(pCard).join("") + "</div>" : '<div class="empty-day"><p>No posts for your community yet.</p><p class="hint" style="margin:0">Tap Build a post, then choose Schedule it and pick your community.' + (mg.length ? "" : ' Add your community in <a href="#groups">Promo groups</a> first.') + "</p></div>";
+    } else if (PF.mode === "saved") {
+      L = L.filter(function (x) { return x.kind === "draft" && hit(x); });
+      h += L.length ? '<div class="tcgrid">' + L.map(pCard).join("") + "</div>" : '<div class="empty-day"><p>Nothing saved for later.</p><p class="hint" style="margin:0">In Build a post, leave What\u2019s it for empty and the post saves here.</p></div>';
     } else if (PF.mode === "scheduled") {
       var any = false;
       DAYS.forEach(function (d, i) {
-        var list = L.filter(function (x) { return x.kind === "post" && x.day === i && hit(x); });
+        var list = L.filter(function (x) { if (x.kind !== "post" || x.day !== i || !hit(x)) return false; var sp = pSource("post", x.id); return sp && inWeek(sp); });
         if (!list.length) return; any = true;
         h += '<section class="tcgroup"><div class="tcwho"><h2>' + d + '</h2><span class="hint">' + list.length + (list.length === 1 ? " post" : " posts") + '</span><a class="btn small" href="#' + slug(i) + '" style="margin-left:auto">Open ' + d + "</a></div><div class=\"tcgrid\">" + list.map(pCard).join("") + "</div></section>";
       });
@@ -3649,8 +3738,7 @@
     if (e.target.closest("[data-pdup]")) { cmpOpen({ from: src, kind: k }); return; }
     if (e.target.closest("[data-pedit]")) {
       if (k === "post") { curPost[src.day] = src.id; go(slug(src.day)); return; }
-      if (k === "fav") { go("favorites"); return; }
-      if (k === "tc") { TC.edit = src.id; TC.f = src.about; go("threads"); return; }
+
       cmpOpen({ edit: src, kind: k });
     }
   });
@@ -3668,7 +3756,7 @@
     var pics = [s.img].concat(s.imgs || []).filter(function (x) { return x && !/^data:image\/gif/.test(x); });
     if (!pics.length && s.pic) pics = [s.pic];
     CMP = { edit: o.edit ? { kind: k, id: s.id } : null, title: s.title || "", body: k === "tc" ? s.text || "" : s.body || "", imgs: pics.slice(0, 4), gif: s.gif || null, vid: s.video || s.vid || "",
-      use: { sched: false, fav: false, ref: k === "ref" && !!o.edit, tc: false }, day: todayIdx(), forv: s.for && validFor(s.for) ? s.for : "promo",
+      use: { sched: !!o.date, fav: false, ref: k === "ref" && !!o.edit, tc: false }, date: o.date || ymd(new Date()), time: "", forv: s.for && validFor(s.for) ? s.for : "promo",
       refFor: s.forName || o.refFor || "", refLink: s.link || "", tcAbout: s.about || "" };
     if (o.useRef) CMP.use.ref = true;
     renderCmp(); $("cmpWrap").hidden = false; setTimeout(function () { var t = $("cmpTitle"); if (t) t.focus(); }, 30);
@@ -3676,7 +3764,7 @@
   function cmpClose() { $("cmpWrap").hidden = true; CMP = null; }
   function renderCmp() {
     if (!CMP) return;
-    var c = CMP, isRef = c.edit && c.edit.kind === "ref";
+    var c = CMP, isRef = c.edit && c.edit.kind === "ref", isFav = c.edit && c.edit.kind === "fav", isTc = c.edit && c.edit.kind === "tc";
     var media = c.imgs.map(function (src, i) { return '<span class="cmpimg"><img src="' + esc(src) + '" alt="Image ' + (i + 1) + '"><button type="button" class="cmpx" data-cimgx="' + i + '" aria-label="Remove image">&times;</button></span>'; }).join("") +
       (c.gif ? '<span class="cmpimg"><img src="' + esc(c.gif.small) + '" alt="Your GIF"><button type="button" class="cmpx" data-cgifx aria-label="Remove GIF">&times;</button></span>' : "");
     var tcA = tcAbouts(), comms = refComms(), mg = mineGroups();
@@ -3686,14 +3774,14 @@
       '<div class="cmpmedia">' + media + "</div>" +
       '<div class="row"><button class="btn small" type="button" data-cimg' + (c.imgs.length >= 4 ? " disabled" : "") + '>&#128247; Add images</button><button class="btn small" type="button" data-cgif>' + (c.gif ? "Change GIF" : "&#127880; Add a GIF") + "</button></div>" +
       '<label class="label" for="cmpVid" style="margin-top:10px">Video link (optional)</label><input type="url" id="cmpVid" placeholder="Paste a YouTube, Loom or Vimeo link" value="' + esc(c.vid) + '">' +
-      '<div class="cmpuse"><div class="label" style="margin-top:14px">' + (isRef ? "Also use it for (optional)" : "What\u2019s it for? Pick any. Pick none to just save it.") + "</div>" +
-      '<label class="check"><input type="checkbox" data-cuse="sched"' + (c.use.sched ? " checked" : "") + "> &#128197; Schedule it on my week</label>" +
-      (c.use.sched ? '<div class="cmpsub"><select id="cmpDay" aria-label="Which day">' + dayOptions(c.day) + '</select><select id="cmpFor" aria-label="Who it\u2019s for">' + forOptions(c.forv) + "</select>" + (mg.length ? "" : '<p class="hint" style="margin:4px 0 0">To post in your own community, add it in <a href="#groups">Promo groups</a>.</p>') + "</div>" : "") +
-      '<label class="check"><input type="checkbox" data-cuse="fav"' + (c.use.fav ? " checked" : "") + "> &#9733; Add to favorites</label>" +
+      '<div class="cmpuse"><div class="label" style="margin-top:14px">' + (isRef || isFav || isTc ? "Also use it for (optional)" : "What\u2019s it for? Pick any. Pick none to just save it.") + "</div>" +
+      '<label class="check"><input type="checkbox" data-cuse="sched"' + (c.use.sched ? " checked" : "") + "> &#128197; Schedule it</label>" +
+      (c.use.sched ? '<div class="cmpsub"><div class="row" style="gap:8px;margin:0"><input type="date" id="cmpDate" aria-label="Which date" value="' + esc(c.date) + '"><input type="time" id="cmpTime" aria-label="What time (optional)" value="' + esc(c.time || "") + '"></div><p class="hint" style="margin:2px 0 0">Add a time and your Assistant sends it on its own. Leave it empty to just plan it.</p><label class="label" for="cmpFc" style="margin-top:6px">First comment (optional)</label><textarea id="cmpFc" rows="2" placeholder="Like: Drop a GIF once you join! \ud83d\udc47">' + esc(c.fc || "") + '</textarea><p class="hint" style="margin:2px 0 0">It goes on your post in every group, about 10 seconds after it\u2019s up. People comment more when someone already has.</p><select id="cmpFor" aria-label="Who it\u2019s for">' + forOptions(c.forv) + "</select>" + (mg.length ? "" : '<p class="hint" style="margin:4px 0 0">To post in your own community, add it in <a href="#groups">Promo groups</a>.</p>') + "</div>" : "") +
+      (isFav ? "" : '<label class="check"><input type="checkbox" data-cuse="fav"' + (c.use.fav ? " checked" : "") + "> &#9733; Add to favorites</label>") +
       (isRef ? "" : '<label class="check"><input type="checkbox" data-cuse="ref"' + (c.use.ref ? " checked" : "") + "> &#128176; Referral post</label>") +
       (c.use.ref || isRef ? '<div class="cmpsub"><label class="label" for="cmpRefFor">Which community or product is it for?</label><input type="text" id="cmpRefFor" list="cmpRefList" placeholder="Start typing a community name" value="' + esc(c.refFor) + '"><datalist id="cmpRefList">' + comms.map(function (x) { return '<option value="' + esc(x.name) + '">'; }).join("") + refLinks().map(function (x) { return '<option value="' + esc(x.name) + '">'; }).join("") + '</datalist><label class="label" for="cmpRefLink" style="margin-top:8px">Your referral link (optional)</label><input type="url" id="cmpRefLink" placeholder="https://www.skool.com/...?ref=..." value="' + esc(c.refLink) + '"></div>' : "") +
-      '<label class="check"><input type="checkbox" data-cuse="tc"' + (c.use.tc ? " checked" : "") + "> &#128172; Thread comment</label>" +
-      (c.use.tc ? '<div class="cmpsub">' + (tcA.length ? '<select id="cmpTcAbout" aria-label="What does it promote">' + tcOpts(c.tcAbout) + "</select>" : '<p class="hint" style="margin:0">Add your community in Promo groups, or a referral link, first.</p>') + "</div>" : "") +
+      (isTc ? '<div class="label" style="margin-top:10px">What this thread comment promotes</div>' : '<label class="check"><input type="checkbox" data-cuse="tc"' + (c.use.tc ? " checked" : "") + "> &#128172; Thread comment</label>") +
+      (c.use.tc || isTc ? '<div class="cmpsub">' + (tcA.length ? '<select id="cmpTcAbout" aria-label="What does it promote">' + tcOpts(c.tcAbout) + "</select>" : '<p class="hint" style="margin:0">Add your community in Promo groups, or a referral link, first.</p>') + "</div>" : "") +
       "</div>" +
       '<div class="row" style="margin-top:14px"><button class="btn primary" type="button" data-csave>' + (c.edit ? "Save changes" : "Save post") + "</button></div>";
     $("cmpBox").innerHTML = h;
@@ -3704,7 +3792,9 @@
     if (v("cmpTitle") !== null) CMP.title = v("cmpTitle");
     if (v("cmpBody") !== null) CMP.body = v("cmpBody");
     if (v("cmpVid") !== null) CMP.vid = v("cmpVid").trim();
-    if (v("cmpDay") !== null) CMP.day = +v("cmpDay");
+    if (v("cmpDate") !== null) CMP.date = v("cmpDate") || ymd(new Date());
+    if (v("cmpTime") !== null) CMP.time = v("cmpTime");
+    if (v("cmpFc") !== null) CMP.fc = v("cmpFc");
     if (v("cmpFor") !== null) CMP.forv = v("cmpFor");
     if (v("cmpRefFor") !== null) CMP.refFor = v("cmpRefFor");
     if (v("cmpRefLink") !== null) CMP.refLink = v("cmpRefLink").trim();
@@ -3736,9 +3826,10 @@
     if (vid && !okVideo(vid)) { toast("That video link won\u2019t play in Skool. Use a YouTube, Loom or Vimeo link."); return; }
     var isRef = c.edit && c.edit.kind === "ref";
     if ((c.use.ref || isRef) && !c.refFor.trim()) { toast("Type which community or product the referral post is for."); return; }
-    if (c.use.tc && !c.tcAbout) { toast("Pick what the thread comment promotes."); return; }
+    var isFav = c.edit && c.edit.kind === "fav", isTc = c.edit && c.edit.kind === "tc";
+    if ((c.use.tc || isTc) && !c.tcAbout) { toast("Pick what the thread comment promotes."); return; }
     btn.disabled = true; btn.textContent = "Saving\u2026";
-    var gp = c.gif && (c.use.sched || c.use.fav) ? gifData(c.gif.url).catch(function () { return ""; }) : Promise.resolve("");
+    var gp = c.gif && (c.use.sched || c.use.fav || (c.edit && c.edit.kind === "fav")) ? gifData(c.gif.url).catch(function () { return ""; }) : Promise.resolve("");
     gp.then(function (gd) {
       var pics = (gd ? [gd] : []).concat(c.imgs), now = Date.now(), done = [];
       var refFields = function (r) {
@@ -3748,10 +3839,12 @@
       };
       if (isRef) { var r0 = pSource("ref", c.edit.id); if (r0) refFields(r0); done.push("referral post updated"); }
       if (c.edit && c.edit.kind === "draft") { var d0 = pSource("draft", c.edit.id); if (d0) { d0.title = title; d0.body = body; d0.img = c.imgs[0] || ""; d0.imgs = c.imgs.slice(1); d0.gif = c.gif; d0.video = vid; } }
-      if (c.use.sched) { S.posts.push({ id: uid(), day: c.day, for: validFor(c.forv) ? c.forv : "promo", title: title, body: body, img: pics[0] || "", imgs: pics.slice(1), video: vid, imgPrompt: "", posted: {} }); done.push(DAYS[c.day]); }
+      if (isFav) { var f0 = pSource("fav", c.edit.id); if (f0) { f0.title = title; f0.body = body; f0.img = pics[0] || ""; f0.video = vid; } }
+      if (isTc) { var t0 = pSource("tc", c.edit.id); if (t0) { t0.about = c.tcAbout; t0.title = title.slice(0, 60); t0.text = body; t0.gif = c.gif; t0.pic = c.imgs[0] || ""; t0.vid = vid; } }
+      if (c.use.sched) { var np = { id: uid(), for: validFor(c.forv) ? c.forv : "promo", title: title, body: body, img: pics[0] || "", imgs: pics.slice(1), video: vid, imgPrompt: "", posted: {}, time: c.time || "", fc: (c.fc || "").trim() }; setDate(np, c.date); S.posts.push(np); done.push(fromYmd(c.date).toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" })); }
       if (c.use.fav) { S.favs.unshift({ id: uid(), title: title, body: body, img: pics[0] || "", for: validFor(c.forv) ? c.forv : "promo", video: vid, savedAt: now }); done.push("favorites"); }
       if (c.use.ref && !isRef) { S.refPosts.unshift(refFields({ id: "r" + uid(), savedAt: now, lastAt: 0, only: null })); done.push("Referral posts"); }
-      if (c.use.tc) { S.tcmts.push({ id: uid(), about: c.tcAbout, title: title.slice(0, 60), text: body, gif: c.gif, pic: c.imgs[0] || "", vid: vid }); done.push("Thread comments"); }
+      if (c.use.tc && !isTc) { S.tcmts.push({ id: uid(), about: c.tcAbout, title: title.slice(0, 60), text: body, gif: c.gif, pic: c.imgs[0] || "", vid: vid }); done.push("Thread comments"); }
       if (!c.edit && !done.length) { S.drafts.unshift({ id: "d" + uid(), title: title, body: body, img: c.imgs[0] || "", imgs: c.imgs.slice(1), gif: c.gif, video: vid, savedAt: now }); done.push("My posts"); }
       // A saved post that's now in use moves out of Saved
       if (c.edit && c.edit.kind === "draft" && (c.use.sched || c.use.fav || c.use.ref || c.use.tc)) S.drafts = S.drafts.filter(function (x) { return x.id !== c.edit.id; });
@@ -3761,8 +3854,156 @@
       route(true);
     });
   }
+  /* ---------- Schedule: real dates, week and month ---------- */
+  var SC = { view: "month", at: ymd(new Date()), pick: null };
+  var AUTOST = [];
+  function autoOf(p) { var a = atOf(p); return AUTOST.filter(function (j) { return j.pid === p.id && (!a || Math.abs(j.at - a) < 60000); }).pop() || null; }
+  function needsYou() {
+    return AUTOST.filter(function (j) { return j.status === "missed" || (j.status === "done" && (j.fails.length || j.fcFails.length)); }).sort(function (a, b) { return b.at - a.at; });
+  }
+  function schedPosts() { return S.posts.map(function (p) { return { p: p, d: dateOf(p) }; }); }
+  function chipHtml(x, big) {
+    var p = x.p, mine = isMine(p.for), past = x.d < ymd(new Date()), th = p.img || (p.imgs || [])[0] || "";
+    var js0 = autoOf(p), badge = !atOf(p) ? "" : !js0 ? "&#9203; " : js0.status === "done" && !js0.fails.length ? "&#10003; " : js0.status === "missed" || (js0.status === "done" && js0.fails.length) ? "&#9888; " : "&#9203; ";
+    return '<div class="schip' + (mine ? " mine" : "") + (past ? " past" : "") + (SC.pick === p.id ? " on" : "") + '" draggable="true" data-sp="' + esc(p.id) + '" title="' + esc(p.title || "Untitled post") + '">' +
+      (big && th ? '<img src="' + esc(th) + '" alt="">' : th ? '<img class="sthumb" src="' + esc(th) + '" alt="">' : "") + "<span>" + badge + (p.time ? '<b>' + esc(fmtTime(p.time)) + "</b> " : "") + esc(p.title || "Untitled post") + "</span></div>";
+  }
+  function fmtTime(t) { var a = String(t).split(":"), h = +a[0], m = a[1] || "00"; return (h % 12 || 12) + ":" + m + (h < 12 ? "am" : "pm"); }
+  function renderSched() {
+    var at = fromYmd(SC.at), today = ymd(new Date()), all = schedPosts(), h = "";
+    try { renderWeek(); } catch (er) {}
+    var byDay = {}; all.forEach(function (x) { (byDay[x.d] = byDay[x.d] || []).push(x); });
+    Object.keys(byDay).forEach(function (k) { byDay[k].sort(function (a, b) { return (a.p.time || "99").localeCompare(b.p.time || "99"); }); });
+    var title = SC.view === "month" ? at.toLocaleDateString([], { month: "long", year: "numeric" })
+      : SC.view === "day" ? at.toLocaleDateString([], { weekday: "long", month: "long", day: "numeric" })
+      : (function () { var m = monday(at), s = new Date(m); s.setDate(m.getDate() + 6); return m.toLocaleDateString([], { month: "short", day: "numeric" }) + " to " + s.toLocaleDateString([], { month: "short", day: "numeric", year: "numeric" }); })();
+    h += '<div class="schedbar"><div class="row" style="gap:6px;margin:0"><button class="btn small" type="button" data-sc="prev" aria-label="Back">&#8249;</button><button class="btn small" type="button" data-sc="today">Today</button><button class="btn small" type="button" data-sc="next" aria-label="Forward">&#8250;</button><h2 class="schedtitle">' + esc(title) + '</h2></div>' +
+      '<div class="ptabs" role="group" aria-label="View">' + [["day", "Day"], ["week", "Week"], ["month", "Month"]].map(function (o) { return '<button type="button" class="ptab' + (SC.view === o[0] ? " on" : "") + '" data-scv="' + o[0] + '">' + o[1] + "</button>"; }).join("") + "</div></div>";
+    var cal = "";
+    if (SC.view === "day") {
+      var k0 = ymd(at), list0 = byDay[k0] || [];
+      cal += '<div class="scell sday' + (k0 === today ? " today" : "") + '" data-sd="' + k0 + '">' +
+        (list0.length ? '<div class="tcgrid">' + list0.map(dayCard).join("") + "</div>" : '<div class="empty-day" style="margin:0"><p>Nothing planned for this day.</p><p class="hint" style="margin:0">' + (k0 >= today ? 'Tap <b>+ Add a post</b>, or drag a saved post here.' : "This day has passed.") + "</p></div>") +
+        (k0 >= today ? '<div class="row"><button class="btn small" type="button" data-sadd="' + k0 + '">&#10133; Add a post</button></div>' : "") + "</div>";
+    } else {
+      var start = SC.view === "month" ? monday(new Date(at.getFullYear(), at.getMonth(), 1)) : monday(at);
+      var n = SC.view === "month" ? 42 : 7;
+      cal += '<div class="sgrid ' + SC.view + '">' + DAYS.map(function (d) { return '<div class="shead">' + d.slice(0, 3) + "</div>"; }).join("");
+      for (var i = 0; i < n; i++) {
+        var dt = new Date(start); dt.setDate(start.getDate() + i); var k = ymd(dt), list = byDay[k] || [];
+        var out = SC.view === "month" && dt.getMonth() !== at.getMonth(), max = SC.view === "month" ? 3 : 99;
+        cal += '<div class="scell' + (k === today ? " today" : "") + (out ? " out" : "") + (k < today ? " gone" : "") + '" data-sd="' + k + '"><div class="sdate"><button type="button" class="sdnum" data-sday="' + k + '" aria-label="Open ' + esc(dt.toDateString()) + '">' + dt.getDate() + "</button>" + (k >= today ? '<button type="button" class="sadd" data-sadd="' + k + '" aria-label="Add a post on ' + esc(dt.toDateString()) + '">+</button>' : "") + "</div>" +
+          list.slice(0, max).map(function (x) { return chipHtml(x, SC.view === "week"); }).join("") +
+          (list.length > max ? '<button type="button" class="smore" data-sday="' + k + '">+' + (list.length - max) + " more</button>" : "") + "</div>";
+      }
+      cal += "</div>";
+    }
+    var side = "";
+    var px = SC.pick && S.posts.find(function (p) { return p.id === SC.pick; });
+    if (SC.pick && !px) SC.pick = null;
+    if (px) side = pickPanel(px);
+    else {
+      var ST = SC.side || "up", up = all.filter(function (x) { return x.d >= today; }).sort(function (a, b) { return (a.d + (a.p.time || "99")).localeCompare(b.d + (b.p.time || "99")); });
+      var A = loadA(), wk0 = Date.now() - 7 * 86400000, sent = ((A && A.posts) || []).filter(function (p) { return (p.groups || []).some(function (g) { return g.postedAt >= wk0; }); });
+      var dr = S.drafts || [];
+      side += '<div class="ptabs sidetabs" role="group" aria-label="Show">' + [["up", "Upcoming", up.length], ["saved", "Saved", dr.length], ["sent", "Sent", sent.length], ["fail", "Failed", needsYou().length]].map(function (o) { return '<button type="button" class="ptab' + (ST === o[0] ? " on" : "") + '" data-sst="' + o[0] + '">' + o[1] + "<small>" + o[2] + "</small></button>"; }).join("") + "</div>";
+      if (ST === "up") side += up.length ? up.slice(0, 30).map(function (x) { return '<button type="button" class="srow" data-sp="' + esc(x.p.id) + '"><b>' + esc(x.p.title || "Untitled post") + "</b><span>" + esc(fromYmd(x.d).toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" })) + (x.p.time ? " \u00b7 " + esc(fmtTime(x.p.time)) : "") + " \u00b7 " + esc(isMine(x.p.for) ? forLabel(x.p.for) : "Promo") + "</span></button>"; }).join("") : '<p class="hint">Nothing coming up. Tap + on a day to plan a post.</p>';
+      if (ST === "saved") side += dr.length ? '<p class="hint" style="margin:0 0 6px">Drag one onto a day to schedule it.</p>' + dr.map(function (d) { return '<div class="srow sdraft" draggable="true" data-sdraft="' + esc(d.id) + '"><b>' + esc(d.title || "Untitled post") + "</b><span>" + esc(toPlain(d.body || "").slice(0, 70)) + '</span><button type="button" class="linkbtn" data-sdedit="' + esc(d.id) + '">Edit</button></div>'; }).join("") : '<p class="hint">Nothing saved. In Build a post, leave What\u2019s it for empty and it saves here.</p>';
+      if (ST === "fail") { var NY = needsYou(); side += NY.length ? NY.map(function (j) {
+        var when = new Date(j.at).toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+        if (j.status === "missed") return '<div class="srow sfail"><b>' + esc(j.title || "Your post") + '</b><span>Didn\u2019t send at ' + esc(when) + '. Chrome was closed or asleep.</span><div class="row" style="margin:6px 0 0;gap:6px"><button class="btn small primary" type="button" data-autonow="' + esc(j.pid) + '">Send it now</button><button class="btn small" type="button" data-autoskip="' + esc(j.pid) + '">Skip it</button></div></div>';
+        return '<div class="srow sfail"><b>' + esc(j.title || "Your post") + '</b><span>' + esc(when) + " \u00b7 went out in " + j.ok + " of " + j.total + (j.total === 1 ? " group" : " groups") + "</span>" +
+          j.fails.map(function (f) { return '<span class="sfwhy"><b>' + esc(f.name) + ":</b> " + esc(f.why) + "</span>"; }).join("") +
+          j.fcFails.map(function (f) { return '<span class="sfwhy"><b>' + esc(f.name) + ", first comment:</b> " + esc(f.why) + (f.url ? ' <a href="' + esc(f.url) + '" target="_blank" rel="noopener">Open post &#8599;</a>' : "") + "</span>"; }).join("") + "</div>";
+      }).join("") : '<p class="hint">Nothing needs you. Posts that didn\u2019t send, or groups that skipped one, show up here.</p>'; }
+      if (ST === "sent") side += sent.length ? sent.slice(0, 20).map(function (p) { var gs = p.groups.filter(function (g) { return g.postedAt >= wk0; }), last = Math.max.apply(null, gs.map(function (g) { return g.postedAt; })); return '<a class="srow" href="#posts-sent"><b>' + esc(p.title || "(no title)") + "</b><span>" + gs.length + (gs.length === 1 ? " group" : " groups") + " \u00b7 " + esc(new Date(last).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" })) + "</span></a>"; }).join("") + '<a class="btn small" href="#posts-sent" style="margin-top:8px">See all in Went out</a>' : '<p class="hint">Posts your Assistant sends show up here.</p>';
+    }
+    h += '<div class="schedwrap"><div class="schedcal">' + cal + '</div><aside class="schedside panel">' + side + "</aside></div>";
+    $("schedBody").innerHTML = h;
+  }
+  function dayCard(x) {
+    var p = x.p, th = p.img || (p.imgs || [])[0] || "";
+    return '<article class="tccard" data-sp="' + esc(p.id) + '" draggable="true">' + (th ? '<img class="pthumb" src="' + esc(th) + '" alt="">' : "") +
+      '<div class="tchead"><h3>' + esc(p.title || "Untitled post") + "</h3></div>" +
+      '<div class="ptags">' + (p.time ? '<span class="tctag">' + esc(fmtTime(p.time)) + "</span>" : "") + '<span class="tctag">' + esc(forLabel(validFor(p.for) ? p.for : "promo")) + "</span></div>" +
+      '<p class="tcprev">' + esc(toPlain(p.body || "")) + "</p>" +
+      '<div class="row">' + (inWeek(p) ? '<a class="btn small primary" href="#' + slug(p.day) + '" data-spgo="' + esc(p.id) + '">Open to post</a>' : "") + '<button class="btn small" type="button" data-sppick="' + esc(p.id) + '">Date and time</button></div></article>';
+  }
+  function pickPanel(p) {
+    var d = dateOf(p), th = p.img || (p.imgs || [])[0] || "";
+    return '<div class="panel spanel" data-spanel="' + esc(p.id) + '"><div class="cmphead"><h3 style="margin:0">' + esc(p.title || "Untitled post") + '</h3><button class="btn small" type="button" data-spx>Close</button></div>' +
+      (th ? '<img class="pthumb" src="' + esc(th) + '" alt="" style="max-height:120px;width:auto">' : "") +
+      '<p class="tcprev" style="margin:8px 0">' + esc(toPlain(p.body || "")) + "</p>" +
+      '<div class="ptags" style="margin-bottom:8px"><span class="tctag">' + esc(forLabel(validFor(p.for) ? p.for : "promo")) + "</span></div>" +
+      '<div class="row" style="gap:8px"><label class="label" style="margin:0">Date <input type="date" data-spdate value="' + esc(d) + '"></label><label class="label" style="margin:0">Time <input type="time" data-sptime value="' + esc(p.time || "") + '"></label></div>' +
+      (function () {
+        var a = atOf(p), js = autoOf(p);
+        if (!a) return '<p class="hint sauto">&#128197; A plan for this day. Add a time and it sends on its own.</p>';
+        if (js && js.status === "done") return '<p class="hint sauto ok">&#10003; Sent to ' + js.ok + " of " + js.total + (js.total === 1 ? " group" : " groups") + ".</p>";
+        if (js && js.status === "missed") return '<p class="hint sauto warn">&#9888; Didn\u2019t send. <button class="linkbtn" type="button" data-autonow="' + esc(p.id) + '">Send it now</button></p>';
+        return '<p class="hint sauto">&#9203; Sends on its own at ' + esc(fmtTime(p.time)) + (hasAssistant ? "" : ". Open your Assistant once so it gets this post") + ". Keep Chrome open and your computer awake.</p>";
+      })() +
+      '<label class="label" style="margin:8px 0 4px">First comment (optional)</label><textarea class="spfc" data-spfc rows="2" placeholder="Like: Drop a GIF once you join! \ud83d\udc47">' + esc(p.fc || "") + "</textarea>" +
+      '<div class="row"><button class="btn small primary" type="button" data-spdup>Duplicate</button>' + (inWeek(p) ? '<a class="btn small" href="#' + slug(p.day) + '" data-spopen>Open on My week</a>' : "") + '<button class="btn small danger" type="button" data-spdel>Delete</button></div>' +
+      "</div>";
+  }
+  $("schedBody").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-sc]"); if (b) { var a = b.getAttribute("data-sc"), d = fromYmd(SC.at);
+      if (a === "today") d = new Date(); else if (SC.view === "month") d = new Date(d.getFullYear(), d.getMonth() + (a === "next" ? 1 : -1), 1); else d.setDate(d.getDate() + (a === "next" ? 7 : -7));
+      SC.at = ymd(d); renderSched(); return; }
+    var v = e.target.closest("[data-scv]"); if (v) { SC.view = v.getAttribute("data-scv"); renderSched(); return; }
+    var ad = e.target.closest("[data-sadd]"); if (ad) { cmpOpen({ date: ad.getAttribute("data-sadd") }); return; }
+    var mo = e.target.closest("[data-sday]"); if (mo) { SC.at = mo.getAttribute("data-sday"); SC.view = "day"; renderSched(); return; }
+    var an = e.target.closest("[data-autonow]"); if (an) { if (!hasAssistant) { toast("Open your Assistant first."); return; } window.postMessage({ source: "she-posts", type: "autoNow", pid: an.getAttribute("data-autonow") }, location.origin); return; }
+    var as = e.target.closest("[data-autoskip]"); if (as) { window.postMessage({ source: "she-posts", type: "autoSkip", pid: as.getAttribute("data-autoskip") }, location.origin); AUTOST = AUTOST.filter(function (j) { return !(j.pid === as.getAttribute("data-autoskip") && j.status === "missed"); }); renderSched(); return; }
+    var stb = e.target.closest("[data-sst]"); if (stb) { SC.side = stb.getAttribute("data-sst"); renderSched(); return; }
+    var sde = e.target.closest("[data-sdedit]"); if (sde) { var dd = (S.drafts || []).find(function (x) { return x.id === sde.getAttribute("data-sdedit"); }); if (dd) cmpOpen({ edit: dd, kind: "draft" }); return; }
+    var sgo = e.target.closest("[data-spgo]"); if (sgo) { var pg0 = S.posts.find(function (x) { return x.id === sgo.getAttribute("data-spgo"); }); if (pg0) curPost[pg0.day] = pg0.id; return; }
+    var spk = e.target.closest("[data-sppick]"); if (spk) { SC.pick = spk.getAttribute("data-sppick"); renderSched(); return; }
+    if (e.target.closest(".sday [data-sp]")) return;
+    var ch = e.target.closest("[data-sp]"); if (ch) { SC.pick = SC.pick === ch.getAttribute("data-sp") ? null : ch.getAttribute("data-sp"); renderSched(); var pn = document.querySelector(".spanel"); if (pn) pn.scrollIntoView({ behavior: "smooth", block: "nearest" }); return; }
+    var pn2 = e.target.closest("[data-spanel]"); if (!pn2) return;
+    var p = S.posts.find(function (x) { return x.id === pn2.getAttribute("data-spanel"); }); if (!p) return;
+    if (e.target.closest("[data-spx]")) { SC.pick = null; renderSched(); return; }
+    if (e.target.closest("[data-spopen]")) { curPost[p.day] = p.id; return; }
+    if (e.target.closest("[data-spdup]")) { var c = JSON.parse(JSON.stringify(p)); c.id = uid(); c.posted = {}; delete c.ref; setDate(c, dateOf(p)); c.img = p.img; c.imgs = (p.imgs || []).slice(); S.posts.push(c); SC.pick = c.id; save(); renderSched(); toast("Copied. Drag it to another day, or change its date."); return; }
+    var del = e.target.closest("[data-spdel]"); if (del) { arm(del, "Delete", "Tap again to delete", function () { S.posts = S.posts.filter(function (x) { return x !== p; }); SC.pick = null; save(); renderSched(); toast("Post deleted"); }); }
+  });
+  $("schedBody").addEventListener("change", function (e) {
+    var pn = e.target.closest("[data-spanel]"); if (!pn) return;
+    var p = S.posts.find(function (x) { return x.id === pn.getAttribute("data-spanel"); }); if (!p) return;
+    if (e.target.hasAttribute("data-spdate") && e.target.value) { setDate(p, e.target.value); SC.at = e.target.value; }
+    if (e.target.hasAttribute("data-sptime")) p.time = e.target.value;
+    if (e.target.hasAttribute("data-spfc")) p.fc = e.target.value.trim();
+    save(); renderSched(); toast("Saved \u2726");
+  });
+  // Drag a post to another day
+  var DRAG = null;
+  var DRAGD = null;
+  $("schedBody").addEventListener("dragstart", function (e) {
+    var dr = e.target.closest && e.target.closest("[data-sdraft]"); if (dr) { DRAGD = dr.getAttribute("data-sdraft"); DRAG = "draft"; try { e.dataTransfer.setData("text/plain", DRAGD); } catch (er) {} return; }
+    var c = e.target.closest && e.target.closest("[data-sp]"); if (!c) return; DRAG = c.getAttribute("data-sp"); try { e.dataTransfer.setData("text/plain", DRAG); e.dataTransfer.effectAllowed = "move"; } catch (er) {} c.classList.add("dragging"); });
+  $("schedBody").addEventListener("dragend", function () { DRAG = null; document.querySelectorAll(".scell.over").forEach(function (x) { x.classList.remove("over"); }); });
+  $("schedBody").addEventListener("dragover", function (e) { var c = e.target.closest && e.target.closest("[data-sd]"); if (!c || !DRAG) return; e.preventDefault(); document.querySelectorAll(".scell.over").forEach(function (x) { if (x !== c) x.classList.remove("over"); }); c.classList.add("over"); });
+  $("schedBody").addEventListener("drop", function (e) {
+    var c = e.target.closest && e.target.closest("[data-sd]"); if (!c || !DRAG) return; e.preventDefault();
+    var k = c.getAttribute("data-sd");
+    if (DRAG === "draft") {
+      DRAG = null; var d = (S.drafts || []).find(function (x) { return x.id === DRAGD; }); DRAGD = null; if (!d) return;
+      var gp = d.gif && d.gif.url ? gifData(d.gif.url).catch(function () { return ""; }) : Promise.resolve("");
+      gp.then(function (gd) {
+        var pics = (gd ? [gd] : []).concat([d.img].concat(d.imgs || []).filter(Boolean));
+        var np = { id: uid(), for: "promo", title: d.title || "", body: d.body || "", img: pics[0] || "", imgs: pics.slice(1), video: d.video || "", imgPrompt: "", posted: {}, time: "" };
+        setDate(np, k); S.posts.push(np); S.drafts = S.drafts.filter(function (x) { return x !== d; });
+        SC.pick = np.id; save(); renderSched(); toast("Scheduled for " + fromYmd(k).toLocaleDateString([], { weekday: "long", month: "short", day: "numeric" }) + ". Pick promo groups or your community on its day.");
+      });
+      return;
+    }
+    var p = S.posts.find(function (x) { return x.id === DRAG; }); DRAG = null; if (!p) return; if (k === dateOf(p)) { renderSched(); return; }
+    setDate(p, k); save(); renderSched(); toast("Moved to " + fromYmd(k).toLocaleDateString([], { weekday: "long", month: "short", day: "numeric" }) + " \u2726");
+  });
   /* ---------- What's new: shows once after an update ---------- */
-  var NEWS_V = "2026-12-23-myposts";
+  var NEWS_V = "2026-12-26-autosend";
   function newsShow() { $("newsWrap").hidden = false; }
   function newsDone() { $("newsWrap").hidden = true; try { localStorage.setItem("sp-news-seen", NEWS_V); } catch (e) {} }
   $("newsWrap").addEventListener("click", function (e) {
@@ -3927,7 +4168,7 @@
     var id = card.getAttribute("data-tc"), c = (S.tcmts || []).find(function (x) { return x.id === id; }); if (!c) return;
     if (b.hasAttribute("data-tccopy")) { var a2 = tcAbout(c.about), txt = c.text + (c.vid && c.text.indexOf(c.vid) === -1 ? "\n\n\ud83c\udfa5 " + c.vid : ""); if (a2 && a2.kind === "ref" && a2.link && txt.indexOf(a2.link) === -1) txt += "\n\n" + a2.link; copy(txt, "Copied \u2726", card.querySelector("textarea")); return; }
     if (b.hasAttribute("data-tcgif")) { gifPick(function (g) { c.gif = g; save(); renderTC(); }); return; }
-    if (b.hasAttribute("data-tcedit")) { TC.edit = c.id; renderTC(); var ta = document.querySelector('[data-tc="' + c.id + '"] textarea'); if (ta) ta.focus(); return; }
+    if (b.hasAttribute("data-tcedit")) { cmpOpen({ edit: c, kind: "tc" }); return; }
     if (b.hasAttribute("data-tcdone")) { TC.edit = null; save(); renderTC(); toast("Saved \u2726"); return; }
     if (b.hasAttribute("data-tcimg")) { TC.imgFor = c.id; $("tcImgPick").value = ""; $("tcImgPick").click(); return; }
     if (b.hasAttribute("data-tcimgx")) { c.pic = ""; save(); renderTC(); return; }
