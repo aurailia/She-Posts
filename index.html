@@ -1756,7 +1756,7 @@
     else if (h === "groups") { show("vGroups"); renderGroups(); }
     else if (h === "schedule") { show("vSched"); renderSched(); }
     else if (h === "posts-saved") { PF.mode = "saved"; show("vPosts"); renderPosts(); }
-    else if (h === "posts" || h === "posts-community" || h === "posts-week" || h === "posts-sent") { PF.mode = h === "posts" ? "all" : h === "posts-week" ? "scheduled" : h === "posts-sent" ? "sent" : "community"; show("vPosts"); renderPosts(); }
+    else if (h === "posts" || h === "posts-community" || h === "posts-promo" || h === "posts-week" || h === "posts-sent") { PF.mode = h === "posts" ? "all" : h === "posts-week" ? "scheduled" : h === "posts-sent" ? "sent" : h === "posts-promo" ? "promo" : "community"; show("vPosts"); renderPosts(); }
     else if (h === "favorites") { show("vFavs"); renderPBar("favorites"); renderFavs(); }
     else if (h === "referrals") { show("vRefs"); renderPBar("referrals"); renderRefs(); aiPanel("aiRefs"); }
     else if (h === "threads") { show("vThreads"); renderPBar("threads"); renderTC(); aiPanel("aiTC"); }
@@ -3755,11 +3755,11 @@
     var L = postItems();
     var A0 = loadA(), t0 = new Date(); t0 = new Date(t0.getFullYear(), t0.getMonth(), t0.getDate()).getTime() - (ENG.sentR === "week" ? 6 * 86400000 : 0);
     var sent = ((A0 && A0.posts) || []).filter(function (p) { return (p.groups || []).some(function (g) { return g.postedAt >= t0; }); }).length;
-    return { saved: (S.drafts || []).length, sent: sent, all: L.length, community: L.filter(function (x) { return x.mine; }).length, scheduled: S.posts.length, favorites: (S.favs || []).length, referrals: (S.refPosts || []).length, threads: (S.tcmts || []).length };
+    return { saved: (S.drafts || []).length, sent: sent, all: L.length, community: L.filter(function (x) { return x.mine; }).length, promo: L.filter(function (x) { return x.kind === "post" && !x.mine; }).length, scheduled: S.posts.length, favorites: (S.favs || []).length, referrals: (S.refPosts || []).length, threads: (S.tcmts || []).length };
   }
   function renderPBar(active) {
     var c = pCounts();
-    var chips = [["all", "All", "posts"], ["community", "My community", "posts-community"], ["scheduled", "This week", "posts-week"], ["saved", "Saved", "posts-saved"], ["sent", "\u2705 Went out", "posts-sent"], ["favorites", "Favorites", "favorites"], ["referrals", "Referrals", "referrals"], ["threads", "Thread comments", "threads"]];
+    var chips = [["all", "All", "posts"], ["promo", "Promo posts", "posts-promo"], ["community", "My community", "posts-community"], ["scheduled", "This week", "posts-week"], ["saved", "Saved", "posts-saved"], ["sent", "\u2705 Went out", "posts-sent"], ["favorites", "Favorites", "favorites"], ["referrals", "Referrals", "referrals"], ["threads", "Thread comments", "threads"]];
     var h = '<div class="pbarhead"><h1>My posts</h1><div class="tcacts" style="margin:0"><button class="btn primary" type="button" data-cmpnew>&#10133; Build a post</button><a class="btn" href="#build">&#10024; Write it with Claude</a></div></div>' +
       '<div class="tcfilter pchips" role="group" aria-label="Show">' + chips.map(function (o) {
         return '<a href="#' + o[2] + '" class="dchip' + (active === o[0] ? " on" : "") + '">' + o[1] + " (" + c[o[0]] + ")</a>";
@@ -3795,6 +3795,9 @@
       }
       L = L.filter(hit);
       h += L.length ? '<div class="favs pfavs">' + L.map(pCard).join("") + "</div>" : '<div class="empty-day"><p>No posts for your community yet.</p><p class="hint" style="margin:0">Tap Build a post, then choose Schedule it and pick your community.' + (mg.length ? "" : ' Add your community in <a href="#groups">Promo groups</a> first.') + "</p></div>";
+    } else if (PF.mode === "promo") {
+      L = L.filter(function (x) { return x.kind === "post" && !x.mine && hit(x); });
+      h += L.length ? '<div class="favs pfavs">' + L.map(pCard).join("") + "</div>" : '<div class="empty-day"><p>' + (q ? "No posts match that." : "No promo posts yet.") + '</p><p class="hint" style="margin:0">Tap Build a post, then choose Schedule it and pick Promo groups.</p></div>';
     } else if (PF.mode === "saved") {
       L = L.filter(function (x) { return x.kind === "draft" && hit(x); });
       h += L.length ? '<div class="favs pfavs">' + L.map(pCard).join("") + "</div>" : '<div class="empty-day"><p>Nothing saved for later.</p><p class="hint" style="margin:0">In Build a post, leave What\u2019s it for empty and the post saves here.</p></div>';
@@ -4066,7 +4069,7 @@
   }
   $("schedBody").addEventListener("click", function (e) {
     var b = e.target.closest("[data-sc]"); if (b) { var a = b.getAttribute("data-sc"), d = fromYmd(SC.at);
-      if (a === "today") d = new Date(); else if (SC.view === "month") d = new Date(d.getFullYear(), d.getMonth() + (a === "next" ? 1 : -1), 1); else d.setDate(d.getDate() + (a === "next" ? 7 : -7));
+      if (a === "today") d = new Date(); else if (SC.view === "month") d = new Date(d.getFullYear(), d.getMonth() + (a === "next" ? 1 : -1), 1); else d.setDate(d.getDate() + (a === "next" ? 1 : -1) * (SC.view === "day" ? 1 : 7));
       SC.at = ymd(d); renderSched(); return; }
     var v = e.target.closest("[data-scv]"); if (v) { SC.view = v.getAttribute("data-scv"); renderSched(); return; }
     var ad = e.target.closest("[data-sadd]"); if (ad) { cmpOpen({ date: ad.getAttribute("data-sadd") }); return; }
