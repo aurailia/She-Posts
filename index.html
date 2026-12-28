@@ -945,6 +945,13 @@
   .setrow input[data-setname] { max-width: 220px; font-weight: 700; }
   .setrow .hint { flex: 1 1 200px; }
   .gdays select[data-gset] { width: auto; min-width: 180px; padding: 7px 34px 7px 12px; border-radius: 10px; }
+  .enggrp .engrow select { margin-left: auto; width: auto; min-width: 160px; padding: 6px 30px 6px 10px; border-radius: 10px; }
+  .enggrp .engsets { margin: 6px 0 4px; }
+  .setrow input[data-setname], .setrow input[data-esetname] { flex: 0 1 260px; width: auto; max-width: 260px; font-weight: 700; margin: 0; }
+  .setrow .hint { flex: 1 1 140px; }
+  .enggrp .engrow { display: flex; align-items: center; gap: 10px; }
+  .enggrp .engrow b { flex: 1 1 auto; min-width: 0; white-space: normal; }
+  .enggrplist { max-height: 420px; }
   /* Dropdowns in place of chip rows */
   .chipsel { display: none; margin: 10px 0 12px; }
   .chipsel .label { display: block; margin: 0 0 6px; }
@@ -1966,7 +1973,26 @@
   }
   // Engage by group: only posts from the communities in that group
   function engKey(x) { return String(x || "").toLowerCase().replace(/-\d+$/, ""); }
-  function engSlugInSet(slug, id) { var k = engKey(slug); return S.groups.some(function (g) { return g.set === id && engKey(gSlug(g)) === k; }); }
+  function engSetOf(slug) { var k = engKey(slug), pg = promoGroupFor(slug); if (pg && !pg.off) return pg.set || ""; return (S.setSlugs || {})[k] || ""; }
+  function engSlugInSet(slug, id) { return !!id && engSetOf(slug) === id; }
+  function engSetPut(slug, id) {
+    var pg = promoGroupFor(slug);
+    if (pg && !pg.off) { if (id) pg.set = id; else delete pg.set; }
+    else { S.setSlugs = S.setSlugs || {}; if (id) S.setSlugs[engKey(slug)] = id; else delete S.setSlugs[engKey(slug)]; }
+    save();
+  }
+  function engGroupsPanel() {
+    var l = engAll().slice().sort(function (a, b) { return a.name.localeCompare(b.name); });
+    var opts = function (cur) { return '<option value="">No group</option>' + (S.sets || []).map(function (x) { return '<option value="' + esc(x.id) + '"' + (cur === x.id ? " selected" : "") + ">" + esc(x.name || "Untitled group") + "</option>"; }).join(""); };
+    return '<div class="panel enggrp"><div class="cmphead"><h2 style="margin:0">&#128450;&#65039; Your groups</h2><button class="btn small" type="button" data-eact="groups">Done</button></div>' +
+      '<p class="hint">Name groups any way you like, then put each community in one. Pick a group in the Community menu to see just its posts. Groups with promo groups in them also show up in Send to.</p>' +
+      ((S.sets || []).length ? '<div class="engsets">' + S.sets.map(function (x) { var n = l.filter(function (c) { return engSetOf(c.slug) === x.id; }).length;
+        return '<div class="setrow" data-esetid="' + esc(x.id) + '"><input type="text" data-esetname aria-label="Group name" value="' + esc(x.name) + '"><span class="hint" style="margin:0">' + n + (n === 1 ? " community" : " communities") + '</span><button class="btn small danger" type="button" data-esetdel>Delete</button></div>'; }).join("") + "</div>" : "") +
+      '<div class="row"><button class="btn small primary" type="button" data-eact="newgroup">&#10133; Make a group</button></div>' +
+      ((S.sets || []).length ? '<div class="englist enggrplist">' + l.map(function (c) {
+        return '<div class="engrow"><b>' + esc(c.name) + "</b>" + (c.promo ? '<span class="engpin">Promo group</span>' : "") + '<select data-esetof="' + esc(c.slug) + '" aria-label="Group for ' + esc(c.name) + '">' + opts(engSetOf(c.slug)) + "</select></div>";
+      }).join("") + "</div>" : '<p class="hint" style="margin:8px 0 0">Make your first group, then put communities in it.</p>') + "</div>";
+  }
   function engTabOk(slug) { if (ENG.tab === "all") return true; if (/^set:/.test(ENG.tab)) return engSlugInSet(slug, ENG.tab.slice(4)); return slug === ENG.tab; }
   function renderEngage(opening) { renderEngage0(opening); renderSaved(); }
   function renderEngage0(opening) {
@@ -1985,7 +2011,9 @@
     h += '<div class="row engtop">' + (l.length ? '<label class="engsel"><span>Community</span><select id="engTab">' +
       [{ slug: "all", name: "All communities" }].concat(l.slice().sort(function (a, b) { return a.name.localeCompare(b.name); })).map(function (c) { var n = c.slug === "all" ? ENG.items.filter(function (x) { return !x.mine; }).length : (counts[c.slug] || 0); return '<option value="' + esc(c.slug) + '"' + (ENG.tab === c.slug ? " selected" : "") + ">" + esc(c.name) + " (" + n + (n === 1 ? " post" : " posts") + ")</option>" + (c.slug === "all" && (S.sets || []).length ? '<optgroup label="Your groups">' + S.sets.map(function (x) { var k = "set:" + x.id, nn = ENG.items.filter(function (it) { return !it.mine && engSlugInSet(it.slug, x.id); }).length; return '<option value="' + esc(k) + '"' + (ENG.tab === k ? " selected" : "") + ">\ud83d\uddc2\ufe0f " + esc(x.name || "Untitled group") + " (" + nn + (nn === 1 ? " post" : " posts") + ")</option>"; }).join("") + '</optgroup><optgroup label="Communities">' : ""); }).join("") + ((S.sets || []).length ? "</optgroup>" : "") + "</select></label>" : "<span></span>") +
       '<span class="row" style="gap:8px">' + (l.length ? '<button class="btn small" type="button" data-eact="refresh"' + (ENG.busy ? " disabled" : "") + ">" + (ENG.busy ? "Reading…" : "↻ Refresh") + "</button>" : "") +
+      '<button class="btn small' + (ENG.grp ? " primary" : "") + '" type="button" data-eact="groups">&#128450;&#65039; Groups</button>' +
       '<button class="btn small' + (showPick ? " primary" : "") + '" type="button" data-eact="pick">' + (showPick && l.length ? "Done choosing" : "Choose communities") + "</button></span></div>";
+    if (ENG.grp) h += engGroupsPanel();
     if (showPick) {
       h += '<div class="panel engpick"><h2 style="margin-top:0">My communities</h2><p class="hint">The groups you promote in are always here. Turn on <b>Engage here</b> for any other community whose posts you want to see and comment on. Want to promote somewhere new? Add it in <a href="#groups">Promo groups</a>.</p>' +
         (function () { var pr = engAll().filter(function (c) { return c.promo; }); return pr.length ? '<details class="engpromo"><summary>Your promo groups (' + pr.length + ") are always in Engage</summary><p class=\"hint\" style=\"margin:6px 0 0\">" + pr.map(function (c) { return esc(c.name); }).join(" \u00b7 ") + "</p></details>" : ""; })();
@@ -2075,6 +2103,11 @@
   }
   $("engBody").addEventListener("click", function (e) {
     var t;
+    if ((t = e.target.closest("[data-esetdel]"))) { var did = t.closest("[data-esetid]").getAttribute("data-esetid"); arm(t, "Delete", "Tap again to delete", function () {
+      S.sets = S.sets.filter(function (y) { return y.id !== did; });
+      S.groups.forEach(function (g) { if (g.set === did) delete g.set; }); S.posts.forEach(function (p) { if (p.set === did) delete p.set; });
+      Object.keys(S.setSlugs || {}).forEach(function (k) { if (S.setSlugs[k] === did) delete S.setSlugs[k]; });
+      if (ENG.tab === "set:" + did) ENG.tab = "all"; save(); renderEngage(); toast("Group deleted"); }); return; }
     if ((t = e.target.closest("[data-estar]"))) { engStar(t.getAttribute("data-estar")); renderEngage(); return; }
     if ((t = e.target.closest("[data-etab]"))) { ENG.tab = t.getAttribute("data-etab"); renderEngage(); return; }
     if ((t = e.target.closest("[data-esent]"))) { ENG.sentR = t.getAttribute("data-esent"); keepPlace(renderEngage); return; }
@@ -2097,6 +2130,8 @@
     if ((t = e.target.closest("[data-eact]"))) {
       var a = t.getAttribute("data-eact");
       if (a === "refresh") { engLoad(true); engMentLoad(true); }
+      if (a === "groups") { ENG.grp = !ENG.grp; renderEngage(); return; }
+      if (a === "newgroup") { var nn = (S.sets || []).length; S.sets.push({ id: uid(), name: "Group " + String.fromCharCode(65 + (nn % 26)) }); save(); renderEngage(); var ins = document.querySelectorAll("[data-esetname]"); if (ins.length) { ins[ins.length - 1].focus(); ins[ins.length - 1].select(); } return; }
       if (a === "pick") { ENG.pick = !(ENG.pick || !engAll().length); if (!ENG.pick) engLoad(false); else if (!ENG.mine) engMine(); renderEngage(); }
       if (a === "mine") engMine();
       if (a === "allc") { ENG.allc = true; var sh = document.querySelector(".engsheet"), y = sh ? sh.scrollTop : 0; renderEngage(); sh = document.querySelector(".engsheet"); if (sh) sh.scrollTop = y; }
@@ -2114,8 +2149,9 @@
     }
     if ((t = e.target.closest("[data-eopen]"))) { engOpen(t.getAttribute("data-eopen")); return; }
   });
-  $("engBody").addEventListener("change", function (e) { if (e.target.id === "engTab") { ENG.tab = e.target.value; ENG.cat = ""; try { localStorage.setItem("sp-engtab", ENG.tab); } catch (e3) {} renderEngage(); } if (e.target.id === "engCat") { ENG.cat = e.target.value; keepPlace(renderEngage); } });
+  $("engBody").addEventListener("change", function (e) { if (e.target.hasAttribute("data-esetof")) { engSetPut(e.target.getAttribute("data-esetof"), e.target.value); keepPlace(renderEngage); return; } if (e.target.hasAttribute("data-esetname")) { keepPlace(renderEngage); return; } if (e.target.id === "engTab") { ENG.tab = e.target.value; ENG.cat = ""; try { localStorage.setItem("sp-engtab", ENG.tab); } catch (e3) {} renderEngage(); } if (e.target.id === "engCat") { ENG.cat = e.target.value; keepPlace(renderEngage); } });
   $("engBody").addEventListener("input", function (e) {
+    if (e.target.hasAttribute("data-esetname")) { var sx = S.sets.find(function (y) { return y.id === e.target.closest("[data-esetid]").getAttribute("data-esetid"); }); if (sx) { sx.name = e.target.value; save(); } return; }
     if (e.target.id === "engQ") { ENG.q = e.target.value; var pos = e.target.selectionStart; renderEngage(); var q = $("engQ"); if (q) { q.focus(); try { q.setSelectionRange(pos, pos); } catch (x) {} } }
     if (e.target.id === "engDraft") ENG.draft = e.target.value;
   });
