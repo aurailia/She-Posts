@@ -952,6 +952,12 @@
   .enggrp .engrow { display: flex; align-items: center; gap: 10px; }
   .enggrp .engrow b { flex: 1 1 auto; min-width: 0; white-space: normal; }
   .enggrplist { max-height: 420px; }
+  .srow.ssent { background: #f7f4f5; }
+  .srow.ssent img { filter: grayscale(.55); opacity: .75; }
+  .srow.ssent b { color: #7a6572; }
+  .sentmark { display: inline-block; font-size: 11px; font-weight: 700; color: #2f6b3a; background: #e6f2e8; border-radius: 999px; padding: 1px 7px; margin-right: 2px; vertical-align: 1px; }
+  .srow.sthrow > .row, .srow.sthrow > .sfwhy { grid-column: 1 / -1; }
+  .srow > .linkbtn { grid-column: 2; justify-self: start; background: none !important; border: 0; padding: 2px 0 0; color: var(--plum); font-weight: 700; text-decoration: underline; width: auto; cursor: pointer; }
   /* Dropdowns in place of chip rows */
   .chipsel { display: none; margin: 10px 0 12px; }
   .chipsel .label { display: block; margin: 0 0 6px; }
@@ -1276,9 +1282,12 @@
 <div class="toast" id="toast" hidden role="status"></div>
 <input type="file" id="tcImgPick" accept="image/*" hidden>
 <div class="cmpwrap" id="newsWrap" hidden><div class="cmpbox newsbox" role="dialog" aria-modal="true" aria-labelledby="newsH">
-  <div class="cmphead"><h2 id="newsH">She Posts just got easier &#10022;</h2><button class="btn small" type="button" data-newsx>Close</button></div>
-  <p class="newslede">You told me finding your posts was taking too long. You were right. So everything you write now lives in one place, and adding pictures happens right where you write.</p>
-  <div class="newsitem"><span class="newsic">&#9733;</span><div><b>My posts is your new home</b><p>Favorites, Referral posts and Thread comments are all on one page now, called My posts. Tap the filters at the top to see All, My community, This week, Favorites, Referrals or Thread comments. There&rsquo;s a search box too, so you can find any post fast.</p></div></div>
+  <div class="cmphead"><h2 id="newsH">What&rsquo;s new in She Posts &#10022;</h2><button class="btn small" type="button" data-newsx>Close</button></div>
+  <p class="newslede">Here&rsquo;s what changed since you were last here. Everything you already set up is still where you left it.</p>
+  <div class="newsitem"><span class="newsic">&#128450;&#65039;</span><div><b>New: Your groups</b><p>If you promote in a lot of communities, you can now sort them into groups and give each group its own name, like &ldquo;Group A&rdquo; or &ldquo;Digital communities.&rdquo; Why? So you can send one version of a post to Group A and a different version to Group B, instead of the same post everywhere. To start, open Promo groups, tap <b>Make a group</b>, then pick a group on each community. When you build a post, choose the group under <b>Send to</b>. You don&rsquo;t have to use groups. Without them, your posts go to all your promo groups like always.</p></div></div>
+  <div class="newsitem"><span class="newsic">&#128172;</span><div><b>See just one group in Engage</b><p>Engage shows posts from the communities you follow so you can like and comment. If that&rsquo;s a lot of posts, tap <b>Groups</b> in Engage, make a group (like &ldquo;Money &amp; manifestation&rdquo;) and put communities in it. Then pick that group in the Community menu to see only those posts.</p></div></div>
+  <div class="newsitem"><span class="newsic">&#128241;</span><div><b>Easier on your phone</b><p>On a phone, the rows of filter buttons are now one simple dropdown menu, and the Schedule fits your screen.</p></div></div>
+  <div class="newsitem"><span class="newsic">&#9733;</span><div><b>All your posts in one place</b><p>Favorites, Referral posts and Thread comments are all on one page now, called My posts. Tap the filters at the top to see All, Promo posts, My community, This week, Favorites, Referrals or Thread comments. There&rsquo;s a search box too, so you can find any post fast.</p></div></div>
   <div class="newsitem"><span class="newsic">&#10133;</span><div><b>Build a post does it all</b><p>Write your title and post, then add up to 4 images, a GIF and a video link in the same spot. Then pick what it&rsquo;s for. Put it on any date, save it as a favorite, make it a referral post, or turn it into a thread comment. You can pick more than one. Pick none and it&rsquo;s saved for later, under Saved in My posts. Favorites and thread comments edit in this same box too.</p></div></div>
   <div class="newsitem"><span class="newsic">&#128467;</span><div><b>Schedule is your new home</b><p>My week is now Schedule, with Day, Week and Month views on real dates. Plan posts weeks or months ahead. Drag a post to move it, or drag a saved post onto a day. Tap a post to change its date or time, or make a copy. The side panel shows what&rsquo;s Upcoming, Saved and Sent. Your Assistant gets each post when its week comes, and Clear the week only clears this week.</p></div></div>
   <div class="newsitem"><span class="newsic">&#9203;</span><div><b>Posts that send on their own</b><p>Give a post a date and a time, and your Assistant sends it to your groups at that time, with each group&rsquo;s category. Add a first comment, like &ldquo;Drop a GIF once you join!&rdquo;, and it goes on your post in every group right after. Chrome needs to be open and your computer awake. If it wasn&rsquo;t, nothing goes out late. You&rsquo;ll get a pop-up asking if you want to send it now, and it shows under Failed on your Schedule.</p></div></div>
@@ -1302,6 +1311,8 @@
   "use strict";
   var DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
   var KEY = "sp-promo-week-v1";
+  // Someone opening She Posts for the very first time doesn't need a What's new pop-up
+  var FIRST_VISIT = (function () { try { return !localStorage.getItem(KEY) && !localStorage.getItem("sp-news-seen"); } catch (e) { return false; } })();
   var MEMBER = true;
   var SIGNOFF = "I believe in you. To living our dreams. \u2014 Aurailia \u2726";
 
@@ -4116,6 +4127,18 @@
       cal += "</div>";
     }
     var side = "";
+    // Every side list uses the same row: picture, title, details, and a Sent mark when it went out
+    function picOf(id, title) {
+      var pool = (S.posts || []).concat(S.drafts || [], S.favs || [], S.refPosts || []);
+      var hit = pool.find(function (x) { return id && x.id === id; }) || pool.find(function (x) { return title && x.title === title && (x.img || (x.imgs || [])[0]); });
+      return hit ? hit.img || (hit.imgs || [])[0] || "" : "";
+    }
+    function srowHtml(o) {
+      var tag = o.href ? "a" : o.button ? "button" : "div";
+      return "<" + tag + ' class="srow' + (o.img ? " sthrow" : "") + (o.sent ? " ssent" : "") + (o.cls ? " " + o.cls : "") + '"' + (o.href ? ' href="' + o.href + '"' : "") + (o.button ? ' type="button"' : "") + (o.attrs || "") + ">" +
+        (o.img ? '<img src="' + esc(o.img) + '" alt="">' : "") + "<b>" + (o.sent ? '<span class="sentmark">&#10003; Sent</span> ' : "") + esc(o.title || "Untitled post") + "</b><span>" + o.meta + "</span>" + (o.extra || "") + "</" + tag + ">";
+    }
+    function wentOut(p) { if (anyPosted(p)) return true; var st = (AUTOST || []).filter(function (j) { return j.pid === p.id; }); return st.some(function (j) { return j.status === "done" && j.ok > 0; }); }
     var px = SC.pick && S.posts.find(function (p) { return p.id === SC.pick; });
     if (SC.pick && !px) SC.pick = null;
     if (px) side = pickPanel(px);
@@ -4124,16 +4147,16 @@
       var A = loadA(), wk0 = Date.now() - 7 * 86400000, sent = ((A && A.posts) || []).filter(function (p) { return (p.groups || []).some(function (g) { return g.postedAt >= wk0; }); });
       var dr = S.drafts || [];
       side += '<div class="ptabs sidetabs" role="group" aria-label="Show">' + [["up", "Upcoming", up.length], ["saved", "Saved", dr.length], ["sent", "Sent", sent.length], ["fail", "Failed", needsYou().length]].map(function (o) { return '<button type="button" class="ptab' + (ST === o[0] ? " on" : "") + '" data-sst="' + o[0] + '">' + o[1] + "<small>" + o[2] + "</small></button>"; }).join("") + "</div>";
-      if (ST === "up") side += up.length ? up.slice(0, 30).map(function (x) { var th1 = x.p.img || (x.p.imgs || [])[0] || ""; return '<button type="button" class="srow' + (th1 ? " sthrow" : "") + '" data-sp="' + esc(x.p.id) + '">' + (th1 ? '<img src="' + esc(th1) + '" alt="">' : "") + '<b>' + esc(x.p.title || "Untitled post") + "</b><span>" + esc(fromYmd(x.d).toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" })) + (x.p.time ? " \u00b7 " + esc(fmtTime(x.p.time)) : "") + " \u00b7 " + esc(isMine(x.p.for) ? forLabel(x.p.for) : "Promo") + "</span></button>"; }).join("") : '<p class="hint">Nothing coming up. Tap + on a day to plan a post.</p>';
-      if (ST === "saved") side += dr.length ? '<p class="hint" style="margin:0 0 6px">Drag one onto a day to schedule it.</p>' + dr.map(function (d) { return '<div class="srow sdraft" draggable="true" data-sdraft="' + esc(d.id) + '"><b>' + esc(d.title || "Untitled post") + "</b><span>" + esc(toPlain(d.body || "").slice(0, 70)) + '</span><button type="button" class="linkbtn" data-sdedit="' + esc(d.id) + '">Edit</button></div>'; }).join("") : '<p class="hint">Nothing saved. In Build a post, leave What\u2019s it for empty and it saves here.</p>';
+      if (ST === "up") side += up.length ? up.slice(0, 30).map(function (x) { return srowHtml({ button: true, attrs: ' data-sp="' + esc(x.p.id) + '"', img: x.p.img || (x.p.imgs || [])[0] || "", sent: wentOut(x.p), title: x.p.title, meta: esc(fromYmd(x.d).toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" })) + (x.p.time ? " \u00b7 " + esc(fmtTime(x.p.time)) : "") + " \u00b7 " + esc(isMine(x.p.for) ? forLabel(x.p.for) : setById(x.p.set) ? setById(x.p.set).name : "Promo") + (wentOut(x.p) ? " \u00b7 tap to use it again" : "") }); }).join("") : '<p class="hint">Nothing coming up. Tap + on a day to plan a post.</p>';
+      if (ST === "saved") side += dr.length ? '<p class="hint" style="margin:0 0 6px">Drag one onto a day to schedule it.</p>' + dr.map(function (d) { return srowHtml({ cls: "sdraft", attrs: ' draggable="true" data-sdraft="' + esc(d.id) + '"', img: d.img || (d.imgs || [])[0] || "", title: d.title, meta: esc(toPlain(d.body || "").slice(0, 70)), extra: '<button type="button" class="linkbtn" data-sdedit="' + esc(d.id) + '">Edit</button>' }); }).join("") : '<p class="hint">Nothing saved. In Build a post, leave What\u2019s it for empty and it saves here.</p>';
       if (ST === "fail") { var NY = needsYou(); side += NY.length ? NY.map(function (j) {
         var when = new Date(j.at).toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
-        if (j.status === "missed") return '<div class="srow sfail"><b>' + esc(j.title || "Your post") + '</b><span>Didn\u2019t send at ' + esc(when) + '. Chrome was closed or asleep.</span><div class="row" style="margin:6px 0 0;gap:6px"><button class="btn small primary" type="button" data-autonow="' + esc(j.pid) + '">Send it now</button><button class="btn small" type="button" data-autoskip="' + esc(j.pid) + '">Skip it</button></div></div>';
-        return '<div class="srow sfail"><b>' + esc(j.title || "Your post") + '</b><span>' + esc(when) + " \u00b7 went out in " + j.ok + " of " + j.total + (j.total === 1 ? " group" : " groups") + "</span>" +
-          j.fails.map(function (f) { return '<span class="sfwhy"><b>' + esc(f.name) + ":</b> " + esc(f.why) + "</span>"; }).join("") +
-          j.fcFails.map(function (f) { return '<span class="sfwhy"><b>' + esc(f.name) + ", first comment:</b> " + esc(f.why) + (f.url ? ' <a href="' + esc(f.url) + '" target="_blank" rel="noopener">Open post &#8599;</a>' : "") + "</span>"; }).join("") + "</div>";
+        if (j.status === "missed") return srowHtml({ cls: "sfail", img: picOf(j.pid, j.title), title: j.title || "Your post", meta: "Didn\u2019t send at " + esc(when) + ". Chrome was closed or asleep.", extra: '<div class="row" style="margin:6px 0 0;gap:6px"><button class="btn small primary" type="button" data-autonow="' + esc(j.pid) + '">Send it now</button><button class="btn small" type="button" data-autoskip="' + esc(j.pid) + '">Skip it</button></div>' });
+        return srowHtml({ cls: "sfail", img: picOf(j.pid, j.title), title: j.title || "Your post", meta: esc(when) + " \u00b7 went out in " + j.ok + " of " + j.total + (j.total === 1 ? " group" : " groups"),
+          extra: j.fails.map(function (f) { return '<span class="sfwhy"><b>' + esc(f.name) + ":</b> " + esc(f.why) + "</span>"; }).join("") +
+          j.fcFails.map(function (f) { return '<span class="sfwhy"><b>' + esc(f.name) + ", first comment:</b> " + esc(f.why) + (f.url ? ' <a href="' + esc(f.url) + '" target="_blank" rel="noopener">Open post &#8599;</a>' : "") + "</span>"; }).join("") });
       }).join("") : '<p class="hint">Nothing needs you. Posts that didn\u2019t send, or groups that skipped one, show up here.</p>'; }
-      if (ST === "sent") side += sent.length ? sent.slice(0, 20).map(function (p) { var gs = p.groups.filter(function (g) { return g.postedAt >= wk0; }), last = Math.max.apply(null, gs.map(function (g) { return g.postedAt; })); return '<a class="srow" href="#posts-sent"><b>' + esc(p.title || "(no title)") + "</b><span>" + gs.length + (gs.length === 1 ? " group" : " groups") + " \u00b7 " + esc(new Date(last).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" })) + "</span></a>"; }).join("") + '<a class="btn small" href="#posts-sent" style="margin-top:8px">See all in Went out</a>' : '<p class="hint">Posts your Assistant sends show up here.</p>';
+      if (ST === "sent") side += sent.length ? sent.slice(0, 20).map(function (p) { var gs = p.groups.filter(function (g) { return g.postedAt >= wk0; }), last = Math.max.apply(null, gs.map(function (g) { return g.postedAt; })); return srowHtml({ href: "#posts-sent", sent: true, img: picOf(p.id, p.title), title: p.title || "(no title)", meta: gs.length + (gs.length === 1 ? " group" : " groups") + " \u00b7 " + esc(new Date(last).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" })) }); }).join("") + '<a class="btn small" href="#posts-sent" style="margin-top:8px">See all in Went out</a>' : '<p class="hint">Posts your Assistant sends show up here.</p>';
     }
     h += '<div class="schedwrap"><div class="schedcal">' + cal + '</div><aside class="schedside panel">' + side + "</aside></div>";
     $("schedBody").innerHTML = h;
@@ -4222,7 +4245,7 @@
     setDate(p, k); save(); renderSched(); toast("Moved to " + fromYmd(k).toLocaleDateString([], { weekday: "long", month: "short", day: "numeric" }) + " \u2726");
   });
   /* ---------- What's new: shows once after an update ---------- */
-  var NEWS_V = "2026-12-26-autosend";
+  var NEWS_V = "2026-12-28-groups";
   function newsShow() { $("newsWrap").hidden = false; }
   function newsDone() { $("newsWrap").hidden = true; try { localStorage.setItem("sp-news-seen", NEWS_V); } catch (e) {} }
   $("newsWrap").addEventListener("click", function (e) {
@@ -4231,7 +4254,8 @@
   });
   document.addEventListener("click", function (e) { if (e.target.closest && e.target.closest("[data-newsopen]")) newsShow(); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("newsWrap").hidden) newsDone(); });
-  try { if (localStorage.getItem("sp-news-seen") !== NEWS_V) setTimeout(newsShow, 900); } catch (e) {}
+  // One pop-up with everything new since your last visit, never one per update. First-time visitors skip it.
+  try { if (FIRST_VISIT) localStorage.setItem("sp-news-seen", NEWS_V); else if (localStorage.getItem("sp-news-seen") !== NEWS_V) setTimeout(newsShow, 900); } catch (e) {}
   /* ---------- Thread comments: short versions of your promo for promo threads ---------- */
   var TC = { about: "" };
   function tcAbouts() {
