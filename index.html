@@ -931,13 +931,51 @@
   .pfav .row { margin-top: auto; }
   .pfav .row .btn { flex: 0 0 auto; }
   /* Schedule side tabs */
-  .schedwrap { grid-template-columns: minmax(0, 1fr) 320px; }
+  @media (min-width: 1101px) { .schedwrap { grid-template-columns: minmax(0, 1fr) 320px; } }
   .schedside .sidetabs { display: flex !important; gap: 0; border-bottom: 1px solid #efe3e9; margin: -4px -4px 12px; padding: 0 2px; background: none; }
   .schedside .sidetabs .ptab { flex: 1 1 auto; display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 5px; background: none !important; border: 0 !important; border-bottom: 2.5px solid transparent !important; border-radius: 0 !important; box-shadow: none !important; padding: 9px 4px 8px; margin: 0 0 -1px; font-size: 12.5px; font-weight: 600; color: #7a6572; white-space: nowrap; min-width: 0 !important; width: auto; }
   .schedside .sidetabs .ptab:hover { color: var(--plum); }
   .schedside .sidetabs .ptab.on { color: var(--plum); border-bottom-color: #c9a24a !important; font-weight: 700; }
   .schedside .sidetabs .ptab small { font-size: 11px; font-weight: 700; background: #f4ebef; color: #7a6572; border-radius: 999px; padding: 1px 6px; opacity: 1; }
   .schedside .sidetabs .ptab.on small { background: #c9a24a; color: #fff; }
+  /* Dropdowns in place of chip rows */
+  .chipsel { display: none; margin: 10px 0 12px; }
+  .chipsel .label { display: block; margin: 0 0 6px; }
+  .chipsel select { width: 100%; font-size: 16px; padding: 12px 40px 12px 14px; border-radius: 12px; border: 1.5px solid #e3cfd9; background-color: #fff; color: var(--plum); font-weight: 600; }
+  .chipsel.always { display: block; max-width: 420px; }
+  .chipsel.always + .tcfilter { display: none !important; }
+  .swd { display: none; }
+  @media (max-width: 760px) {
+    .chipsel { display: block; }
+    .chipsel + .tcfilter, .chipsel + .sidetabs, .chipsel + .ptabs, .chipsel + .efilters { display: none !important; }
+    .schedright .chipsel { margin: 0; width: 100%; }
+    .pbarhead .tcacts, .schedtools { display: flex; flex-wrap: nowrap; gap: 8px; width: 100%; }
+    .pbarhead .tcacts .btn { flex: 1 1 0; justify-content: center; padding: 10px 8px; font-size: 15px; white-space: nowrap; }
+    .schedtools .btn { flex: 1 1 0; justify-content: center; padding: 8px 6px; font-size: 13px; white-space: nowrap; }
+    .plede.schedlede { font-size: 15px; margin: 8px 0 12px; }
+    .schedbar { padding: 10px; }
+    .schedbar .schedtitle { font-size: 22px; margin: 0 0 0 4px; }
+    .schedright { width: 100%; }
+    .schedright .btn { flex: 1 1 0; justify-content: center; }
+    .schedwrap { display: flex; flex-direction: column; }
+    .schedside { width: 100%; }
+    .sgrid.week { grid-template-columns: 1fr; }
+    .sgrid.week .shead { display: none; }
+    .sgrid.week .scell { min-height: 0; }
+    .sgrid.week .swd { display: inline; }
+    .sgrid.week .schip.scard { flex-direction: row; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
+    .sgrid.week .schip.scard img { width: 64px; flex: none; }
+    .sgrid.week .schip.scard .sct { flex: 1 1 0; min-width: 0; }
+    .sgrid.week .schip.scard .scb { display: none; }
+    .sgrid.week .schip.scard .scm { width: 100%; }
+    .sgrid.month { gap: 3px; }
+    .sgrid.month .shead { font-size: 10px; letter-spacing: 0; }
+    .sgrid.month .scell { min-height: 64px; padding: 3px; border-radius: 8px; }
+    .sgrid.month .schip { padding: 2px; border-left-width: 2px; }
+    .sgrid.month .schip .stx { display: none; }
+    .sgrid.month .schip img.sthumb { width: 100%; height: auto; aspect-ratio: 1; }
+    .sgrid.month .schip:not(:has(img)) { min-height: 8px; background: #f3e6c8; }
+  }
 </style>
 </head>
 <body>
@@ -3798,6 +3836,29 @@
   }
   document.addEventListener("click", function (e) { if (e.target.closest && e.target.closest("[data-cmpnew]")) cmpOpen({}); });
 
+  /* ---------- On phones, rows of chips become one dropdown ---------- */
+  function chipSelects() {
+    document.querySelectorAll(".tcfilter, .schedside .sidetabs, .schedright .ptabs, .efilters, .ptabs[aria-label=\"Show\"]").forEach(function (box) {
+      var items = [].slice.call(box.children).filter(function (c) { return c.matches("button, a"); });
+      if (items.length < 2) return;
+      var sig = items.map(function (c) { return c.textContent + (c.classList.contains("on") ? "*" : ""); }).join("|");
+      var prev = box.previousElementSibling;
+      if (prev && prev.classList.contains("chipsel") && prev.getAttribute("data-sig") === sig) return;
+      if (prev && prev.classList.contains("chipsel")) prev.remove();
+      var wrap = document.createElement("label"); wrap.className = "chipsel" + (box.classList.contains("alwayssel") ? " always" : ""); wrap.setAttribute("data-sig", sig);
+      var lbl = box.getAttribute("data-sellabel") || box.getAttribute("aria-label") || "Show";
+      var sel = document.createElement("select"); sel.setAttribute("aria-label", lbl);
+      items.forEach(function (c, i) { var o = document.createElement("option"); o.value = String(i); var sm = c.querySelector("small"), base = c.cloneNode(true); [].forEach.call(base.querySelectorAll("small"), function (x) { x.remove(); }); o.textContent = base.textContent.replace(/\s+/g, " ").trim() + (sm ? " (" + sm.textContent.trim() + ")" : ""); if (c.classList.contains("on")) o.selected = true; sel.appendChild(o); });
+      sel.addEventListener("change", function () { var c = items[+sel.value]; if (!c) return; if (c.tagName === "A" && c.getAttribute("href")) location.hash = c.getAttribute("href"); else c.click(); });
+      if (box.getAttribute("data-sellabel")) { var sp = document.createElement("span"); sp.className = "label"; sp.textContent = lbl; wrap.appendChild(sp); }
+      wrap.appendChild(sel);
+      box.parentNode.insertBefore(wrap, box);
+    });
+  }
+  var csT = 0;
+  new MutationObserver(function () { if (csT) return; csT = requestAnimationFrame(function () { csT = 0; chipSelects(); }); }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
+  chipSelects();
+
   /* ---------- Build a post: words, pictures, GIF and video in one place ---------- */
   var CMP = null;
   var cmpPick = document.createElement("input"); cmpPick.type = "file"; cmpPick.accept = "image/*"; cmpPick.multiple = true; cmpPick.hidden = true; document.body.appendChild(cmpPick);
@@ -3948,7 +4009,7 @@
       for (var i = 0; i < n; i++) {
         var dt = new Date(start); dt.setDate(start.getDate() + i); var k = ymd(dt), list = byDay[k] || [];
         var out = SC.view === "month" && dt.getMonth() !== at.getMonth(), max = SC.view === "month" ? 3 : 99;
-        cal += '<div class="scell' + (k === today ? " today" : "") + (out ? " out" : "") + (k < today ? " gone" : "") + '" data-sd="' + k + '"><div class="sdate"><button type="button" class="sdnum" data-sday="' + k + '" aria-label="Open ' + esc(dt.toDateString()) + '">' + dt.getDate() + "</button>" + (k >= today ? '<button type="button" class="sadd" data-sadd="' + k + '" aria-label="Add a post on ' + esc(dt.toDateString()) + '">+</button>' : "") + "</div>" +
+        cal += '<div class="scell' + (k === today ? " today" : "") + (out ? " out" : "") + (k < today ? " gone" : "") + '" data-sd="' + k + '"><div class="sdate"><button type="button" class="sdnum" data-sday="' + k + '" aria-label="Open ' + esc(dt.toDateString()) + '"><span class="swd">' + dt.toLocaleDateString([], { weekday: "short" }) + " </span>" + dt.getDate() + "</button>" + (k >= today ? '<button type="button" class="sadd" data-sadd="' + k + '" aria-label="Add a post on ' + esc(dt.toDateString()) + '">+</button>' : "") + "</div>" +
           list.slice(0, max).map(function (x) { return chipHtml(x, SC.view === "week"); }).join("") +
           (list.length > max ? '<button type="button" class="smore" data-sday="' + k + '">+' + (list.length - max) + " more</button>" : "") + "</div>";
       }
@@ -4250,7 +4311,7 @@
     order.sort(function (a, b) { return a.localeCompare(b); });
     if (REF.f && !byFor[REF.f]) REF.f = "";
     var F = REF.f || "";
-    h += '<div class="tcfilter" role="group" aria-label="Show posts for"><button type="button" class="dchip' + (!F ? " on" : "") + '" data-rf="">All (' + L.length + ")</button>" +
+    h += '<div class="tcfilter alwayssel" data-sellabel="Show referral posts for" role="group" aria-label="Show posts for"><button type="button" class="dchip' + (!F ? " on" : "") + '" data-rf="">All referrals (' + L.length + ")</button>" +
       order.map(function (k) { return '<button type="button" class="dchip' + (F === k ? " on" : "") + '" data-rf="' + esc(k) + '">' + esc(k) + " (" + byFor[k].length + ")</button>"; }).join("") + "</div>" +
       '<p class="hint" style="margin:6px 0 0">' + (picked.length ? picked.length + " picked. Choose a day at the bottom." : "Tick the posts you want, then add them to a day.") + "</p>";
     var pg = promoGroups().filter(function (g) { return !g.off; });
