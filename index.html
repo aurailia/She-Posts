@@ -938,6 +938,8 @@
   .schedside .sidetabs .ptab.on { color: var(--plum); border-bottom-color: #c9a24a !important; font-weight: 700; }
   .schedside .sidetabs .ptab small { font-size: 11px; font-weight: 700; background: #f4ebef; color: #7a6572; border-radius: 999px; padding: 1px 6px; opacity: 1; }
   .schedside .sidetabs .ptab.on small { background: #c9a24a; color: #fff; }
+  .pfav .thumb { object-fit: cover; aspect-ratio: 1 / 1; }
+  .scell.sday .pfavs { margin-top: 0; }
   /* Dropdowns in place of chip rows */
   .chipsel { display: none; margin: 10px 0 12px; }
   .chipsel .label { display: block; margin: 0 0 6px; }
@@ -4003,7 +4005,7 @@
     if (SC.view === "day") {
       var k0 = ymd(at), list0 = byDay[k0] || [];
       cal += '<div class="scell sday' + (k0 === today ? " today" : "") + '" data-sd="' + k0 + '">' +
-        (list0.length ? '<div class="tcgrid">' + list0.map(dayCard).join("") + "</div>" : '<div class="empty-day" style="margin:0"><p>Nothing planned for this day.</p><p class="hint" style="margin:0">' + (k0 >= today ? 'Tap <b>+ Add a post</b>, or drag a saved post here.' : "This day has passed.") + "</p></div>") +
+        (list0.length ? '<div class="favs pfavs">' + list0.map(dayCard).join("") + "</div>" : '<div class="empty-day" style="margin:0"><p>Nothing planned for this day.</p><p class="hint" style="margin:0">' + (k0 >= today ? 'Tap <b>+ Add a post</b>, or drag a saved post here.' : "This day has passed.") + "</p></div>") +
         (k0 >= today ? '<div class="row"><button class="btn small" type="button" data-sadd="' + k0 + '">&#10133; Add a post</button></div>' : "") + "</div>";
     } else {
       var start = SC.view === "month" ? monday(new Date(at.getFullYear(), at.getMonth(), 1)) : monday(at);
@@ -4043,10 +4045,10 @@
   }
   function dayCard(x) {
     var p = x.p, th = p.img || (p.imgs || [])[0] || "";
-    return '<article class="tccard" data-sp="' + esc(p.id) + '" draggable="true">' + (th ? '<img class="pthumb" src="' + esc(th) + '" alt="">' : "") +
-      '<div class="tchead"><h3>' + esc(p.title || "Untitled post") + "</h3></div>" +
-      '<div class="ptags">' + (p.time ? '<span class="tctag">' + esc(fmtTime(p.time)) + "</span>" : "") + '<span class="tctag">' + esc(forLabel(validFor(p.for) ? p.for : "promo")) + "</span></div>" +
-      '<p class="tcprev">' + esc(toPlain(p.body || "")) + "</p>" +
+    return '<article class="fav pfav" data-sp="' + esc(p.id) + '" draggable="true">' + (th ? '<img class="thumb" src="' + esc(th) + '" alt="">' : "") +
+      '<div class="ft">' + esc(p.title || "Untitled post") + "</div>" +
+      (p.body ? '<div class="fb">' + esc(toPlain(p.body || "")) + "</div>" : "") +
+      '<div class="fm">' + (p.time ? esc(fmtTime(p.time)) + " \u00b7 " : "") + esc(forLabel(validFor(p.for) ? p.for : "promo")) + "</div>" +
       '<div class="row">' + (inWeek(p) ? '<a class="btn small primary" href="#' + slug(p.day) + '" data-spgo="' + esc(p.id) + '">Open to post</a>' : "") + '<button class="btn small" type="button" data-sppick="' + esc(p.id) + '">Date and time</button></div></article>';
   }
   function pickPanel(p) {
