@@ -958,6 +958,10 @@
   .sentmark { display: inline-block; font-size: 11px; font-weight: 700; color: #2f6b3a; background: #e6f2e8; border-radius: 999px; padding: 1px 7px; margin-right: 2px; vertical-align: 1px; }
   .srow.sthrow > .row, .srow.sthrow > .sfwhy { grid-column: 1 / -1; }
   .srow > .linkbtn { grid-column: 2; justify-self: start; background: none !important; border: 0; padding: 2px 0 0; color: var(--plum); font-weight: 700; text-decoration: underline; width: auto; cursor: pointer; }
+  .pfav.psent { background: #f7f4f5; border-color: #e6dde2; }
+  .pfav.psent .thumb { filter: grayscale(.5); opacity: .8; }
+  .pfav.psent .ft { color: #6f5a68; }
+  .sentbar { background: #e6f2e8; color: #2f6b3a; font-weight: 700; font-size: 13px; border-radius: 10px; padding: 7px 10px; margin: 0 0 10px; line-height: 1.35; }
   /* Dropdowns in place of chip rows */
   .chipsel { display: none; margin: 10px 0 12px; }
   .chipsel .label { display: block; margin: 0 0 6px; }
@@ -1646,6 +1650,19 @@
   function asstPosts() { return S.posts.filter(inWeek); }
   // When a post with a date and a time goes out
   function atOf(p) { if (!p.date || !p.time) return 0; var d = fromYmd(p.date), a = String(p.time).split(":"); d.setHours(+a[0] || 0, +a[1] || 0, 0, 0); return d.getTime(); }
+  // Where a post already went: by your sending groups when you have them, otherwise a count
+  function sentSummary(p) {
+    var ids = Object.keys(p.posted || {}).filter(function (g) { return p.posted[g]; });
+    if (!ids.length) return "";
+    var parts = [], left = ids.slice();
+    (S.sets || []).forEach(function (x) {
+      var st = setById(x.id); if (!st || !st.ids.length) return;
+      var n = st.ids.filter(function (id) { return ids.indexOf(id) !== -1; }).length;
+      if (n) { parts.push(esc(x.name || "Untitled group") + " (" + n + " of " + st.ids.length + ")"); left = left.filter(function (id) { return st.ids.indexOf(id) === -1; }); }
+    });
+    if (left.length) parts.push(parts.length ? left.length + (left.length === 1 ? " other community" : " other communities") : left.length + (left.length === 1 ? " community" : " communities"));
+    return "Sent to " + parts.join(" \u00b7 ");
+  }
   function anyPosted(p) { return Object.keys(p.posted || {}).some(function (g) { return p.posted[g]; }); }
   // Posts that send on their own: a date and a time, not posted yet, due within the last day or later
   function autoList() {
@@ -4084,6 +4101,7 @@
     var p = x.p, mine = isMine(p.for), past = x.d < ymd(new Date()), th = p.img || (p.imgs || [])[0] || "";
     var js0 = autoOf(p), badge = !atOf(p) ? "" : !js0 ? "&#9203; " : js0.status === "done" && !js0.fails.length ? "&#10003; " : js0.status === "missed" || (js0.status === "done" && js0.fails.length) ? "&#9888; " : "&#9203; ";
     var who = mine ? forLabel(p.for) : setById(p.set) ? setById(p.set).name : "Promo";
+    if (anyPosted(p)) badge = '<span class="sentmark">&#10003; Sent</span> ';
     if (big) return '<div class="schip scard' + (mine ? " mine" : "") + (past ? " past" : "") + (SC.pick === p.id ? " on" : "") + '" draggable="true" data-sp="' + esc(p.id) + '" title="' + esc(p.title || "Untitled post") + '">' +
       (th ? '<img src="' + esc(th) + '" alt="">' : "") + '<div class="sct">' + esc(p.title || "Untitled post") + "</div>" +
       (p.body ? '<div class="scb">' + esc(toPlain(p.body).slice(0, 120)) + "</div>" : "") +
@@ -4143,7 +4161,7 @@
       var A = loadA(), wk0 = Date.now() - 7 * 86400000, sent = ((A && A.posts) || []).filter(function (p) { return (p.groups || []).some(function (g) { return g.postedAt >= wk0; }); });
       var dr = S.drafts || [];
       side += '<div class="ptabs sidetabs" role="group" aria-label="Show">' + [["up", "Upcoming", up.length], ["saved", "Saved", dr.length], ["sent", "Sent", sent.length], ["fail", "Failed", needsYou().length]].map(function (o) { return '<button type="button" class="ptab' + (ST === o[0] ? " on" : "") + '" data-sst="' + o[0] + '">' + o[1] + "<small>" + o[2] + "</small></button>"; }).join("") + "</div>";
-      if (ST === "up") side += up.length ? up.slice(0, 30).map(function (x) { return srowHtml({ button: true, attrs: ' data-sp="' + esc(x.p.id) + '"', img: x.p.img || (x.p.imgs || [])[0] || "", sent: wentOut(x.p), title: x.p.title, meta: esc(fromYmd(x.d).toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" })) + (x.p.time ? " \u00b7 " + esc(fmtTime(x.p.time)) : "") + " \u00b7 " + esc(isMine(x.p.for) ? forLabel(x.p.for) : setById(x.p.set) ? setById(x.p.set).name : "Promo") + (wentOut(x.p) ? " \u00b7 tap to use it again" : "") }); }).join("") : '<p class="hint">Nothing coming up. Tap + on a day to plan a post.</p>';
+      if (ST === "up") side += up.length ? up.slice(0, 30).map(function (x) { return srowHtml({ button: true, attrs: ' data-sp="' + esc(x.p.id) + '"', img: x.p.img || (x.p.imgs || [])[0] || "", sent: wentOut(x.p), title: x.p.title, meta: esc(fromYmd(x.d).toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" })) + (x.p.time ? " \u00b7 " + esc(fmtTime(x.p.time)) : "") + " \u00b7 " + esc(isMine(x.p.for) ? forLabel(x.p.for) : setById(x.p.set) ? setById(x.p.set).name : "Promo") + (wentOut(x.p) ? "<br>" + (sentSummary(x.p) || "Sent") + " \u00b7 tap to use it again" : "") }); }).join("") : '<p class="hint">Nothing coming up. Tap + on a day to plan a post.</p>';
       if (ST === "saved") side += dr.length ? '<p class="hint" style="margin:0 0 6px">Drag one onto a day to schedule it.</p>' + dr.map(function (d) { return srowHtml({ cls: "sdraft", attrs: ' draggable="true" data-sdraft="' + esc(d.id) + '"', img: d.img || (d.imgs || [])[0] || "", title: d.title, meta: esc(toPlain(d.body || "").slice(0, 70)), extra: '<button type="button" class="linkbtn" data-sdedit="' + esc(d.id) + '">Edit</button>' }); }).join("") : '<p class="hint">Nothing saved. In Build a post, leave What\u2019s it for empty and it saves here.</p>';
       if (ST === "fail") { var NY = needsYou(); side += NY.length ? NY.map(function (j) {
         var when = new Date(j.at).toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
@@ -4159,7 +4177,8 @@
   }
   function dayCard(x) {
     var p = x.p, th = p.img || (p.imgs || [])[0] || "";
-    return '<article class="fav pfav" data-sp="' + esc(p.id) + '" draggable="true">' + (th ? '<img class="thumb" src="' + esc(th) + '" alt="">' : "") +
+    var sent = sentSummary(p);
+    return '<article class="fav pfav' + (sent ? " psent" : "") + '" data-sp="' + esc(p.id) + '" draggable="true">' + (sent ? '<div class="sentbar">&#10003; ' + sent + "</div>" : "") + (th ? '<img class="thumb" src="' + esc(th) + '" alt="">' : "") +
       '<div class="ft">' + esc(p.title || "Untitled post") + "</div>" +
       (p.body ? '<div class="fb">' + esc(toPlain(p.body || "")) + "</div>" : "") +
       '<div class="fm">' + (p.time ? esc(fmtTime(p.time)) + " \u00b7 " : "") + esc(forLabel(validFor(p.for) ? p.for : "promo")) + "</div>" +
