@@ -1237,7 +1237,7 @@
     <div id="grpWrap">
       <div class="gsec">
         <h2>&#128450;&#65039; Your groups</h2>
-        <p class="hint gsub">Optional. Split your promo groups into groups you name, like Group A and Group B, or Digital communities. Then send a different version of a post to each group, and see just their posts in Engage. Pick a group on each community below.</p>
+        <p class="hint gsub">Optional. Split your promo groups into groups you name, like Group A and Group B, or Digital communities. Then send a different version of a post to each group. Pick a group on each community below.</p>
         <div class="panel"><div id="setList"></div><div class="row"><button class="btn" type="button" id="setAdd">&#10133; Make a group</button></div></div>
       </div>
       <div class="gsec">
@@ -1285,7 +1285,7 @@
   <div class="cmphead"><h2 id="newsH">What&rsquo;s new in She Posts &#10022;</h2><button class="btn small" type="button" data-newsx>Close</button></div>
   <p class="newslede">Here&rsquo;s what changed since you were last here. Everything you already set up is still where you left it.</p>
   <div class="newsitem"><span class="newsic">&#128450;&#65039;</span><div><b>New: Your groups</b><p>If you promote in a lot of communities, you can now sort them into groups and give each group its own name, like &ldquo;Group A&rdquo; or &ldquo;Digital communities.&rdquo; Why? So you can send one version of a post to Group A and a different version to Group B, instead of the same post everywhere. To start, open Promo groups, tap <b>Make a group</b>, then pick a group on each community. When you build a post, choose the group under <b>Send to</b>. You don&rsquo;t have to use groups. Without them, your posts go to all your promo groups like always.</p></div></div>
-  <div class="newsitem"><span class="newsic">&#128172;</span><div><b>See just one group in Engage</b><p>Engage shows posts from the communities you follow so you can like and comment. If that&rsquo;s a lot of posts, tap <b>Groups</b> in Engage, make a group (like &ldquo;Money &amp; manifestation&rdquo;) and put communities in it. Then pick that group in the Community menu to see only those posts.</p></div></div>
+  <div class="newsitem"><span class="newsic">&#128172;</span><div><b>See just one group in Engage</b><p>Engage shows posts from the communities you follow so you can like and comment. If that&rsquo;s a lot of posts, tap <b>Groups</b> in Engage, make a group (like &ldquo;Money &amp; manifestation&rdquo;) and put communities in it. Then pick that group in the Community menu to see only those posts. Engage groups are separate from the groups you send posts to.</p></div></div>
   <div class="newsitem"><span class="newsic">&#128241;</span><div><b>Easier on your phone</b><p>On a phone, the rows of filter buttons are now one simple dropdown menu, and the Schedule fits your screen.</p></div></div>
   <div class="newsitem"><span class="newsic">&#9733;</span><div><b>All your posts in one place</b><p>Favorites, Referral posts and Thread comments are all on one page now, called My posts. Tap the filters at the top to see All, Promo posts, My community, This week, Favorites, Referrals or Thread comments. There&rsquo;s a search box too, so you can find any post fast.</p></div></div>
   <div class="newsitem"><span class="newsic">&#10133;</span><div><b>Build a post does it all</b><p>Write your title and post, then add up to 4 images, a GIF and a video link in the same spot. Then pick what it&rsquo;s for. Put it on any date, save it as a favorite, make it a referral post, or turn it into a thread comment. You can pick more than one. Pick none and it&rsquo;s saved for later, under Saved in My posts. Favorites and thread comments edit in this same box too.</p></div></div>
@@ -1408,7 +1408,7 @@
     try { var raw = localStorage.getItem(KEY); if (raw) { S = JSON.parse(raw); } } catch (e) {}
     if (!S || !S.posts) S = JSON.parse(JSON.stringify(SEED));
     S.build = Object.assign({}, SEED.build, S.build || {});
-    S.groups = S.groups || []; S.offers = S.offers || []; S.favs = S.favs || []; S.refPosts = S.refPosts || []; S.refLinks = S.refLinks || []; S.tcmts = S.tcmts || []; S.drafts = S.drafts || []; S.sets = Array.isArray(S.sets) ? S.sets : [];
+    S.groups = S.groups || []; S.offers = S.offers || []; S.favs = S.favs || []; S.refPosts = S.refPosts || []; S.refLinks = S.refLinks || []; S.tcmts = S.tcmts || []; S.drafts = S.drafts || []; S.sets = Array.isArray(S.sets) ? S.sets : []; S.engSets = Array.isArray(S.engSets) ? S.engSets : []; S.engMap = S.engMap || {};
     // Give starter groups their category dropdowns, even for weeks saved before we had them
     S.groups.forEach(function (g) {
       if (g.catList && g.catList.length) return;
@@ -1984,27 +1984,24 @@
   }
   // Engage by group: only posts from the communities in that group
   function engKey(x) { return String(x || "").toLowerCase().replace(/-\d+$/, ""); }
-  function engSetOf(slug) { var k = engKey(slug), pg = promoGroupFor(slug); if (pg && !pg.off) return pg.set || ""; return (S.setSlugs || {})[k] || ""; }
+  // Engage groups are separate from your sending groups: their own names, any community you follow
+  function engSetOf(slug) { return (S.engMap || {})[engKey(slug)] || ""; }
   function engSlugInSet(slug, id) { return !!id && engSetOf(slug) === id; }
-  function engSetPut(slug, id) {
-    var pg = promoGroupFor(slug);
-    if (pg && !pg.off) { if (id) pg.set = id; else delete pg.set; }
-    else { S.setSlugs = S.setSlugs || {}; if (id) S.setSlugs[engKey(slug)] = id; else delete S.setSlugs[engKey(slug)]; }
-    save();
-  }
+  function engSetPut(slug, id) { S.engMap = S.engMap || {}; if (id) S.engMap[engKey(slug)] = id; else delete S.engMap[engKey(slug)]; save(); }
   function engGroupsPanel() {
     var l = engAll().slice().sort(function (a, b) { return a.name.localeCompare(b.name); });
-    var opts = function (cur) { return '<option value="">No group</option>' + (S.sets || []).map(function (x) { return '<option value="' + esc(x.id) + '"' + (cur === x.id ? " selected" : "") + ">" + esc(x.name || "Untitled group") + "</option>"; }).join(""); };
+    var opts = function (cur) { return '<option value="">No group</option>' + (S.engSets || []).map(function (x) { return '<option value="' + esc(x.id) + '"' + (cur === x.id ? " selected" : "") + ">" + esc(x.name || "Untitled group") + "</option>"; }).join(""); };
     return '<div class="panel enggrp"><div class="cmphead"><h2 style="margin:0">&#128450;&#65039; Your groups</h2><button class="btn small" type="button" data-eact="groups">Done</button></div>' +
-      '<p class="hint">Name groups any way you like, then put each community in one. Pick a group in the Community menu to see just its posts. Groups with promo groups in them also show up in Send to.</p>' +
-      ((S.sets || []).length ? '<div class="engsets">' + S.sets.map(function (x) { var n = l.filter(function (c) { return engSetOf(c.slug) === x.id; }).length;
+      '<p class="hint">Make groups just for Engage, like &ldquo;Money &amp; manifestation&rdquo; or &ldquo;Business growth,&rdquo; and put the communities you follow in them. Pick a group in the Community menu to see only its posts. These are separate from the groups you send posts to.</p>' +
+      ((S.engSets || []).length ? '<div class="engsets">' + S.engSets.map(function (x) { var n = l.filter(function (c) { return engSetOf(c.slug) === x.id; }).length;
         return '<div class="setrow" data-esetid="' + esc(x.id) + '"><input type="text" data-esetname aria-label="Group name" value="' + esc(x.name) + '"><span class="hint" style="margin:0">' + n + (n === 1 ? " community" : " communities") + '</span><button class="btn small danger" type="button" data-esetdel>Delete</button></div>'; }).join("") + "</div>" : "") +
       '<div class="row"><button class="btn small primary" type="button" data-eact="newgroup">&#10133; Make a group</button></div>' +
-      ((S.sets || []).length ? '<div class="englist enggrplist">' + l.map(function (c) {
+      ((S.engSets || []).length ? '<div class="englist enggrplist">' + l.map(function (c) {
         return '<div class="engrow"><b>' + esc(c.name) + "</b>" + (c.promo ? '<span class="engpin">Promo group</span>' : "") + '<select data-esetof="' + esc(c.slug) + '" aria-label="Group for ' + esc(c.name) + '">' + opts(engSetOf(c.slug)) + "</select></div>";
       }).join("") + "</div>" : '<p class="hint" style="margin:8px 0 0">Make your first group, then put communities in it.</p>') + "</div>";
   }
   function engTabOk(slug) { if (ENG.tab === "all") return true; if (/^set:/.test(ENG.tab)) return engSlugInSet(slug, ENG.tab.slice(4)); return slug === ENG.tab; }
+  function engSetById(id) { return (S.engSets || []).find(function (x) { return x.id === id; }) || null; }
   function renderEngage(opening) { renderEngage0(opening); renderSaved(); }
   function renderEngage0(opening) {
     var box = $("engBody"); if (!box) return;
@@ -2017,10 +2014,10 @@
     var counts = {}; ENG.items.forEach(function (it) { counts[it.slug] = (counts[it.slug] || 0) + 1; });
     var showPick = ENG.pick || !l.length;
     if (showPick && !ENG.mine && !ENG.mineBusy && !ENG.mineTried) { ENG.mineTried = true; setTimeout(engMine, 0); } // your communities come in on their own, once
-    if (/^set:/.test(ENG.tab) && !setById(ENG.tab.slice(4))) ENG.tab = "all";
+    if (/^set:/.test(ENG.tab) && !engSetById(ENG.tab.slice(4))) ENG.tab = "all";
     if (ENG.tab !== "all" && !/^set:/.test(ENG.tab) && !l.some(function (c) { return c.slug === ENG.tab; })) ENG.tab = "all";
     h += '<div class="row engtop">' + (l.length ? '<label class="engsel"><span>Community</span><select id="engTab">' +
-      [{ slug: "all", name: "All communities" }].concat(l.slice().sort(function (a, b) { return a.name.localeCompare(b.name); })).map(function (c) { var n = c.slug === "all" ? ENG.items.filter(function (x) { return !x.mine; }).length : (counts[c.slug] || 0); return '<option value="' + esc(c.slug) + '"' + (ENG.tab === c.slug ? " selected" : "") + ">" + esc(c.name) + " (" + n + (n === 1 ? " post" : " posts") + ")</option>" + (c.slug === "all" && (S.sets || []).length ? '<optgroup label="Your groups">' + S.sets.map(function (x) { var k = "set:" + x.id, nn = ENG.items.filter(function (it) { return !it.mine && engSlugInSet(it.slug, x.id); }).length; return '<option value="' + esc(k) + '"' + (ENG.tab === k ? " selected" : "") + ">\ud83d\uddc2\ufe0f " + esc(x.name || "Untitled group") + " (" + nn + (nn === 1 ? " post" : " posts") + ")</option>"; }).join("") + '</optgroup><optgroup label="Communities">' : ""); }).join("") + ((S.sets || []).length ? "</optgroup>" : "") + "</select></label>" : "<span></span>") +
+      [{ slug: "all", name: "All communities" }].concat(l.slice().sort(function (a, b) { return a.name.localeCompare(b.name); })).map(function (c) { var n = c.slug === "all" ? ENG.items.filter(function (x) { return !x.mine; }).length : (counts[c.slug] || 0); return '<option value="' + esc(c.slug) + '"' + (ENG.tab === c.slug ? " selected" : "") + ">" + esc(c.name) + " (" + n + (n === 1 ? " post" : " posts") + ")</option>" + (c.slug === "all" && (S.engSets || []).length ? '<optgroup label="Your Engage groups">' + S.engSets.map(function (x) { var k = "set:" + x.id, nn = ENG.items.filter(function (it) { return !it.mine && engSlugInSet(it.slug, x.id); }).length; return '<option value="' + esc(k) + '"' + (ENG.tab === k ? " selected" : "") + ">\ud83d\uddc2\ufe0f " + esc(x.name || "Untitled group") + " (" + nn + (nn === 1 ? " post" : " posts") + ")</option>"; }).join("") + '</optgroup><optgroup label="Communities">' : ""); }).join("") + ((S.engSets || []).length ? "</optgroup>" : "") + "</select></label>" : "<span></span>") +
       '<span class="row" style="gap:8px">' + (l.length ? '<button class="btn small" type="button" data-eact="refresh"' + (ENG.busy ? " disabled" : "") + ">" + (ENG.busy ? "Reading…" : "↻ Refresh") + "</button>" : "") +
       '<button class="btn small' + (ENG.grp ? " primary" : "") + '" type="button" data-eact="groups">&#128450;&#65039; Groups</button>' +
       '<button class="btn small' + (showPick ? " primary" : "") + '" type="button" data-eact="pick">' + (showPick && l.length ? "Done choosing" : "Choose communities") + "</button></span></div>";
@@ -2115,9 +2112,8 @@
   $("engBody").addEventListener("click", function (e) {
     var t;
     if ((t = e.target.closest("[data-esetdel]"))) { var did = t.closest("[data-esetid]").getAttribute("data-esetid"); arm(t, "Delete", "Tap again to delete", function () {
-      S.sets = S.sets.filter(function (y) { return y.id !== did; });
-      S.groups.forEach(function (g) { if (g.set === did) delete g.set; }); S.posts.forEach(function (p) { if (p.set === did) delete p.set; });
-      Object.keys(S.setSlugs || {}).forEach(function (k) { if (S.setSlugs[k] === did) delete S.setSlugs[k]; });
+      S.engSets = S.engSets.filter(function (y) { return y.id !== did; });
+      Object.keys(S.engMap || {}).forEach(function (k) { if (S.engMap[k] === did) delete S.engMap[k]; });
       if (ENG.tab === "set:" + did) ENG.tab = "all"; save(); renderEngage(); toast("Group deleted"); }); return; }
     if ((t = e.target.closest("[data-estar]"))) { engStar(t.getAttribute("data-estar")); renderEngage(); return; }
     if ((t = e.target.closest("[data-etab]"))) { ENG.tab = t.getAttribute("data-etab"); renderEngage(); return; }
@@ -2142,7 +2138,7 @@
       var a = t.getAttribute("data-eact");
       if (a === "refresh") { engLoad(true); engMentLoad(true); }
       if (a === "groups") { ENG.grp = !ENG.grp; renderEngage(); return; }
-      if (a === "newgroup") { var nn = (S.sets || []).length; S.sets.push({ id: uid(), name: "Group " + String.fromCharCode(65 + (nn % 26)) }); save(); renderEngage(); var ins = document.querySelectorAll("[data-esetname]"); if (ins.length) { ins[ins.length - 1].focus(); ins[ins.length - 1].select(); } return; }
+      if (a === "newgroup") { S.engSets = S.engSets || []; S.engSets.push({ id: uid(), name: "New group " + (S.engSets.length + 1) }); save(); renderEngage(); var ins = document.querySelectorAll("[data-esetname]"); if (ins.length) { ins[ins.length - 1].focus(); ins[ins.length - 1].select(); } return; }
       if (a === "pick") { ENG.pick = !(ENG.pick || !engAll().length); if (!ENG.pick) engLoad(false); else if (!ENG.mine) engMine(); renderEngage(); }
       if (a === "mine") engMine();
       if (a === "allc") { ENG.allc = true; var sh = document.querySelector(".engsheet"), y = sh ? sh.scrollTop : 0; renderEngage(); sh = document.querySelector(".engsheet"); if (sh) sh.scrollTop = y; }
@@ -2162,7 +2158,7 @@
   });
   $("engBody").addEventListener("change", function (e) { if (e.target.hasAttribute("data-esetof")) { engSetPut(e.target.getAttribute("data-esetof"), e.target.value); keepPlace(renderEngage); return; } if (e.target.hasAttribute("data-esetname")) { keepPlace(renderEngage); return; } if (e.target.id === "engTab") { ENG.tab = e.target.value; ENG.cat = ""; try { localStorage.setItem("sp-engtab", ENG.tab); } catch (e3) {} renderEngage(); } if (e.target.id === "engCat") { ENG.cat = e.target.value; keepPlace(renderEngage); } });
   $("engBody").addEventListener("input", function (e) {
-    if (e.target.hasAttribute("data-esetname")) { var sx = S.sets.find(function (y) { return y.id === e.target.closest("[data-esetid]").getAttribute("data-esetid"); }); if (sx) { sx.name = e.target.value; save(); } return; }
+    if (e.target.hasAttribute("data-esetname")) { var sx = S.engSets.find(function (y) { return y.id === e.target.closest("[data-esetid]").getAttribute("data-esetid"); }); if (sx) { sx.name = e.target.value; save(); } return; }
     if (e.target.id === "engQ") { ENG.q = e.target.value; var pos = e.target.selectionStart; renderEngage(); var q = $("engQ"); if (q) { q.focus(); try { q.setSelectionRange(pos, pos); } catch (x) {} } }
     if (e.target.id === "engDraft") ENG.draft = e.target.value;
   });
