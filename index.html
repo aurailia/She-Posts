@@ -1611,7 +1611,7 @@
   /* A check mark only counts in the week it happened. Old marks (just "true") count for days already past this week. */
   function wkStart() { var d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return d.getTime(); }
   function markOn(v, day) { if (typeof v === "number") return v >= wkStart(); if (v === true) return day < (new Date().getDay() + 6) % 7; return false; }
-  function isOn(p, gid) { return !!(p && p.posted && markOn(p.posted[gid], p.day)); }
+  function isOn(p, gid) { return !!(p && p.posted && markOn(p.posted[gid], p.day) && (!p.date || markValid(p.posted[gid], p))); }
   var LEVELS = { free: "Free", premium: "Premium", vip: "VIP" };
   function gDays(g) { return Array.isArray(g.days) ? g.days : [0, 1, 2, 3, 4, 5, 6]; }
   function gLimit(g) { return g.limit === 0 ? 0 : (g.limit || 1); }
@@ -1652,7 +1652,7 @@
   function atOf(p) { if (!p.date || !p.time) return 0; var d = fromYmd(p.date), a = String(p.time).split(":"); d.setHours(+a[0] || 0, +a[1] || 0, 0, 0); return d.getTime(); }
   // Where a post already went: by your sending groups when you have them, otherwise a count
   function sentSummary(p) {
-    var ids = Object.keys(p.posted || {}).filter(function (g) { return p.posted[g]; });
+    var ids = postedIds(p);
     if (!ids.length) return "";
     var parts = [], left = ids.slice();
     (S.sets || []).forEach(function (x) {
@@ -1661,9 +1661,14 @@
       if (n) { parts.push(esc(x.name || "Untitled group") + " (" + n + " of " + st.ids.length + ")"); left = left.filter(function (id) { return st.ids.indexOf(id) === -1; }); }
     });
     if (left.length) parts.push(parts.length ? left.length + (left.length === 1 ? " other community" : " other communities") : left.length + (left.length === 1 ? " community" : " communities"));
-    return "Sent to " + parts.join(" \u00b7 ");
+    var at = lastSentAt(p);
+    return "Sent " + (at ? new Date(at).toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" }) + " " : "") + "to " + parts.join(" \u00b7 ");
   }
-  function anyPosted(p) { return Object.keys(p.posted || {}).some(function (g) { return p.posted[g]; }); }
+  // A "sent" mark only counts if it happened on or after the post's date. Move a post to a new date and it's ready to send again.
+  function markValid(v, p) { var start = fromYmd(dateOf(p)).getTime(); if (typeof v === "number") return v >= start; if (v === true) return start < fromYmd(ymd(new Date())).getTime(); return false; }
+  function postedIds(p) { return Object.keys(p.posted || {}).filter(function (g) { return markValid(p.posted[g], p); }); }
+  function lastSentAt(p) { return postedIds(p).reduce(function (a, g) { var v = p.posted[g]; return typeof v === "number" && v > a ? v : a; }, 0); }
+  function anyPosted(p) { return postedIds(p).length > 0; }
   // Posts that send on their own: a date and a time, not posted yet, due within the last day or later
   function autoList() {
     var now = Date.now();
@@ -4170,7 +4175,7 @@
           extra: j.fails.map(function (f) { return '<span class="sfwhy"><b>' + esc(f.name) + ":</b> " + esc(f.why) + "</span>"; }).join("") +
           j.fcFails.map(function (f) { return '<span class="sfwhy"><b>' + esc(f.name) + ", first comment:</b> " + esc(f.why) + (f.url ? ' <a href="' + esc(f.url) + '" target="_blank" rel="noopener">Open post &#8599;</a>' : "") + "</span>"; }).join("") });
       }).join("") : '<p class="hint">Nothing needs you. Posts that didn\u2019t send, or groups that skipped one, show up here.</p>'; }
-      if (ST === "sent") side += sent.length ? sent.slice(0, 20).map(function (p) { var gs = p.groups.filter(function (g) { return g.postedAt >= wk0; }), last = Math.max.apply(null, gs.map(function (g) { return g.postedAt; })); return srowHtml({ href: "#posts-sent", sent: true, img: picOf(p.id, p.title), title: p.title || "(no title)", meta: gs.length + (gs.length === 1 ? " group" : " groups") + " \u00b7 " + esc(new Date(last).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" })) }); }).join("") + '<a class="btn small" href="#posts-sent" style="margin-top:8px">See all in Went out</a>' : '<p class="hint">Posts your Assistant sends show up here.</p>';
+      if (ST === "sent") side += sent.length ? sent.slice(0, 20).map(function (p) { var gs = p.groups.filter(function (g) { return g.postedAt >= wk0; }), last = Math.max.apply(null, gs.map(function (g) { return g.postedAt; })); return srowHtml({ href: "#posts-sent", sent: true, img: picOf(p.id, p.title), title: p.title || "(no title)", meta: gs.length + (gs.length === 1 ? " group" : " groups") + " \u00b7 " + esc(new Date(last).toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })) }); }).join("") + '<a class="btn small" href="#posts-sent" style="margin-top:8px">See all in Went out</a>' : '<p class="hint">Posts your Assistant sends show up here.</p>';
     }
     h += '<div class="schedwrap"><div class="schedcal">' + cal + '</div><aside class="schedside panel">' + side + "</aside></div>";
     $("schedBody").innerHTML = h;
@@ -4181,7 +4186,7 @@
     return '<article class="fav pfav' + (sent ? " psent" : "") + '" data-sp="' + esc(p.id) + '" draggable="true">' + (sent ? '<div class="sentbar">&#10003; ' + sent + "</div>" : "") + (th ? '<img class="thumb" src="' + esc(th) + '" alt="">' : "") +
       '<div class="ft">' + esc(p.title || "Untitled post") + "</div>" +
       (p.body ? '<div class="fb">' + esc(toPlain(p.body || "")) + "</div>" : "") +
-      '<div class="fm">' + (p.time ? esc(fmtTime(p.time)) + " \u00b7 " : "") + esc(forLabel(validFor(p.for) ? p.for : "promo")) + "</div>" +
+      '<div class="fm">' + esc(fromYmd(dateOf(p)).toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" })) + (p.time ? " \u00b7 " + esc(fmtTime(p.time)) : "") + " \u00b7 " + esc(forLabel(validFor(p.for) ? p.for : "promo")) + "</div>" +
       '<div class="row">' + (inWeek(p) ? '<a class="btn small primary" href="#' + slug(p.day) + '" data-spgo="' + esc(p.id) + '">Open to post</a>' : "") + '<button class="btn small" type="button" data-sppick="' + esc(p.id) + '">Date and time</button></div></article>';
   }
   function pickPanel(p) {
