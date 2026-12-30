@@ -1893,7 +1893,14 @@
     else if (h === "threads") { show("vThreads"); renderPBar("threads"); renderTC(); aiPanel("aiTC"); }
     else if (h === "analytics" || h === "earnings") { SHOWREF = h === "earnings"; show("vStats"); statsOpen(); renderStats(); }
     else if (h === "engage") { show("vEngage"); renderEngage(true); }
-    else { if (h === "week") SC.view = "week"; show("vSched"); renderSched(); }
+    else if (h === "week" || h === "today") {
+      // Opened from the Assistant: land on today's date. Then switch the address to #schedule,
+      // so opening from the Assistant again later still jumps back to today
+      SC.view = "day"; SC.at = ymd(new Date()); SC.pick = null;
+      try { history.replaceState(null, "", location.href.split("#")[0] + "#schedule"); } catch (e) {}
+      show("vSched"); renderSched();
+    }
+    else { show("vSched"); renderSched(); }
     navNew();
     if (keep !== true) window.scrollTo(0, 0);
   }
