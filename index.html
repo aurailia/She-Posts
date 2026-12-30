@@ -966,6 +966,20 @@
   @media (max-width: 1100px) {
     .schedside .spanel { position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 80; max-height: 78vh; overflow: auto; background: #fff; padding: 16px 16px 18px; border-radius: 18px; border: 1px solid #ecdde5; box-shadow: 0 18px 50px rgba(43,16,39,.28); max-width: 560px; margin: 0 auto; }
   }
+  .imgpanel .simg { position: relative; }
+  .mainbadge { position: absolute; top: 8px; left: 8px; background: rgba(43,16,39,.78); color: #fff; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; letter-spacing: .03em; }
+  .imgtools { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 4px; }
+  .itool { flex: 1 1 auto; font: inherit; font-size: 13px; font-weight: 600; padding: 7px 10px; border-radius: 10px; border: 1px solid #e8d9e1; background: #fff; color: var(--plum); cursor: pointer; }
+  .itool:hover { border-color: #d6b36a; }
+  .itool.danger { color: #9b2c3d; }
+  .sth { position: relative; }
+  .sthmain { position: absolute; left: 4px; right: 4px; bottom: 4px; font: inherit; font-size: 10.5px; font-weight: 700; padding: 3px 2px; border: 0; border-radius: 6px; background: rgba(255,255,255,.92); color: var(--plum); cursor: pointer; }
+  .sth.add span { display: block; font-size: 11px; }
+  .repctl select { width: 100%; }
+  .repdays { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .repday { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 600; padding: 6px 10px; border-radius: 999px; border: 1.5px solid #e3cfd9; background: #fff; cursor: pointer; color: var(--plum); }
+  .repday input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .repday.on { background: #f3e4bf; border-color: #c9a24a; }
   /* Dropdowns in place of chip rows */
   .chipsel { display: none; margin: 10px 0 12px; }
   .chipsel .label { display: block; margin: 0 0 6px; }
@@ -1416,7 +1430,7 @@
     try { var raw = localStorage.getItem(KEY); if (raw) { S = JSON.parse(raw); } } catch (e) {}
     if (!S || !S.posts) S = JSON.parse(JSON.stringify(SEED));
     S.build = Object.assign({}, SEED.build, S.build || {});
-    S.groups = S.groups || []; S.offers = S.offers || []; S.favs = S.favs || []; S.refPosts = S.refPosts || []; S.refLinks = S.refLinks || []; S.tcmts = S.tcmts || []; S.drafts = S.drafts || []; S.sets = Array.isArray(S.sets) ? S.sets : []; S.engSets = Array.isArray(S.engSets) ? S.engSets : []; S.engMap = S.engMap || {};
+    S.groups = S.groups || []; S.offers = S.offers || []; S.favs = S.favs || []; S.refPosts = S.refPosts || []; S.refLinks = S.refLinks || []; S.tcmts = S.tcmts || []; S.drafts = S.drafts || []; S.sets = Array.isArray(S.sets) ? S.sets : []; S.engSets = Array.isArray(S.engSets) ? S.engSets : []; S.engMap = S.engMap || {}; S.series = Array.isArray(S.series) ? S.series : [];
     // Give starter groups their category dropdowns, even for weeks saved before we had them
     S.groups.forEach(function (g) {
       if (g.catList && g.catList.length) return;
@@ -1654,6 +1668,43 @@
   function asstPosts() { return S.posts.filter(inWeek); }
   // When a post with a date and a time goes out
   function atOf(p) { if (!p.date || !p.time) return 0; var d = fromYmd(p.date), a = String(p.time).split(":"); d.setHours(+a[0] || 0, +a[1] || 0, 0, 0); return d.getTime(); }
+  // ---------- Repeating posts ----------
+  // A repeating post keeps real dated copies on the calendar for the next 8 weeks, so sending, sent marks and auto-send work on each one.
+  var WDN = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+  function wdOf(ymdS) { var g = fromYmd(ymdS).getDay(); return g === 0 ? 6 : g - 1; }
+  function serById(id) { return id ? (S.series || []).find(function (x) { return x.id === id; }) : null; }
+  function repLabel(days) { if (!days || !days.length) return ""; if (days.length === 7) return "Every day"; if (days.length === 5 && [0, 1, 2, 3, 4].every(function (d) { return days.indexOf(d) !== -1; })) return "Every weekday"; return "Every " + days.slice().sort().map(function (d) { return WDN[d]; }).join(", "); }
+  function serFields(p) { return { for: p.for || "promo", title: p.title || "", body: p.body || "", img: p.img || "", imgs: (p.imgs || []).slice(), video: p.video || "", time: p.time || "", fc: p.fc || "", set: p.set || "" }; }
+  function seriesFill() {
+    var today = ymd(new Date()), end = new Date(); end.setDate(end.getDate() + 56); var changed = 0;
+    (S.series || []).forEach(function (sr) {
+      var d = fromYmd(sr.start > today ? sr.start : today);
+      while (d <= end) {
+        var ds = ymd(d);
+        if (ds >= sr.start && sr.days.indexOf(wdOf(ds)) !== -1 && (sr.skip || []).indexOf(ds) === -1 && !S.posts.some(function (q) { return q.series === sr.id && q.date === ds; })) {
+          var np = Object.assign({ id: uid(), posted: {}, imgPrompt: "" }, JSON.parse(JSON.stringify(serFields(sr))), { series: sr.id }); setDate(np, ds); S.posts.push(np); changed++;
+        }
+        d.setDate(d.getDate() + 1);
+      }
+    });
+    return changed;
+  }
+  // Make a post repeat on these weekdays (empty = stop). Future copies that haven't gone out are rebuilt from this post.
+  function setRepeat(p, days, mode) {
+    var from = dateOf(p), old = p.series;
+    if (old) S.posts = S.posts.filter(function (q) { return !(q.series === old && q !== p && q.date > from && !anyPosted(q)); });
+    if (old) { var os = serById(old); if (os && os.start < from) { os.until = from; S.series = S.series.filter(function (x) { return x.id !== old; }); } else S.series = S.series.filter(function (x) { return x.id !== old; }); }
+    delete p.series;
+    if (days && days.length) { var sr = Object.assign({ id: uid(), days: days.slice().sort(), mode: mode || "", start: from, skip: [] }, serFields(p)); S.series.push(sr); p.series = sr.id; seriesFill(); }
+  }
+  function repControl(days, attr, mode) {
+    days = days || [];
+    if (mode === undefined || mode === null) mode = !days.length ? "" : days.length === 7 ? "daily" : days.length === 1 ? "week" : "custom";
+    return '<div class="repctl"><select ' + attr + '="mode" aria-label="Repeat"><option value=""' + (mode === "" ? " selected" : "") + '>Doesn\u2019t repeat</option><option value="week"' + (mode === "week" ? " selected" : "") + '>Every week on this day</option><option value="daily"' + (mode === "daily" ? " selected" : "") + '>Every day</option><option value="custom"' + (mode === "custom" ? " selected" : "") + ">Pick the days</option></select>" +
+      (mode === "custom" ? '<div class="repdays">' + WDN.map(function (n, i) { return '<label class="repday' + (days.indexOf(i) !== -1 ? " on" : "") + '"><input type="checkbox" ' + attr + '="day" value="' + i + '"' + (days.indexOf(i) !== -1 ? " checked" : "") + ">" + n + "</label>"; }).join("") + "</div>" : "") + "</div>";
+  }
+  function repDaysFrom(mode, ymdS, cur) { if (mode === "daily") return [0, 1, 2, 3, 4, 5, 6]; if (mode === "week") return [wdOf(ymdS)]; if (mode === "custom") return cur && cur.length ? cur : [wdOf(ymdS)]; return []; }
+
   // Where a post already went: by your sending groups when you have them, otherwise a count
   function sentSummary(p) {
     var ids = postedIds(p);
@@ -2899,10 +2950,12 @@
 '<div class="foot"><span>&#128077; Like</span><span>&#128172; Comment</span></div></div>' +
         '<p class="edit-tip">Tap the title or the post to edit. Changes save as you type. To add a link, select the words and paste the link right over them, or tap Link. The words stay the same and the link comes with them when you copy the post. To remove a link, tap inside it and tap Link.</p>' +
       '</div><div class="side">' +
-        '<div class="panel imgpanel skool">' + (imgSrc(cur) ? '<div class="simg"><img alt="Post image" src="' + esc(imgSrc(cur)) + '"></div>' +
-          '<div class="sthumbs">' + (cur.imgs || []).map(function (x, i) { return '<div class="sth"><img alt="Image ' + (i + 2) + '" src="' + esc(x) + '"><button type="button" class="sthx" data-act="img-x" data-i="' + i + '" aria-label="Remove image ' + (i + 2) + '">&times;</button></div>'; }).join("") +
-          (imgCount(cur) < MAX_IMGS ? '<button type="button" class="sth add" data-act="img-more" aria-label="Add more images">+<span>Add more</span></button>' : "") + "</div>"
-          : '<div class="noimg" data-act="img" role="button" tabindex="0">&#128247; Add images</div>') + '</div>' +
+        // Everything for this post's pictures in one place: the main picture with its tools, the extras with Make main and Remove, and add tiles
+        '<div class="panel imgpanel skool"><span class="label">&#128247; Pictures and GIFs</span>' + (imgSrc(cur) ? '<div class="simg"><img alt="Post image" src="' + esc(imgSrc(cur)) + '"><span class="mainbadge">Main</span></div>' +
+          '<div class="imgtools"><button type="button" class="itool" data-act="img">&#8635; Replace</button><button type="button" class="itool" data-act="img-save">&#11015; Download</button><button type="button" class="itool" data-act="img-copy">&#10697; Copy</button><button type="button" class="itool danger" data-act="img-remove">&times; Remove</button></div>' : "") +
+          '<div class="sthumbs">' + (cur.imgs || []).map(function (x, i) { return '<div class="sth"><img alt="Image ' + (i + 2) + '" src="' + esc(x) + '"><button type="button" class="sthx" data-act="img-x" data-i="' + i + '" aria-label="Remove image ' + (i + 2) + '">&times;</button><button type="button" class="sthmain" data-act="img-main" data-i="' + i + '">Make main</button></div>'; }).join("") +
+          (imgCount(cur) < MAX_IMGS ? '<button type="button" class="sth add" data-act="' + (imgSrc(cur) ? "img-more" : "img") + '" aria-label="Add pictures">+<span>' + (imgSrc(cur) ? "Add more" : "Add pictures") + '</span></button><button type="button" class="sth add" data-act="gif-add" aria-label="Add a GIF">GIF<span>Add a GIF</span></button>' : "") + "</div>" +
+          (imgCount(cur) >= MAX_IMGS ? '<p class="hint" style="margin:6px 0 0">That\u2019s the most a Skool post can hold (' + MAX_IMGS + "). Remove one to add another.</p>" : "") + "</div>" +
         '<div class="panel vidpanel"><span class="label">&#127916; Video</span>' + (cur.video
           ? (ytId(cur.video) ? '<a class="vidthumb" href="' + esc(cur.video) + '" target="_blank" rel="noopener"><img alt="Video" onerror="this.parentNode.remove()" src="https://i.ytimg.com/vi/' + ytId(cur.video) + '/hqdefault.jpg"><span>&#9654;</span></a>' : "") +
             '<a class="vidlink" href="' + esc(cur.video) + '" target="_blank" rel="noopener">' + esc(cur.video.replace(/^https:\/\/(www\.)?/, "")) + ' &#8599;</a>' +
@@ -2912,6 +2965,9 @@
         '<div class="panel thispost"><span class="label">Move this post</span><div class="tpgrid">' +
           '<label for="moveDay">Day<select id="moveDay">' + dayOptions(d) + '</select></label>' +
           '<label for="moveFor">It\u2019s for<select id="moveFor">' + forOptions(cf) + '</select></label></div>' +
+          '<span class="label" style="margin-top:12px">Repeat</span>' + repControl(serById(cur.series) ? serById(cur.series).days : [], "data-drep", serById(cur.series) ? serById(cur.series).mode || null : null) +
+          (serById(cur.series) ? '<p class="hint" style="margin:4px 0 0">' + esc(repLabel(serById(cur.series).days)) + ". Changing this updates every one coming up that hasn\u2019t gone out yet.</p>" +
+            '<div class="row" style="margin-top:8px"><button class="btn small" type="button" data-act="rep-sync">Use this version for every repeat</button></div>' : "") +
           (mineGroups().length || (S.offers || []).length ? "" : '<p class="hint" style="margin:8px 0 0">Add your offers or your own community in <a href="#groups" style="color:var(--gold)">Promo groups</a> and they show up here.</p>') +
           '<div class="row" style="margin-top:12px"><button class="btn small danger" type="button" data-act="delete">Delete this post</button></div></div>' +
         '<div class="panel"><span class="label">Copy</span><div class="row">' +
@@ -2920,12 +2976,8 @@
           '<button class="btn small' + (favOf(cur) ? " faved" : "") + '" type="button" data-act="fav" aria-pressed="' + !!favOf(cur) + '">' + (favOf(cur) ? "&#9733; Favorite" : "&#9734; Add to favorites") + "</button>" +
           (refOfPost(cur) ? '<a class="btn small" href="#referrals">&#10003; In Referral posts</a>' : '<button class="btn small" type="button" data-act="ref">&#128279; Save as referral post</button>') +
           (cur.imgPrompt ? '<button class="btn small" type="button" data-act="copy-img">Copy image prompt</button>' : "") +
-        "</div>" + (DAYREF === cur.id ? '<div class="favref"><label for="drFor">Which community or product is it for?</label><input type="text" id="drFor" list="drForList" placeholder="Start typing a community name"><datalist id="drForList">' + refLinks().map(function (c) { return '<option value="' + esc(c.name) + '"></option>'; }).join("") + '</datalist><div class="row"><button class="btn primary small" type="button" data-act="ref-save">Add to Referral posts</button><button class="btn small" type="button" data-act="ref-cancel">Cancel</button></div></div>' : "") + '<div class="row">' +
-          '<button class="btn small" type="button" data-act="img">' + (imgSrc(cur) ? "Change main image" : "Add images") + "</button>" +
-          (imgSrc(cur) && imgCount(cur) < MAX_IMGS ? '<button class="btn small" type="button" data-act="img-more">+ Add more images</button>' : "") +
-          (imgCount(cur) < MAX_IMGS ? '<button class="btn small" type="button" data-act="gif-add">+ Add a GIF</button>' : "") +
-          (imgSrc(cur) ? '<button class="btn primary small" type="button" data-act="img-save">&#11015; Download image</button><button class="btn small" type="button" data-act="img-copy">Copy image</button><button class="btn small" type="button" data-act="img-remove">Remove image</button>' : "") +
-        "</div></div>" +
+        "</div>" + (DAYREF === cur.id ? '<div class="favref"><label for="drFor">Which community or product is it for?</label><input type="text" id="drFor" list="drForList" placeholder="Start typing a community name"><datalist id="drForList">' + refLinks().map(function (c) { return '<option value="' + esc(c.name) + '"></option>'; }).join("") + '</datalist><div class="row"><button class="btn primary small" type="button" data-act="ref-save">Add to Referral posts</button><button class="btn small" type="button" data-act="ref-cancel">Cancel</button></div></div>' : "") +
+        "</div>" +
         '<details class="panel wipfold" id="wipFold"' + (wipOpen ? " open" : "") + '><summary><span class="label" style="margin:0">Where I’m posting</span><span class="progress">' + done + " of " + today.length + " done</span><span class=\"wiphint\">Posting by hand or from your phone? Open this.</span></summary>" +
           (today.length ? '<div class="glist">' + today.map(function (g) {
             var lim = g.mine ? 0 : gLimit(g), used = usedOn(g, d), mine = isOn(cur, g.id), full = lim && used >= lim && !mine;
@@ -3107,6 +3159,14 @@
     if (e.target.id === "postSel") { curPost[curDay] = e.target.value; renderDay(curDay); return; }
     if (e.target.id === "moveFor") { var mf = curP(); mf.for = e.target.value; save(); if (!visible(mf)) { delete curPost[curDay]; toast("Moved to " + showLabel(mf.for) + ". Switch Showing to see it."); } else toast("Moved to " + forLabel(mf.for)); renderDay(curDay); return; }
     if (e.target.id === "pFor") { var pf = curP(); pf.for = e.target.value; save(); if (!visible(pf)) { delete curPost[curDay]; toast("Moved to " + showLabel(pf.for) + ". Switch Showing to see it."); } else toast("Set to " + forLabel(pf.for)); renderDay(curDay); return; }
+    if (e.target.hasAttribute && e.target.hasAttribute("data-drep")) {
+      var rp = curP(), md = document.querySelector('[data-drep="mode"]'), pk = [].slice.call(document.querySelectorAll('[data-drep="day"]:checked')).map(function (x) { return +x.value; });
+      var cur0 = serById(rp.series) ? serById(rp.series).days : [];
+      var nd = repDaysFrom(md ? md.value : "", dateOf(rp), md && md.value === "custom" ? (e.target.getAttribute("data-drep") === "mode" && !cur0.length ? [wdOf(dateOf(rp))] : pk) : null);
+      if (md && md.value === "custom" && !nd.length) nd = [wdOf(dateOf(rp))];
+      if (!rp.date) setDate(rp, dateOf(rp));
+      setRepeat(rp, nd, md ? md.value : ""); save(); toast(nd.length ? repLabel(nd) + " \u2726" : "This post won\u2019t repeat anymore"); renderDay(curDay); return;
+    }
     if (e.target.id !== "moveDay") return;
     var p = curP(); p.day = +e.target.value; save(); toast("Moved to " + DAYS[p.day]); renderDay(curDay);
   });
@@ -3163,6 +3223,8 @@
       });
     }
     if (act === "img-more") { pickFor = p.id; pickMore = true; picker.multiple = true; picker.click(); }
+    if (act === "rep-sync") { var srs = serById(p.series); if (srs) { Object.assign(srs, JSON.parse(JSON.stringify(serFields(p)))); var today0 = ymd(new Date()), n0 = 0; S.posts.forEach(function (q) { if (q !== p && q.series === srs.id && q.date >= today0 && !anyPosted(q)) { Object.assign(q, JSON.parse(JSON.stringify(serFields(p)))); n0++; } }); save(); toast(n0 ? "Updated " + n0 + " coming repeats \u2726" : "Saved for the repeats coming up \u2726"); } }
+    if (act === "img-main") { var mi = +a.getAttribute("data-i"), arr = p.imgs || []; if (arr[mi]) { var was = p.img; p.img = arr[mi]; if (was) arr[mi] = was; else arr.splice(mi, 1); p.imgId = ""; save(); renderDay(curDay); toast("That\u2019s your main picture now"); } }
     if (act === "img-x") { var xi = +a.getAttribute("data-i"); (p.imgs || []).splice(xi, 1); save(); renderDay(curDay); toast("Image removed"); }
     if (act === "ref") { DAYREF = p.id; renderDay(curDay); var di = $("drFor"); if (di) di.focus(); return; }
     if (act === "ref-cancel") { DAYREF = null; renderDay(curDay); return; }
@@ -3194,7 +3256,7 @@
     if (act === "vid-remove") { p.video = ""; save(); renderDay(curDay); toast("Video removed"); return; }
     if (act === "vid-copy") { copy(p.video || "", "Video link copied"); return; }
     if (act === "img-remove") { var nx = (p.imgs || []).shift(); p.img = nx || ""; p.imgId = ""; save(); renderDay(curDay); }
-    if (act === "delete") arm(a, "Delete this post", "Tap again to delete", function () { S.posts = S.posts.filter(function (x) { return x.id !== p.id; }); delete curPost[curDay]; save(); toast("Post deleted"); renderDay(curDay); });
+    if (act === "delete") arm(a, "Delete this post", "Tap again to delete", function () { var sr1 = serById(p.series); if (sr1) { sr1.skip = sr1.skip || []; sr1.skip.push(dateOf(p)); } S.posts = S.posts.filter(function (x) { return x.id !== p.id; }); delete curPost[curDay]; save(); toast("Post deleted"); renderDay(curDay); });
   });
 
   /* ---------- build ---------- */
@@ -4026,7 +4088,7 @@
       '<label class="label" for="cmpVid" style="margin-top:10px">Video link (optional)</label><input type="url" id="cmpVid" placeholder="Paste a YouTube, Loom or Vimeo link" value="' + esc(c.vid) + '">' +
       '<div class="cmpuse"><div class="label" style="margin-top:14px">' + (isRef || isFav || isTc ? "Also use it for (optional)" : "What\u2019s it for? Pick any. Pick none to just save it.") + "</div>" +
       '<label class="check"><input type="checkbox" data-cuse="sched"' + (c.use.sched ? " checked" : "") + "> &#128197; Schedule it</label>" +
-      (c.use.sched ? '<div class="cmpsub"><div class="row" style="gap:8px;margin:0"><input type="date" id="cmpDate" aria-label="Which date" value="' + esc(c.date) + '"><input type="time" id="cmpTime" aria-label="What time (optional)" value="' + esc(c.time || "") + '"></div><p class="hint" style="margin:2px 0 0">Add a time and your Assistant sends it on its own. Leave it empty to just plan it.</p><label class="label" for="cmpFc" style="margin-top:6px">First comment (optional)</label><textarea id="cmpFc" rows="2" placeholder="Like: Drop a GIF once you join! \ud83d\udc47">' + esc(c.fc || "") + '</textarea><p class="hint" style="margin:2px 0 0">It goes on your post in every group, about 10 seconds after it\u2019s up. People comment more when someone already has.</p><select id="cmpFor" aria-label="Who it\u2019s for">' + forOptions(c.forv) + "</select>" + ((S.sets || []).length ? '<label class="label" for="cmpSet" style="margin-top:6px">Send to</label><select id="cmpSet" aria-label="Send to">' + setOptions(c.set) + "</select>" : "") + (mg.length ? "" : '<p class="hint" style="margin:4px 0 0">To post in your own community, add it in <a href="#groups">Promo groups</a>.</p>') + "</div>" : "") +
+      (c.use.sched ? '<div class="cmpsub"><div class="row" style="gap:8px;margin:0"><input type="date" id="cmpDate" aria-label="Which date" value="' + esc(c.date) + '"><input type="time" id="cmpTime" aria-label="What time (optional)" value="' + esc(c.time || "") + '"></div><p class="hint" style="margin:2px 0 0">Add a time and your Assistant sends it on its own. Leave it empty to just plan it.</p><label class="label" style="margin-top:6px">Repeat</label>' + repControl(c.repDays || [], "data-crep", c.repMode || "") + '<p class="hint" style="margin:2px 0 0">For something you promote on the same days every week. It shows up on each of those days, and you can still change or skip any one of them.</p><label class="label" for="cmpFc" style="margin-top:6px">First comment (optional)</label><textarea id="cmpFc" rows="2" placeholder="Like: Drop a GIF once you join! \ud83d\udc47">' + esc(c.fc || "") + '</textarea><p class="hint" style="margin:2px 0 0">It goes on your post in every group, about 10 seconds after it\u2019s up. People comment more when someone already has.</p><select id="cmpFor" aria-label="Who it\u2019s for">' + forOptions(c.forv) + "</select>" + ((S.sets || []).length ? '<label class="label" for="cmpSet" style="margin-top:6px">Send to</label><select id="cmpSet" aria-label="Send to">' + setOptions(c.set) + "</select>" : "") + (mg.length ? "" : '<p class="hint" style="margin:4px 0 0">To post in your own community, add it in <a href="#groups">Promo groups</a>.</p>') + "</div>" : "") +
       (isFav ? "" : '<label class="check"><input type="checkbox" data-cuse="fav"' + (c.use.fav ? " checked" : "") + "> &#9733; Add to favorites</label>") +
       (isRef ? "" : '<label class="check"><input type="checkbox" data-cuse="ref"' + (c.use.ref ? " checked" : "") + "> &#128176; Referral post</label>") +
       (c.use.ref || isRef ? '<div class="cmpsub"><label class="label" for="cmpRefFor">Which community or product is it for?</label><input type="text" id="cmpRefFor" list="cmpRefList" placeholder="Start typing a community name" value="' + esc(c.refFor) + '"><datalist id="cmpRefList">' + comms.map(function (x) { return '<option value="' + esc(x.name) + '">'; }).join("") + refLinks().map(function (x) { return '<option value="' + esc(x.name) + '">'; }).join("") + '</datalist><label class="label" for="cmpRefLink" style="margin-top:8px">Your referral link (optional)</label><input type="url" id="cmpRefLink" placeholder="https://www.skool.com/...?ref=..." value="' + esc(c.refLink) + '"></div>' : "") +
@@ -4044,6 +4106,8 @@
     if (v("cmpVid") !== null) CMP.vid = v("cmpVid").trim();
     if (v("cmpDate") !== null) CMP.date = v("cmpDate") || ymd(new Date());
     if (v("cmpTime") !== null) CMP.time = v("cmpTime");
+    var rmode = document.querySelector('[data-crep="mode"]');
+    if (rmode) { CMP.repMode = rmode.value; var picked = [].slice.call(document.querySelectorAll('[data-crep="day"]:checked')).map(function (x) { return +x.value; }); CMP.repDays = repDaysFrom(rmode.value, CMP.date || ymd(new Date()), rmode.value === "custom" ? picked : null); }
     if (v("cmpFc") !== null) CMP.fc = v("cmpFc");
     if (v("cmpSet") !== null) CMP.set = v("cmpSet");
     if (v("cmpFor") !== null) CMP.forv = v("cmpFor");
@@ -4063,6 +4127,7 @@
     if (b.hasAttribute("data-csave")) { cmpSave(b); return; }
   });
   $("cmpWrap").addEventListener("change", function (e) {
+    if (CMP && e.target.hasAttribute && e.target.hasAttribute("data-crep")) { cmpRead(); renderCmp(); return; }
     var u = e.target.getAttribute && e.target.getAttribute("data-cuse"); if (!u || !CMP) return;
     cmpRead(); CMP.use[u] = e.target.checked; renderCmp();
   });
@@ -4092,7 +4157,7 @@
       if (c.edit && c.edit.kind === "draft") { var d0 = pSource("draft", c.edit.id); if (d0) { d0.title = title; d0.body = body; d0.img = c.imgs[0] || ""; d0.imgs = c.imgs.slice(1); d0.gif = c.gif; d0.video = vid; } }
       if (isFav) { var f0 = pSource("fav", c.edit.id); if (f0) { f0.title = title; f0.body = body; f0.img = pics[0] || ""; f0.video = vid; } }
       if (isTc) { var t0 = pSource("tc", c.edit.id); if (t0) { t0.about = c.tcAbout; t0.title = title.slice(0, 60); t0.text = body; t0.gif = c.gif; t0.pic = c.imgs[0] || ""; t0.vid = vid; } }
-      if (c.use.sched) { var np = { id: uid(), for: validFor(c.forv) ? c.forv : "promo", title: title, body: body, img: pics[0] || "", imgs: pics.slice(1), video: vid, imgPrompt: "", posted: {}, time: c.time || "", fc: (c.fc || "").trim(), set: promoish(validFor(c.forv) ? c.forv : "promo") && setById(c.set) ? c.set : "" }; setDate(np, c.date); S.posts.push(np); done.push(fromYmd(c.date).toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" })); }
+      if (c.use.sched) { var np = { id: uid(), for: validFor(c.forv) ? c.forv : "promo", title: title, body: body, img: pics[0] || "", imgs: pics.slice(1), video: vid, imgPrompt: "", posted: {}, time: c.time || "", fc: (c.fc || "").trim(), set: promoish(validFor(c.forv) ? c.forv : "promo") && setById(c.set) ? c.set : "" }; setDate(np, c.date); S.posts.push(np); if ((c.repDays || []).length) setRepeat(np, c.repDays, c.repMode); done.push(fromYmd(c.date).toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" })); }
       if (c.use.fav) { S.favs.unshift({ id: uid(), title: title, body: body, img: pics[0] || "", for: validFor(c.forv) ? c.forv : "promo", video: vid, savedAt: now }); done.push("favorites"); }
       if (c.use.ref && !isRef) { S.refPosts.unshift(refFields({ id: "r" + uid(), savedAt: now, lastAt: 0, only: null })); done.push("Referral posts"); }
       if (c.use.tc && !isTc) { S.tcmts.push({ id: uid(), about: c.tcAbout, title: title.slice(0, 60), text: body, gif: c.gif, pic: c.imgs[0] || "", vid: vid }); done.push("Thread comments"); }
@@ -4116,7 +4181,7 @@
   function chipHtml(x, big) {
     var p = x.p, mine = isMine(p.for), past = x.d < ymd(new Date()), th = p.img || (p.imgs || [])[0] || "";
     var js0 = autoOf(p), badge = !atOf(p) ? "" : !js0 ? "&#9203; " : js0.status === "done" && !js0.fails.length ? "&#10003; " : js0.status === "missed" || (js0.status === "done" && js0.fails.length) ? "&#9888; " : "&#9203; ";
-    var who = mine ? forLabel(p.for) : setById(p.set) ? setById(p.set).name : "Promo";
+    var who = (mine ? forLabel(p.for) : setById(p.set) ? setById(p.set).name : "Promo") + (serById(p.series) ? " \u00b7 \u21bb" : "");
     if (anyPosted(p)) badge = '<span class="sentmark">&#10003; Sent</span> ';
     if (big) return '<div class="schip scard' + (mine ? " mine" : "") + (past ? " past" : "") + (SC.pick === p.id ? " on" : "") + '" draggable="true" data-sp="' + esc(p.id) + '" title="' + esc(p.title || "Untitled post") + '">' +
       (th ? '<img src="' + esc(th) + '" alt="">' : "") + '<div class="sct">' + esc(p.title || "Untitled post") + "</div>" +
@@ -4156,6 +4221,7 @@
       }
       cal += "</div>";
     }
+    if (seriesFill()) save(true);
     var side = "";
     // Every side list uses the same row: picture, title, details, and a Sent mark when it went out
     function picOf(id, title) {
@@ -4197,7 +4263,7 @@
     return '<article class="fav pfav' + (sent ? " psent" : "") + '" data-sp="' + esc(p.id) + '" draggable="true">' + (sent ? '<div class="sentbar">&#10003; ' + sent + "</div>" : "") + (th ? '<img class="thumb" src="' + esc(th) + '" alt="">' : "") +
       '<div class="ft">' + esc(p.title || "Untitled post") + "</div>" +
       (p.body ? '<div class="fb">' + esc(toPlain(p.body || "")) + "</div>" : "") +
-      '<div class="fm">' + esc(fromYmd(dateOf(p)).toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" })) + (p.time ? " \u00b7 " + esc(fmtTime(p.time)) : "") + " \u00b7 " + esc(forLabel(validFor(p.for) ? p.for : "promo")) + "</div>" +
+      '<div class="fm">' + esc(fromYmd(dateOf(p)).toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" })) + (p.time ? " \u00b7 " + esc(fmtTime(p.time)) : "") + " \u00b7 " + esc(forLabel(validFor(p.for) ? p.for : "promo")) + (serById(p.series) ? " \u00b7 \u21bb " + esc(repLabel(serById(p.series).days)) : "") + "</div>" +
       '<div class="row">' + (inWeek(p) ? '<a class="btn small primary" href="#' + slug(p.day) + '" data-spgo="' + esc(p.id) + '">Open to post</a>' : "") + '<button class="btn small" type="button" data-sppick="' + esc(p.id) + '">Date and time</button></div></article>';
   }
   function pickPanel(p) {
@@ -4215,6 +4281,7 @@
         return '<p class="hint sauto">&#9203; Sends on its own at ' + esc(fmtTime(p.time)) + (hasAssistant ? "" : ". Open your Assistant once so it gets this post") + ". Keep Chrome open and your computer awake.</p>";
       })() +
       ((S.sets || []).length && promoish(pFor(p)) ? '<label class="label" style="margin:8px 0 4px">Send to</label><select data-spset aria-label="Send to">' + setOptions(p.set || "") + "</select>" : "") +
+      '<label class="label" style="margin:8px 0 4px">Repeat</label>' + repControl(serById(p.series) ? serById(p.series).days : [], "data-sprep", serById(p.series) ? serById(p.series).mode || null : null) + (serById(p.series) ? '<p class="hint" style="margin:4px 0 0">' + esc(repLabel(serById(p.series).days)) + ". Changing this updates every one coming up that hasn\u2019t gone out yet.</p>" : "") +
       '<label class="label" style="margin:8px 0 4px">First comment (optional)</label><textarea class="spfc" data-spfc rows="2" placeholder="Like: Drop a GIF once you join! \ud83d\udc47">' + esc(p.fc || "") + "</textarea>" +
       '<div class="row"><button class="btn small primary" type="button" data-spdup>Duplicate</button>' + (inWeek(p) ? '<a class="btn small" href="#' + slug(p.day) + '" data-spopen>Open on My week</a>' : "") + '<button class="btn small danger" type="button" data-spdel>Delete</button></div>' +
       "</div>";
@@ -4239,7 +4306,7 @@
     if (e.target.closest("[data-spx]")) { SC.pick = null; renderSched(); return; }
     if (e.target.closest("[data-spopen]")) { curPost[p.day] = p.id; return; }
     if (e.target.closest("[data-spdup]")) { var c = JSON.parse(JSON.stringify(p)); c.id = uid(); c.posted = {}; delete c.ref; setDate(c, dateOf(p)); c.img = p.img; c.imgs = (p.imgs || []).slice(); S.posts.push(c); SC.pick = c.id; save(); renderSched(); toast("Copied. Drag it to another day, or change its date."); return; }
-    var del = e.target.closest("[data-spdel]"); if (del) { arm(del, "Delete", "Tap again to delete", function () { S.posts = S.posts.filter(function (x) { return x !== p; }); SC.pick = null; save(); renderSched(); toast("Post deleted"); }); }
+    var del = e.target.closest("[data-spdel]"); if (del) { arm(del, "Delete", "Tap again to delete", function () { var sr0 = serById(p.series); if (sr0) { sr0.skip = sr0.skip || []; sr0.skip.push(dateOf(p)); } S.posts = S.posts.filter(function (x) { return x !== p; }); SC.pick = null; save(); renderSched(); toast("Post deleted"); }); }
   });
   $("schedBody").addEventListener("change", function (e) {
     var pn = e.target.closest("[data-spanel]"); if (!pn) return;
@@ -4248,6 +4315,13 @@
     if (e.target.hasAttribute("data-sptime")) p.time = e.target.value;
     if (e.target.hasAttribute("data-spfc")) p.fc = e.target.value.trim();
     if (e.target.hasAttribute("data-spset")) { p.set = e.target.value || ""; if (!p.set) delete p.set; }
+    if (e.target.hasAttribute("data-sprep")) {
+      var md = document.querySelector('[data-sprep="mode"]'), pk = [].slice.call(document.querySelectorAll('[data-sprep="day"]:checked')).map(function (x) { return +x.value; });
+      var cur0 = serById(p.series) ? serById(p.series).days : [];
+      var nd = repDaysFrom(md ? md.value : "", dateOf(p), md && md.value === "custom" ? (e.target.getAttribute("data-sprep") === "mode" && !cur0.length ? [wdOf(dateOf(p))] : pk) : null);
+      if (md && md.value === "custom" && !nd.length) nd = [wdOf(dateOf(p))];
+      setRepeat(p, nd, md ? md.value : ""); save(); renderSched(); toast(nd.length ? repLabel(nd) + " \u2726" : "This post won\u2019t repeat anymore"); return;
+    }
     save(); renderSched(); toast("Saved \u2726");
   });
   // Drag a post to another day
