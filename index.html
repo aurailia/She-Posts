@@ -1860,6 +1860,15 @@
   }
   function route(keep) {
     var raw = (location.hash || "").replace("#", "");
+    // From the Assistant's Edit button: #edit-<post id> opens that post
+    if (raw.indexOf("edit-") === 0) {
+      var eid = decodeURIComponent(raw.slice(5)), ep = (S.posts || []).find(function (x) { return x.id === eid; });
+      var base0 = location.href.split("#")[0];
+      if (ep && inWeek(ep)) { curPost[ep.day] = ep.id; location.replace(base0 + "#" + slug(ep.day)); return; }
+      if (ep) { SC.view = "day"; SC.at = dateOf(ep); SC.pick = ep.id; }
+      location.replace(base0 + "#schedule"); if (!ep) toast("Couldn\u2019t find that post. It may have been deleted.");
+      return;
+    }
     if (raw.indexOf("import-") === 0) {
       try { history.replaceState(null, "", location.href.split("#")[0] + "#week"); } catch (e) {}
       show("vSched"); renderSched(); return;
