@@ -980,6 +980,13 @@
   .repday { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 600; padding: 6px 10px; border-radius: 999px; border: 1.5px solid #e3cfd9; background: #fff; cursor: pointer; color: var(--plum); }
   .repday input { position: absolute; opacity: 0; width: 1px; height: 1px; }
   .repday.on { background: #f3e4bf; border-color: #c9a24a; }
+  .sth[draggable="true"], .cmpimg[draggable="true"] { cursor: grab; }
+  .sth.dragging { opacity: .4; }
+  .sth.over { outline: 2px dashed #c9a24a; outline-offset: 2px; }
+  .sthn { position: absolute; left: 4px; top: 4px; background: rgba(43,16,39,.78); color: #fff; font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 999px; }
+  .sthmv { position: absolute; left: 0; right: 0; bottom: 4px; display: flex; justify-content: center; gap: 4px; }
+  .sthmv button { font: inherit; font-size: 12px; font-weight: 700; width: 24px; height: 22px; border: 0; border-radius: 6px; background: rgba(255,255,255,.92); color: var(--plum); cursor: pointer; padding: 0; }
+  .cmpimg { position: relative; }
   /* Dropdowns in place of chip rows */
   .chipsel { display: none; margin: 10px 0 12px; }
   .chipsel .label { display: block; margin: 0 0 6px; }
@@ -2962,8 +2969,9 @@
         // Everything for this post's pictures in one place: the main picture with its tools, the extras with Make main and Remove, and add tiles
         '<div class="panel imgpanel skool"><span class="label">&#128247; Pictures and GIFs</span>' + (imgSrc(cur) ? '<div class="simg"><img alt="Post image" src="' + esc(imgSrc(cur)) + '"><span class="mainbadge">Main</span></div>' +
           '<div class="imgtools"><button type="button" class="itool" data-act="img">&#8635; Replace</button><button type="button" class="itool" data-act="img-save">&#11015; Download</button><button type="button" class="itool" data-act="img-copy">&#10697; Copy</button><button type="button" class="itool danger" data-act="img-remove">&times; Remove</button></div>' : "") +
-          '<div class="sthumbs">' + (cur.imgs || []).map(function (x, i) { return '<div class="sth"><img alt="Image ' + (i + 2) + '" src="' + esc(x) + '"><button type="button" class="sthx" data-act="img-x" data-i="' + i + '" aria-label="Remove image ' + (i + 2) + '">&times;</button><button type="button" class="sthmain" data-act="img-main" data-i="' + i + '">Make main</button></div>'; }).join("") +
+          (function () { var all = imgSrc(cur) ? [imgSrc(cur)].concat(cur.imgs || []) : []; return '<div class="sthumbs" data-imgorder>' + (all.length > 1 ? all.map(function (x, i) { return '<div class="sth" draggable="true" data-ord="' + i + '"><img alt="Image ' + (i + 1) + '" src="' + esc(x) + '"><span class="sthn">' + (i === 0 ? "Main" : i + 1) + "</span>" + (i > 0 ? '<button type="button" class="sthx" data-act="img-x" data-i="' + (i - 1) + '" aria-label="Remove image ' + (i + 1) + '">&times;</button>' : "") + '<span class="sthmv">' + (i > 0 ? '<button type="button" data-act="img-mv" data-i="' + i + '" data-d="-1" aria-label="Move left">&#8592;</button>' : "") + (i < all.length - 1 ? '<button type="button" data-act="img-mv" data-i="' + i + '" data-d="1" aria-label="Move right">&#8594;</button>' : "") + "</span></div>"; }).join("") : ""); })() +
           (imgCount(cur) < MAX_IMGS ? '<button type="button" class="sth add" data-act="' + (imgSrc(cur) ? "img-more" : "img") + '" aria-label="Add pictures">+<span>' + (imgSrc(cur) ? "Add more" : "Add pictures") + '</span></button><button type="button" class="sth add" data-act="gif-add" aria-label="Add a GIF">GIF<span>Add a GIF</span></button>' : "") + "</div>" +
+          (imgCount(cur) > 1 ? '<p class="hint" style="margin:6px 0 0">Drag the pictures to change their order, or use the arrows. The first one is your main picture.</p>' : "") +
           (imgCount(cur) >= MAX_IMGS ? '<p class="hint" style="margin:6px 0 0">That\u2019s the most a Skool post can hold (' + MAX_IMGS + "). Remove one to add another.</p>" : "") + "</div>" +
         '<div class="panel vidpanel"><span class="label">&#127916; Video</span>' + (cur.video
           ? (ytId(cur.video) ? '<a class="vidthumb" href="' + esc(cur.video) + '" target="_blank" rel="noopener"><img alt="Video" onerror="this.parentNode.remove()" src="https://i.ytimg.com/vi/' + ytId(cur.video) + '/hqdefault.jpg"><span>&#9654;</span></a>' : "") +
@@ -3164,6 +3172,12 @@
   $("postSlot").addEventListener("change", function (e) { if (e.target.id === "postSel") { curPost[curDay] = e.target.value; renderDay(curDay); } });
   $("postSlot").addEventListener("click", function (e) { var b = e.target.closest && e.target.closest('[data-act="paste-here"]'); if (b) { var da = $("dayAdd"); if (da) { da.hidden = false; $("dayAddText").focus(); } } });
   $("dayBody").addEventListener("toggle", function (e) { if (e.target.id === "wipFold") wipOpen = e.target.open; }, true);
+  // Drag pictures into a new order on a post
+  var imgDrag = null;
+  $("dayBody").addEventListener("dragstart", function (e) { var t = e.target.closest && e.target.closest("[data-ord]"); if (!t) return; imgDrag = +t.getAttribute("data-ord"); t.classList.add("dragging"); try { e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", "img"); } catch (er) {} });
+  $("dayBody").addEventListener("dragover", function (e) { if (imgDrag === null) return; var t = e.target.closest("[data-ord]"); if (!t) return; e.preventDefault(); [].forEach.call(document.querySelectorAll(".sth.over"), function (x) { x.classList.remove("over"); }); t.classList.add("over"); });
+  $("dayBody").addEventListener("drop", function (e) { if (imgDrag === null) return; var t = e.target.closest("[data-ord]"); e.preventDefault(); if (t) { var to = +t.getAttribute("data-ord"), p = curP(); if (p && to !== imgDrag) { var all2 = [imgSrc(p)].concat(p.imgs || []), mv2 = all2.splice(imgDrag, 1)[0]; all2.splice(to, 0, mv2); p.img = all2[0]; p.imgs = all2.slice(1); p.imgId = ""; save(); renderDay(curDay); toast(to === 0 ? "That\u2019s your main picture now" : "Moved \u2726"); } } imgDrag = null; });
+  $("dayBody").addEventListener("dragend", function () { imgDrag = null; [].forEach.call(document.querySelectorAll(".sth.dragging, .sth.over"), function (x) { x.classList.remove("dragging", "over"); }); });
   $("dayBody").addEventListener("change", function (e) {
     if (e.target.id === "postSel") { curPost[curDay] = e.target.value; renderDay(curDay); return; }
     if (e.target.id === "moveFor") { var mf = curP(); mf.for = e.target.value; save(); if (!visible(mf)) { delete curPost[curDay]; toast("Moved to " + showLabel(mf.for) + ". Switch Showing to see it."); } else toast("Moved to " + forLabel(mf.for)); renderDay(curDay); return; }
@@ -3233,7 +3247,8 @@
     }
     if (act === "img-more") { pickFor = p.id; pickMore = true; picker.multiple = true; picker.click(); }
     if (act === "rep-sync") { var srs = serById(p.series); if (srs) { Object.assign(srs, JSON.parse(JSON.stringify(serFields(p)))); var today0 = ymd(new Date()), n0 = 0; S.posts.forEach(function (q) { if (q !== p && q.series === srs.id && q.date >= today0 && !anyPosted(q)) { Object.assign(q, JSON.parse(JSON.stringify(serFields(p)))); n0++; } }); save(); toast(n0 ? "Updated " + n0 + " coming repeats \u2726" : "Saved for the repeats coming up \u2726"); } }
-    if (act === "img-main") { var mi = +a.getAttribute("data-i"), arr = p.imgs || []; if (arr[mi]) { var was = p.img; p.img = arr[mi]; if (was) arr[mi] = was; else arr.splice(mi, 1); p.imgId = ""; save(); renderDay(curDay); toast("That\u2019s your main picture now"); } }
+    if (act === "img-mv") { var all1 = [imgSrc(p)].concat(p.imgs || []), fi = +a.getAttribute("data-i"), ti = fi + (+a.getAttribute("data-d")); if (ti >= 0 && ti < all1.length) { var mv = all1.splice(fi, 1)[0]; all1.splice(ti, 0, mv); p.img = all1[0]; p.imgs = all1.slice(1); p.imgId = ""; save(); renderDay(curDay); } }
+    if (act === "img-main") { var mi = +a.getAttribute("data-i"), arr = p.imgs || []; if (arr[mi]) { var was = imgSrc(p); p.img = arr[mi]; if (was) arr[mi] = was; else arr.splice(mi, 1); p.imgId = ""; save(); renderDay(curDay); toast("That\u2019s your main picture now"); } }
     if (act === "img-x") { var xi = +a.getAttribute("data-i"); (p.imgs || []).splice(xi, 1); save(); renderDay(curDay); toast("Image removed"); }
     if (act === "ref") { DAYREF = p.id; renderDay(curDay); var di = $("drFor"); if (di) di.focus(); return; }
     if (act === "ref-cancel") { DAYREF = null; renderDay(curDay); return; }
@@ -4086,7 +4101,7 @@
   function renderCmp() {
     if (!CMP) return;
     var c = CMP, isRef = c.edit && c.edit.kind === "ref", isFav = c.edit && c.edit.kind === "fav", isTc = c.edit && c.edit.kind === "tc";
-    var media = c.imgs.map(function (src, i) { return '<span class="cmpimg"><img src="' + esc(src) + '" alt="Image ' + (i + 1) + '"><button type="button" class="cmpx" data-cimgx="' + i + '" aria-label="Remove image">&times;</button></span>'; }).join("") +
+    var media = c.imgs.map(function (src, i) { return '<span class="cmpimg" draggable="true" data-cord="' + i + '"><img src="' + esc(src) + '" alt="Image ' + (i + 1) + '"><button type="button" class="cmpx" data-cimgx="' + i + '" aria-label="Remove image">&times;</button>' + (c.imgs.length > 1 ? '<span class="sthn">' + (i === 0 ? "Main" : i + 1) + '</span><span class="sthmv">' + (i > 0 ? '<button type="button" data-cimgmv="' + i + '" data-d="-1" aria-label="Move left">&#8592;</button>' : "") + (i < c.imgs.length - 1 ? '<button type="button" data-cimgmv="' + i + '" data-d="1" aria-label="Move right">&#8594;</button>' : "") + "</span>" : "") + "</span>"; }).join("") +
       (c.gif ? '<span class="cmpimg"><img src="' + esc(c.gif.small) + '" alt="Your GIF"><button type="button" class="cmpx" data-cgifx aria-label="Remove GIF">&times;</button></span>' : "");
     var tcA = tcAbouts(), comms = refComms(), mg = mineGroups();
     var h = '<div class="cmphead"><h2 id="cmpH">' + (c.edit ? "Edit post" : "Build a post") + '</h2><button class="btn small" type="button" data-cclose>Close</button></div>' +
@@ -4131,10 +4146,16 @@
     if (b.hasAttribute("data-cclose")) { cmpClose(); return; }
     if (b.hasAttribute("data-cimg")) { cmpPick.value = ""; cmpPick.click(); return; }
     if (b.hasAttribute("data-cimgx")) { CMP.imgs.splice(+b.getAttribute("data-cimgx"), 1); renderCmp(); return; }
+    if (b.hasAttribute("data-cimgmv")) { cmpRead(); var ci = +b.getAttribute("data-cimgmv"), cj = ci + (+b.getAttribute("data-d")); if (cj >= 0 && cj < CMP.imgs.length) { var cm = CMP.imgs.splice(ci, 1)[0]; CMP.imgs.splice(cj, 0, cm); renderCmp(); } return; }
     if (b.hasAttribute("data-cgifx")) { CMP.gif = null; renderCmp(); return; }
     if (b.hasAttribute("data-cgif")) { gifPick(function (g) { if (!CMP) return; CMP.gif = { url: g.url, small: g.small }; renderCmp(); }); return; }
     if (b.hasAttribute("data-csave")) { cmpSave(b); return; }
   });
+  var cDrag = null;
+  $("cmpWrap").addEventListener("dragstart", function (e) { var t = e.target.closest && e.target.closest("[data-cord]"); if (!t) return; cDrag = +t.getAttribute("data-cord"); try { e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", "img"); } catch (er) {} });
+  $("cmpWrap").addEventListener("dragover", function (e) { if (cDrag === null) return; if (e.target.closest("[data-cord]")) e.preventDefault(); });
+  $("cmpWrap").addEventListener("drop", function (e) { if (cDrag === null) return; var t = e.target.closest("[data-cord]"); e.preventDefault(); if (t && CMP) { var to = +t.getAttribute("data-cord"); if (to !== cDrag) { cmpRead(); var m3 = CMP.imgs.splice(cDrag, 1)[0]; CMP.imgs.splice(to, 0, m3); renderCmp(); } } cDrag = null; });
+  $("cmpWrap").addEventListener("dragend", function () { cDrag = null; });
   $("cmpWrap").addEventListener("change", function (e) {
     if (CMP && e.target.hasAttribute && e.target.hasAttribute("data-crep")) { cmpRead(); renderCmp(); return; }
     var u = e.target.getAttribute && e.target.getAttribute("data-cuse"); if (!u || !CMP) return;
