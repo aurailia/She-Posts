@@ -243,6 +243,7 @@
   .gswitch.on i { background: #c9a45c; }
   .gswitch.on i::after { left: 16px; }
   .gdays { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .gall { margin: 4px 0 12px; padding: 12px 14px; border: 1px dashed var(--line-strong); border-radius: 12px; }
   .gdl { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--gold); margin-right: 4px; }
   .dchip { font: inherit; font-size: 15px; font-weight: 600; min-width: 52px; padding: 6px 8px; border-radius: 10px; border: 1px solid var(--line-strong); background: transparent; color: var(--faint); cursor: pointer; }
   .dchip.on { background: var(--gold); color: var(--on-gold); border-color: var(--gold); }
@@ -1272,6 +1273,7 @@
       <div class="gsec">
         <h2>&#128227; Where I promote</h2>
         <p class="hint gsub">Promo groups you post in. Pick your level in each one, then tap the days you can post and how many posts a day.</p>
+        <div class="gall" id="gAll"></div>
         <div class="panel">
           <div class="glist" id="gList"></div>
           <div id="gPick"></div>
@@ -1640,6 +1642,10 @@
   var LEVELS = { free: "Free", premium: "Premium", vip: "VIP" };
   function gDays(g) { return Array.isArray(g.days) ? g.days : [0, 1, 2, 3, 4, 5, 6]; }
   function gLimit(g) { return g.limit === 0 ? 0 : (g.limit || 1); }
+  // Least hours between posts in a group (older ticks still count)
+  function gapOf(g) { return Number(g.gapH) || (g.wait24 ? 24 : g.gap2 ? 2 : 0); }
+  var GAP_OPTS = [[0, "No wait"], [1, "1 hour"], [2, "2 hours"], [3, "3 hours"], [4, "4 hours"], [5, "5 hours"], [24, "24 hours"]];
+  function gapSelect(v, attr) { return "<select " + attr + ' aria-label="Time between posts">' + GAP_OPTS.map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === v ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select>"; }
   function usedOn(g, d) { return postsFor(d).filter(function (p) { return isOn(p, g.id); }).length; }
   function groupsFor(d) { return S.groups.filter(function (g) { return !g.mine && !g.off && !g.threadsOnly && gDays(g).indexOf(d) !== -1; }); }
   function mineGroups() { return S.groups.filter(function (g) { return g.mine; }); }
@@ -3515,7 +3521,21 @@
     return '<select aria-label="Category to post in" data-f="category">' + (cur && !gone ? "" : '<option value="" selected>Pick a category</option>') +
       list.map(function (c) { return "<option" + (c === cur ? " selected" : "") + ">" + esc(c) + "</option>"; }).join("") + "</select>" + note;
   }
+  document.addEventListener("change", function (e) {
+    var t = e.target; if (!t.matches) return;
+    if (t.matches("[data-ggap]")) { var gg = S.groups.find(function (x) { return x.id === t.closest("[data-g]").getAttribute("data-g"); }); if (!gg) return; gg.gapH = Number(t.value); delete gg.wait24; delete gg.gap2; save(); renderGroups(); toast("Saved \u2726"); return; }
+    if (t.matches("[data-gapall]")) { if (t.value === "") return; var v = Number(t.value); S.groups.forEach(function (x) { if (!x.mine) { x.gapH = v; delete x.wait24; delete x.gap2; } }); save(); renderGroups(); toast(v ? "All your promo groups now wait " + (v === 1 ? "1 hour" : v + " hours") + " between posts \u2726" : "No wait for all your promo groups"); }
+  });
   function renderGroups() {
+    // One switch for every promo group at once
+    var ga = document.getElementById("gAll");
+    if (ga) {
+      var pg = S.groups.filter(function (x) { return !x.mine; });
+      var vals = pg.map(gapOf), same = vals.length && vals.every(function (v) { return v === vals[0]; });
+      ga.innerHTML = pg.length ? '<div class="gdays"><span class="gdl">Time between posts, for all my promo groups</span>' +
+        (same ? gapSelect(vals[0], "data-gapall") : gapSelect(-1, "data-gapall").replace('aria-label="Time between posts">', 'aria-label="Time between posts"><option value="" selected>Different for each group</option>')) + "</div>" +
+        '<p class="hint" style="margin:6px 0 0">The Assistant won\u2019t post in a group again until this much time has passed since your last post there, even where posts are unlimited. 24 hours is great for groups that count their limit from your last post instead of midnight. Pick one for all, or change each group below.</p>' : "";
+    }
     CATRENAMED = false;
     if (S.groups.filter(fixCat).length || CATRENAMED) save();
     catsBtn();
@@ -3548,7 +3568,9 @@
         '<button type="button" class="dchip' + (g.threadsOnly ? " on" : "") + '" data-gthr="2" aria-pressed="' + !!g.threadsOnly + '" title="This group only takes promos in comment threads, not in the feed">Threads only</button></div>' +
         '<div class="gdays" role="group" aria-label="Posts a day"><span class="gdl">Posts a day</span>' +
         [[1, "1"], [2, "2"], [3, "3"], [0, "Unlimited"]].map(function (o) { var lon = (g.limit !== undefined || !g.starter) && gLimit(g) === o[0]; return '<button type="button" class="dchip' + (lon ? " on" : "") + '" data-glim="' + o[0] + '" aria-pressed="' + lon + '">' + o[1] + "</button>"; }).join("") +
-        "</div>") +
+        "</div>" +
+        // Spacing: the least time between your posts in this group
+        '<div class="gdays" role="group" aria-label="Time between posts"><span class="gdl">Time between posts</span>' + gapSelect(gapOf(g), 'data-ggap="1"') + "</div>") +
         (!g.mine && (S.sets || []).length ? '<div class="gdays"><span class="gdl">Group</span><select data-gset aria-label="Which group">' + '<option value="">No group</option>' + S.sets.map(function (x) { return '<option value="' + esc(x.id) + '"' + (g.set === x.id ? " selected" : "") + ">" + esc(x.name || "Untitled group") + "</option>"; }).join("") + "</select></div>" : "") +
         (g.join && !(g.plan) ? '<div class="gjoin"><a href="' + esc(g.join) + '" target="_blank" rel="noopener">Not a member yet? Join here &#8599;</a></div>' : "") +
         (g.starter && !g.mine && !gDays(g).length ? '<p class="hint gnote">Set your level, promo days, posts a day and the category you post in for this group. Check the group\u2019s rules if you\u2019re not sure. It won\u2019t show on your days until you do.</p>' : "") +
